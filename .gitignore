@@ -1,9 +1,0 @@
-node_modules/
-dist/
-exports/
-render-frames/
-*.log
-.DS_Store
-.env
-.env.*
-!.env.example
