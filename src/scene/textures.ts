@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Language } from '../lib/dialogue';
 
 /** Local, generated textures: no runtime asset downloads. */
 const canvas = (w: number, h: number) => {
@@ -126,9 +127,13 @@ const wifiGlyph = (g: CanvasRenderingContext2D, cx: number, cy: number, scale: n
   g.restore();
 };
 
-export function phoneScreen(kind: 'wifi' | 'offer') {
+export function phoneScreen(kind: 'wifi' | 'offer', language: Language = 'hinglish') {
   const c = canvas(420, 820);
   const g = c.getContext('2d')!;
+  const english = language === 'english';
+  const wifiAmount = english ? '$15' : '₹300';
+  const offerAmount = english ? '$40' : '₹2,000';
+  const offerValue = english ? '40' : '2000';
   g.fillStyle = kind === 'wifi' ? '#f1e7d2' : '#0e1b2d';
   g.fillRect(0, 0, 420, 820);
   if (kind === 'wifi') {
@@ -154,7 +159,7 @@ export function phoneScreen(kind: 'wifi' | 'offer') {
     g.fillText('Leo · pending', 35, 424);
     g.fillStyle = '#1d1915';
     g.font = '800 104px system-ui, sans-serif';
-    g.fillText('₹300', 33, 560);
+    g.fillText(wifiAmount, 33, 560);
     g.fillStyle = '#877566';
     g.font = '500 20px system-ui, sans-serif';
     g.fillText('AMOUNT DUE', 36, 597);
@@ -192,10 +197,10 @@ export function phoneScreen(kind: 'wifi' | 'offer') {
     g.fillText('OFFER FOR TABLET', 48, 123);
     g.fillStyle = '#f4f7ff';
     g.font = '700 118px system-ui, sans-serif';
-    g.fillText('2000', 47, 250);
+    g.fillText(offerValue, 47, 250);
     g.fillStyle = '#a9c7f4';
     g.font = '600 34px system-ui, sans-serif';
-    g.fillText('₹2,000', 49, 307);
+    g.fillText(offerAmount, 49, 307);
     const keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '.', '='];
     keys.forEach((key, i) => {
       const col = i % 3;
@@ -219,7 +224,7 @@ export function phoneScreen(kind: 'wifi' | 'offer') {
   return finish(c);
 }
 
-export function shoeSticker(price = '15,000') {
+export function shoeSticker(price = '15,000', language: Language = 'hinglish') {
   const c = canvas(512, 384);
   const g = c.getContext('2d')!;
   g.fillStyle = '#f4eddc';
@@ -260,7 +265,7 @@ export function shoeSticker(price = '15,000') {
   g.fillText('COBALT COURT', 28, 291);
   g.fillStyle = '#26211b';
   g.font = '800 58px system-ui, sans-serif';
-  g.fillText(`₹${price}`, 28, 351);
+  g.fillText(`${language === 'english' ? '$' : '₹'}${price}`, 28, 351);
   g.fillStyle = '#786c5c';
   g.font = '600 16px system-ui, sans-serif';
   g.fillText('NOT FOR SALE', 338, 350);
@@ -306,16 +311,27 @@ export function routerLabel() {
   return finish(c);
 }
 
-export function moneyTexture(value: 100 | 200 | 500 | 1000 | 2000) {
+export type MoneyDenomination = 5 | 10 | 50 | 100 | 200 | 500 | 1000 | 2000;
+
+export function moneyTexture(value: MoneyDenomination, language: Language = 'hinglish') {
   const c = canvas(640, 300);
   const g = c.getContext('2d')!;
-  const theme: Record<number, string[]> = {
-    100: ['#b6a2c2', '#6b4c7c'],
-    200: ['#d5b85b', '#7f6221'],
-    500: ['#9c9b74', '#57562f'],
-    1000: ['#d7a067', '#85512a'],
-    2000: ['#d9afc4', '#8b486c'],
-  };
+  const english = language === 'english';
+  const theme: Record<number, string[]> = english
+    ? {
+        5: ['#b9a789', '#66513b'],
+        10: ['#9da88e', '#4c5b42'],
+        50: ['#9ba7b5', '#4b5b70'],
+      }
+    : {
+        100: ['#b6a2c2', '#6b4c7c'],
+        200: ['#d5b85b', '#7f6221'],
+        500: ['#9c9b74', '#57562f'],
+        1000: ['#d7a067', '#85512a'],
+        2000: ['#d9afc4', '#8b486c'],
+      };
+  const symbol = english ? '$' : '₹';
+  const issuer = english ? 'UNITED STATES OF AMERICA' : 'RESERVE BANK OF INDIA';
   g.fillStyle = theme[value][0];
   g.fillRect(0, 0, 640, 300);
   g.strokeStyle = theme[value][1];
@@ -334,9 +350,9 @@ export function moneyTexture(value: 100 | 200 | 500 | 1000 | 2000) {
   g.font = '800 92px system-ui, sans-serif';
   g.fillText(`${value}`, 44, 186);
   g.font = '700 25px system-ui, sans-serif';
-  g.fillText('RESERVE BANK OF INDIA', 48, 224);
+  g.fillText(issuer, 48, 224);
   g.font = '600 16px system-ui, sans-serif';
-  g.fillText('₹' + value, 510, 258);
+  g.fillText(`${symbol}${value}`, 510, 258);
   g.fillStyle = theme[value][1];
   g.beginPath();
   g.arc(520, 106, 50, 0, Math.PI * 2);
@@ -344,12 +360,12 @@ export function moneyTexture(value: 100 | 200 | 500 | 1000 | 2000) {
   g.fillStyle = theme[value][0];
   g.font = '800 38px system-ui, sans-serif';
   g.textAlign = 'center';
-  g.fillText('₹', 520, 119);
+  g.fillText(symbol, 520, 119);
   g.textAlign = 'left';
   return finish(c);
 }
 
-export function notesCover() {
+export function notesCover(language: Language = 'hinglish') {
   const c = canvas(512, 700);
   const g = c.getContext('2d')!;
   g.fillStyle = '#d9c9ae';
@@ -359,7 +375,7 @@ export function notesCover() {
   g.fillText('MAIN AISLE', 34, 86);
   g.font = '500 20px system-ui, sans-serif';
   g.fillStyle = '#6d5c49';
-  g.fillText('THE ₹300 WI-FI BILL', 34, 122);
+  g.fillText(language === 'english' ? 'THE $15 WI-FI BILL' : 'THE ₹300 WI-FI BILL', 34, 122);
   g.strokeStyle = '#9c876d';
   g.beginPath();
   g.moveTo(34, 146);
@@ -368,7 +384,7 @@ export function notesCover() {
   g.fillStyle = '#756653';
   g.font = '500 17px system-ui, sans-serif';
   [
-    'LEO / AMAN / ROHIT',
+    language === 'english' ? 'LEO / ADAM / RYAN' : 'LEO / AMAN / ROHIT',
     'DORM 4B · 21:14',
     'TABLE READ',
     'SILENT PASS',

@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { continuityAt } from '../scene/animation';
-import { PROP_LEDGER, SHOTS, frameToShot, secondsLabel, timecode } from '../lib/timeline';
+import { ledgerFor, SHOTS, frameToShot, secondsLabel, timecode } from '../lib/timeline';
+import type { Language } from '../lib/dialogue';
 import { Arrow, Camera, Check, Clock, Rupee } from './Icons';
 
 type Props = {
   frame: number;
   onJump: (frame: number, pause?: boolean) => void;
+  language: Language;
 };
 
-export default function Inspector({ frame, onJump }: Props) {
+export default function Inspector({ frame, onJump, language }: Props) {
   const [tab, setTab] = useState<'shots' | 'state'>('shots');
-  const shot = frameToShot(frame);
-  const state = continuityAt(frame);
+  const shot = frameToShot(frame, language);
+  const state = continuityAt(frame, language);
+  const ledger = ledgerFor(language);
 
   return (
     <div className="space-y-3.5">
@@ -56,7 +59,11 @@ export default function Inspector({ frame, onJump }: Props) {
             </div>
             {shot.amount && (
               <div className="flex gap-2.5">
-                <Rupee className="mt-0.5 h-3.5 w-3.5 flex-none text-amber-500/70" />
+                {language === 'english' ? (
+                  <span className="mt-0.5 inline-flex h-3.5 w-3.5 flex-none items-center justify-center text-[13px] text-amber-500/70">$</span>
+                ) : (
+                  <Rupee className="mt-0.5 h-3.5 w-3.5 flex-none text-amber-500/70" />
+                )}
                 <div>
                   <p className="text-[8.5px] uppercase tracking-[0.16em] text-stone-600">Readable amount</p>
                   <p className="mt-0.5 text-[11px] font-medium text-amber-200/90">{shot.amount}</p>
@@ -161,7 +168,7 @@ export default function Inspector({ frame, onJump }: Props) {
             <div className="mt-4 rounded-lg border border-amber-500/15 bg-amber-500/[0.045] p-3">
               <p className="eyebrow text-amber-300/70">Money ledger</p>
               <div className="mt-2 space-y-1.5">
-                {PROP_LEDGER.filter((p) => p.amount !== '₹15,000').map((p) => (
+                {ledger.filter((p) => p.amount !== (language === 'english' ? '$150' : '₹15,000')).map((p) => (
                   <div key={p.id} className="flex items-baseline justify-between gap-2">
                     <span className="text-[9.5px] text-stone-400">{p.label}</span>
                     <span className="tabular text-[10px] font-medium text-amber-100/80">{p.amount}</span>

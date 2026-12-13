@@ -6,6 +6,8 @@
  * produce exactly the same state as playing into that frame.
  */
 
+import type { Language } from './dialogue';
+
 export const FPS = 30;
 export const DURATION_SECONDS = 47;
 export const TOTAL_FRAMES = FPS * DURATION_SECONDS; // 1410 frames, 0..1409
@@ -74,7 +76,7 @@ export const SHOTS: Shot[] = [
     index: 5,
     id: 'answer',
     start: 390,
-    end: 479,
+    end: 434,
     title: 'Leo Sees the Answer',
     beat: 'Leo’s eyes travel from the sneakers to Aman’s tablet. Head follows; one eyebrow lifts.',
     coverage: 'Tight three-quarter',
@@ -83,18 +85,18 @@ export const SHOTS: Shot[] = [
   {
     index: 6,
     id: 'pickup',
-    start: 480,
-    end: 614,
-    title: 'Pick-up with Weight',
-    beat: 'Two grounded steps to the desk. Fingers find the tablet. The mat stays; the tablet lifts.',
-    coverage: 'Unbroken medium profile',
-    proof: 'Two foot plants · weighted lift',
+    start: 435,
+    end: 479,
+    title: 'Quick Tablet Pick-Up',
+    beat: 'Leo moves to the desk, grips the tablet and lifts it cleanly from the mat.',
+    coverage: 'Fast profile → hand insert → reveal',
+    proof: 'Mat stays put · tablet clears before the offer',
   },
   {
     index: 7,
     id: 'counter',
-    start: 615,
-    end: 719,
+    start: 480,
+    end: 584,
     title: 'The Counter-Offer',
     beat: 'Leo types 2000, shows the phone beside the tablet and tips his chin toward Rohit’s wallet.',
     coverage: 'Medium two-shot',
@@ -104,8 +106,8 @@ export const SHOTS: Shot[] = [
   {
     index: 8,
     id: 'panic',
-    start: 720,
-    end: 809,
+    start: 585,
+    end: 674,
     title: 'Interest Becomes Panic',
     beat: 'Rohit opens his wallet. Aman rises into the aisle; Leo brings the tablet closer to his chest.',
     coverage: 'Close wallet → short pan to Aman',
@@ -114,8 +116,8 @@ export const SHOTS: Shot[] = [
   {
     index: 9,
     id: 'mirror',
-    start: 810,
-    end: 929,
+    start: 675,
+    end: 794,
     title: 'Mirror the Excuse',
     beat: 'Leo protects the tablet with his chest, then repeats Aman’s shrug. The logic lands.',
     coverage: 'Medium profile / all hands',
@@ -124,8 +126,8 @@ export const SHOTS: Shot[] = [
   {
     index: 10,
     id: 'refund',
-    start: 930,
-    end: 1049,
+    start: 795,
+    end: 914,
     title: 'Refund the Buyer',
     beat: 'Aman retrieves the same two ₹500 notes, returns them to Rohit, and points at the shoes.',
     coverage: 'Clear two-shot, handoff in view',
@@ -135,8 +137,8 @@ export const SHOTS: Shot[] = [
   {
     index: 11,
     id: 'return',
-    start: 1050,
-    end: 1199,
+    start: 915,
+    end: 1064,
     title: 'Return Both Shoes',
     beat: 'Rohit unseats each red high-top with one hand under the heel. Both reach Leo’s cubby.',
     coverage: 'Low medium → cubby insert',
@@ -145,8 +147,8 @@ export const SHOTS: Shot[] = [
   {
     index: 12,
     id: 'tablet',
-    start: 1200,
-    end: 1289,
+    start: 1065,
+    end: 1154,
     title: 'Give the Tablet Back',
     beat: 'The tablet meets the mat, then Leo releases. Aman’s hand covers it. Shoes are cased.',
     coverage: 'Established desk-side composition',
@@ -155,19 +157,80 @@ export const SHOTS: Shot[] = [
   {
     index: 13,
     id: 'settle',
-    start: 1290,
+    start: 1155,
     end: 1409,
     title: 'Settle the Actual Debt',
-    beat: 'One ₹200 + one ₹100 beside Aman’s phone. Shoes secure, tablet safe. Leo nods.',
-    coverage: 'Close insert → widening hold',
-    proof: 'Exact ₹300 · final hold',
+    beat: 'One ₹200 + one ₹100 beside Aman’s phone. Shoes secure, tablet safe. Leo nods; the closing poll asks if he did the right thing.',
+    coverage: 'Close insert → widening hold · audience poll',
+    proof: 'Exact ₹300 · yes/no poll · comments CTA',
     amount: '₹300',
   },
 ];
 
-export const frameToShot = (frame: number): Shot => {
+const ENGLISH_SHOT_COPY: Record<string, Partial<Shot>> = {
+  caught: {
+    beat: 'Ryan laces Leo’s red high-tops while Adam accepts a $50 note. Leo appears in the doorway.',
+    amount: '$50',
+  },
+  ownership: {
+    beat: 'Leo reads the shoes, the shoe box, the $150 sticker, then taps his own chest.',
+    amount: '$150',
+  },
+  excuse: {
+    beat: 'Adam raises his phone: Wi-Fi pictogram + $15. He settles into a shrug and sets the phone down.',
+    proof: 'Readable $15 Wi-Fi debt',
+    amount: '$15',
+  },
+  bargain: {
+    beat: 'Ryan plants the heel, tests the toe, resets the tongue and gives Adam a satisfied nod.',
+  },
+  answer: {
+    beat: 'Leo’s eyes travel from the sneakers to Adam’s tablet. His head follows; one eyebrow lifts.',
+  },
+  pickup: {
+    title: 'Quick Tablet Pick-Up',
+    beat: 'Leo moves to the desk, grips the tablet and lifts it cleanly from the mat.',
+    coverage: 'Fast profile → hand insert → reveal',
+    proof: 'Mat stays put · tablet clears before the offer',
+  },
+  counter: {
+    beat: 'Leo enters 40, shows the $40 phone display beside the tablet and tips his chin toward Ryan’s wallet.',
+    proof: '$40 display · faces and tablet in frame',
+    amount: '$40',
+  },
+  panic: {
+    beat: 'Ryan opens his wallet. Adam rises into the aisle; Leo brings the tablet closer to his chest.',
+  },
+  mirror: {
+    beat: 'Leo protects the tablet with his chest, then repeats Adam’s shrug. The logic lands.',
+  },
+  refund: {
+    beat: 'Adam returns the same $50 note to Ryan, then points at the shoes.',
+    amount: '$50',
+  },
+  return: {
+    beat: 'Ryan grips each heel, loosens the shoe, clears each foot and sets both sneakers down.',
+  },
+  tablet: {
+    beat: 'The tablet meets the mat before Leo releases it. Adam’s hand covers it; the shoes return to the cubby.',
+  },
+  settle: {
+    beat: 'One $10 + one $5 beside Adam’s phone. Shoes secure, tablet safe. Leo nods; the closing poll asks if he did the right thing.',
+    coverage: 'Close insert → widening hold · audience poll',
+    proof: 'Exact $15 · yes/no poll · comments CTA',
+    amount: '$15',
+  },
+};
+
+export function localizedShot(shot: Shot, language: Language): Shot {
+  if (language === 'hinglish') return shot;
+  return { ...shot, ...ENGLISH_SHOT_COPY[shot.id] };
+}
+
+export const frameToShot = (frame: number, language?: Language): Shot => {
   const f = Math.max(0, Math.min(LAST_FRAME, Math.round(frame)));
-  return SHOTS.find((shot) => f >= shot.start && f <= shot.end) ?? SHOTS[SHOTS.length - 1];
+  const shot = SHOTS.find((item) => f >= item.start && f <= item.end) ?? SHOTS[SHOTS.length - 1];
+  return language ? localizedShot(shot, language) : shot;
 };
 
 export function timecode(frame: number): string {
@@ -231,6 +294,20 @@ export const PROP_LEDGER = [
     final: 'Stays inside wallet',
   },
 ] as const;
+
+type LedgerEntry = { id: string; label: string; amount: string; origin: string; handoff: string; final: string };
+
+export function ledgerFor(language: Language) {
+  if (language === 'hinglish') return PROP_LEDGER;
+  const english: Record<string, Partial<LedgerEntry>> = {
+    'shoe-sale': { amount: '$50', handoff: 'Shots 1–10 · one $50 note → Adam’s pocket', final: 'Same $50 note returned to Ryan' },
+    'shoe-price': { amount: '$150', handoff: 'Shot 2 · readable for 1s+', final: 'Red high-tops back in cubby' },
+    'wifi-debt': { amount: '$15', origin: 'Adam’s phone screen', handoff: 'Shot 3 · 1s steady hold', final: 'Paid: one $10 + one $5' },
+    counter: { amount: '$40', origin: 'Leo’s phone keypad', handoff: 'Shot 7 · display beside tablet', final: 'Never completed; tablet returned' },
+    'buyer-money': { amount: '$40', origin: 'Ryan’s wallet', handoff: 'Shot 8 · wallet opened only', final: 'Stays inside Ryan’s wallet' },
+  };
+  return PROP_LEDGER.map((entry) => ({ ...entry, ...english[entry.id] }));
+}
 
 export const CAMERA_SPEC = {
   aspect: '9:16',

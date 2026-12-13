@@ -5,6 +5,7 @@ import type { Room } from './room';
 import {
   clamp,
   deg,
+  FPS,
   frameToShot,
   lerp,
   smooth,
@@ -12,6 +13,7 @@ import {
   blinkAt,
   type Shot,
 } from '../lib/timeline';
+import { characterName, cuesAtFrame, type Language } from '../lib/dialogue';
 
 export type ActorFrame = {
   visible: boolean;
@@ -29,6 +31,8 @@ export type CameraFrame = {
 
 export type FrameDirection = {
   frame: number;
+  /** Source-animation frame used by deterministic prop and pose evaluation after editorial retiming. */
+  actionFrame: number;
   shot: Shot;
   camera: CameraFrame;
   actors: Record<CastId, ActorFrame>;
@@ -47,9 +51,9 @@ const rad = deg;
 export const TABLET_HOME = new THREE.Vector3(1.22, 0.817, -0.26);
 export const MAT_HOME = new THREE.Vector3(1.22, 0.798, -0.26);
 export const AMAN_PHONE_HOME = new THREE.Vector3(1.4, 0.797, -0.1);
-export const SHOE_CUBBY_SPOT = new THREE.Vector3(-1.42, 0.865, -1.61);
-export const SHOE_FLOOR_SPOT_A = new THREE.Vector3(-1.38, 0.025, -1.2);
-export const SHOE_FLOOR_SPOT_B = new THREE.Vector3(-1.14, 0.025, -1.24);
+export const SHOE_CUBBY_SPOT = new THREE.Vector3(-1.6, 0.815, -1.62);
+export const SHOE_FLOOR_SPOT_A = new THREE.Vector3(-0.82, 0.025, -1.05);
+export const SHOE_FLOOR_SPOT_B = new THREE.Vector3(-0.54, 0.025, -1.28);
 export const ROHIT_SEAT: [number, number, number] = [0.0, 0, -0.86];
 
 const standing: CharacterPose = {
@@ -226,6 +230,25 @@ function mixCam(a: CameraFrame, b: CameraFrame, t: number): CameraFrame {
   };
 }
 
+type CameraCut = { at: number; camera: CameraFrame };
+
+/**
+ * Stable editorial coverage: hold each angle, ease into the next one before its
+ * keyframe, then settle there. The minimum 14-frame transition avoids snap cuts.
+ */
+function coverageCam(frame: number, cuts: CameraCut[], blendFrames = 14): CameraFrame {
+  let index = 0;
+  while (index + 1 < cuts.length && frame >= cuts[index + 1].at) index += 1;
+  const current = cuts[index];
+  const next = cuts[index + 1];
+  if (!next) return current.camera;
+  const span = Math.max(1, next.at - current.at);
+  const transitionFrames = Math.min(span, Math.max(14, blendFrames));
+  const transitionStart = next.at - transitionFrames;
+  const transition = smooth(clamp((frame - transitionStart) / transitionFrames));
+  return mixCam(current.camera, next.camera, transition);
+}
+
 function gaze(x: number, y: number): Pick<FacePose, 'pupilX' | 'pupilY'> {
   return { pupilX: clamp(x, -1, 1), pupilY: clamp(y, -1, 1) };
 }
@@ -316,12 +339,17 @@ function shot01(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
     },
     amanNotice * 0.6,
   );
+  const establishing = mixCam(
+    cam([0.38, 1.82, 5.12], [0.02, 0.94, -0.38], 57),
+    cam([0.34, 1.78, 4.98], [0.0, 0.94, -0.38], 56),
+    smooth(clamp(frame / 89)),
+  );
+  const camera = coverageCam(frame, [
+    { at: 0, camera: establishing },
+    { at: 55, camera: cam([-0.92, 1.62, 2.45], [-0.42, 1.38, 0.25], 42) },
+  ], 4);
   return {
-    camera: mixCam(
-      cam([0.5, 1.62, 2.75], [-0.08, 1.32, -0.5], 54),
-      cam([0.42, 1.61, 2.7], [-0.1, 1.32, -0.5], 53),
-      smooth(clamp(frame / 89)),
-    ),
+    camera,
     actors: {
       leo: actor(
         'leo',
@@ -383,7 +411,7 @@ function shot01(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
 }
 
 function shot02(frame: number): { camera: CameraFrame; actors: Record<CastId, ActorFrame>; focus: string } {
-  const insert = frame < 128;
+  const insert = frame < 120;
   const read = clamp((frame - 92) / 28);
   const point = smooth(clamp((frame - 132) / 20));
   const chest = smooth(clamp((frame - 158) / 16));
@@ -437,13 +465,16 @@ function shot02(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
     amanPocket,
     pocket,
   );
-  const camera = insert
-    ? cam([-0.28, 0.98, -0.28], [-1.16, 0.3, -1.36], 40)
-    : mixCam(
-        cam([0.33, 1.56, 2.55], [0.06, 1.13, -0.5], 46),
-        cam([0.36, 1.55, 2.5], [0.08, 1.13, -0.5], 45),
-        smooth(clamp((frame - 128) / 66)),
-      );
+  const wide = mixCam(
+    cam([0.2, 1.78, 3.62], [0.04, 1.08, -0.52], 55),
+    cam([0.24, 1.75, 3.5], [0.04, 1.08, -0.52], 54),
+    smooth(clamp((frame - 128) / 66)),
+  );
+  const camera = coverageCam(frame, [
+    { at: 90, camera: cam([-0.28, 0.98, -0.28], [-1.16, 0.3, -1.36], 40) },
+    { at: 151, camera: cam([0.18, 1.72, 2.9], [-0.12, 1.14, -0.24], 47) },
+    { at: 176, camera: wide },
+  ], 4);
   return {
     camera,
     actors: {
@@ -528,7 +559,7 @@ function shot02(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
         ),
       ),
     },
-    focus: insert ? 'Shoe-box sticker: red sneaker pictogram + ₹15,000' : 'Leo points to shoes, taps chest · Rohit looks up · Aman pockets',
+    focus: insert ? 'Shoe-box sticker: red sneaker pictogram + sale value' : 'Leo points to shoes, taps chest · Rohit looks up · Aman pockets',
   };
 }
 
@@ -561,11 +592,11 @@ function shot03(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
     Math.max(openPalm * 0.55, setDown),
   );
   return {
-    camera: mixCam(
-      cam([0.3, 1.66, 1.86], [0.56, 1.54, -0.06], 40),
-      cam([0.33, 1.66, 1.8], [0.58, 1.53, -0.08], 39),
-      smooth(clamp((frame - 195) / 104)),
-    ),
+    camera: coverageCam(frame, [
+      { at: 195, camera: cam([0.22, 1.92, 3.9], [0.28, 1.05, -0.25], 56) },
+      { at: 214, camera: cam([1.38, 1.7, 2.28], [0.82, 1.45, 0.08], 45) },
+      { at: 244, camera: cam([1.8, 1.66, 2.8], [-0.12, 1.45, 0.68], 47) },
+    ], 4),
     actors: {
       aman: actor(
         'aman',
@@ -625,7 +656,7 @@ function shot03(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
         buildFace('rohit', { ...gaze(0.2, 0.1), mouthSmile: 0.28 }, 16, frame),
       ),
     },
-    focus: raise > 0.7 ? 'PHONE INSERT · Wi-Fi glyph + ₹300 held steady' : 'Aman points from phone to Leo, then open-palm toward sold shoes',
+    focus: raise > 0.7 ? 'PHONE INSERT · Wi-Fi debt display held steady' : 'Aman points from phone to Leo, then open-palm toward sold shoes',
   };
 }
 
@@ -636,11 +667,11 @@ function shot04(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
   const nod = Math.sin(clamp((frame - 366) / 20) * Math.PI) * 0.18;
   const leoHand = smooth(clamp((frame - 352) / 14)) * (1 - smooth(clamp((frame - 376) / 14)));
   return {
-    camera: mixCam(
-      cam([0.48, 1.4, 2.26], [0.16, 1.08, -0.72], 48),
-      cam([0.42, 1.42, 2.2], [0.15, 1.08, -0.72], 47),
-      smooth(clamp((frame - 300) / 89)),
-    ),
+    camera: coverageCam(frame, [
+      { at: 300, camera: cam([0.68, 1.1, 2.95], [0.35, 0.62, -0.8], 58) },
+      { at: 326, camera: cam([0.52, 0.72, 1.7], [0.0, 0.24, -0.82], 40) },
+      { at: 369, camera: cam([0.34, 1.68, 3.0], [0.08, 1.0, -0.34], 48) },
+    ], 4),
     actors: {
       rohit: actor(
         'rohit',
@@ -741,11 +772,15 @@ function shot05(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
   const brow = smooth(clamp((frame - 421) / 8)) * (1 - smooth(clamp((frame - 445) / 20)));
   const turn = smooth(clamp((frame - 456) / 22));
   const bag = smooth(clamp((frame - 451) / 18));
-  const camera = mixCam(
+  const thoughtful = mixCam(
     cam([0.3, 1.66, 2.03], [-0.3, 1.5, 0.2], 40),
     cam([0.55, 1.55, 2.12], [-0.02, 1.4, 0.02], 44),
     turn,
   );
+  const camera = coverageCam(frame, [
+    { at: 390, camera: thoughtful },
+    { at: 451, camera: cam([-0.86, 1.64, 2.25], [-0.27, 1.38, 0.24], 39) },
+  ], 28);
   return {
     camera,
     actors: {
@@ -837,12 +872,16 @@ function shot06(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
     gripR: grip * 0.7,
   } as CharacterPose;
   const body = reach > 0.05 ? mixPose(base, tabletPose, reach) : base;
+  const pickupWide = mixCam(
+    cam([0.4, 1.75, 3.95], [0.78, 1.05, -0.2], 56),
+    cam([0.48, 1.72, 3.82], [0.82, 1.05, -0.2], 55),
+    smooth(clamp((frame - 480) / 135)),
+  );
   return {
-    camera: mixCam(
-      cam([0.42, 1.62, 2.62], [0.82, 1.12, -0.18], 54),
-      cam([0.5, 1.6, 2.52], [0.86, 1.1, -0.18], 53),
-      smooth(clamp((frame - 480) / 135)),
-    ),
+    camera: coverageCam(frame, [
+      { at: 480, camera: pickupWide },
+      { at: 555, camera: cam([0.42, 1.9, 3.2], [1.2, 0.94, -0.24], 50) },
+    ], 42),
     actors: {
       leo: actor(
         'leo',
@@ -907,11 +946,16 @@ function shot07(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
   const lean = smooth(clamp((frame - 657) / 19));
   const grin = smooth(clamp((frame - 673) / 15));
   const panic = smooth(clamp((frame - 681) / 17));
-  const camera = mixCam(
-    cam([0.94, 1.66, 2.82], [-0.36, 1.26, -0.42], 52),
-    cam([0.86, 1.64, 2.7], [-0.28, 1.24, -0.44], 50),
+  const offerWide = mixCam(
+    cam([0.52, 1.82, 3.95], [-0.08, 1.08, -0.36], 49),
+    cam([0.5, 1.8, 3.84], [-0.04, 1.08, -0.36], 48),
     smooth(clamp((frame - 615) / 104)),
   );
+  const camera = coverageCam(frame, [
+    { at: 615, camera: offerWide },
+    { at: 665, camera: cam([0.08, 1.42, 2.25], [0.08, 1.08, -0.86], 42) },
+    { at: 708, camera: offerWide },
+  ], 4);
   const leoPose = {
     ...standing,
     ...armsCradle,
@@ -1026,7 +1070,7 @@ function shot07(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
         ),
       ),
     },
-    focus: show > 0.3 ? 'COVER FRAME · tablet + ₹2,000 foreground · Leo calm · Aman’s panic begins' : '2000 typed with right thumb · tablet → price → buyer',
+    focus: show > 0.3 ? 'COVER FRAME · tablet offer foreground · Leo calm · Aman’s panic begins' : 'Tablet offer entered · tablet → price → buyer',
   };
 }
 
@@ -1036,11 +1080,16 @@ function shot08(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
   const step = smooth(clamp((frame - 752) / 30));
   const reach = smooth(clamp((frame - 776) / 22));
   const phoneAway = smooth(clamp((frame - 758) / 12));
-  const camera = mixCam(
-    cam([0.3, 1.48, 1.42], [0.05, 1.24, -0.68], 42),
-    cam([0.22, 1.6, 2.5], [0.32, 1.24, -0.36], 47),
+  const walletWide = mixCam(
+    cam([0.3, 1.85, 3.5], [0.45, 1.1, -0.35], 60),
+    cam([0.15, 1.85, 3.7], [0.55, 1.08, -0.3], 59),
     pan,
   );
+  const camera = coverageCam(frame, [
+    { at: 720, camera: walletWide },
+    { at: 740, camera: cam([-1.75, 1.82, 1.25], [0.05, 1.0, -0.86], 52) },
+    { at: 784, camera: cam([0.35, 1.88, 4.05], [0.25, 1.05, -0.15], 58) },
+  ], 4);
   const amanPose = {
     ...standing,
     bodyY: 0.025,
@@ -1095,7 +1144,7 @@ function shot08(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
       ),
       aman: actor(
         'aman',
-        [lerp(0.98, 0.52, step), 0, -0.05],
+        [lerp(0.98, 0.78, step), 0, -0.05],
         rad(-26),
         breathe(amanPose, frame, 9),
         buildFace(
@@ -1116,7 +1165,7 @@ function shot08(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
       ),
       leo: actor(
         'leo',
-        [0.18, 0, 0.28],
+        [0.0, 0, 0.28],
         rad(18),
         breathe(
           {
@@ -1156,11 +1205,16 @@ function shot09(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
   const mirror = smooth(clamp((frame - 868) / 22));
   const collapse = smooth(clamp((frame - 890) / 25));
   const phoneLook = smooth(clamp((frame - 856) / 14));
-  const camera = mixCam(
-    cam([0.5, 1.66, 2.5], [0.3, 1.3, -0.32], 50),
-    cam([0.44, 1.64, 2.4], [0.26, 1.29, -0.3], 49),
+  const mirrorWide = mixCam(
+    cam([0.48, 1.82, 3.72], [0.28, 1.08, -0.3], 56),
+    cam([0.4, 1.8, 3.62], [0.24, 1.08, -0.3], 55),
     smooth(clamp((frame - 810) / 120)),
   );
+  const camera = coverageCam(frame, [
+    { at: 810, camera: mirrorWide },
+    { at: 864, camera: cam([1.58, 1.2, 1.12], [1.4, 0.86, -0.1], 38) },
+    { at: 914, camera: mirrorWide },
+  ], 4);
   const leoPose = {
     ...standing,
     ...armsCradle,
@@ -1253,14 +1307,16 @@ function shot10(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
   const release = smooth(clamp((frame - 1008) / 12));
   const check = smooth(clamp((frame - 1017) / 12));
   const point = smooth(clamp((frame - 1031) / 15));
-  const insert = frame >= 984 && frame <= 1014;
-  const camera = insert
-    ? cam([0.92, 1.52, 1.46], [0.34, 1.16, -0.52], 40)
-    : mixCam(
-        cam([0.9, 1.58, 2.16], [0.34, 1.26, -0.56], 48),
-        cam([0.96, 1.56, 2.08], [0.36, 1.25, -0.56], 47),
-        smooth(clamp((frame - 930) / 120)),
-      );
+  const refundWide = mixCam(
+    cam([0.82, 1.88, 4.52], [0.12, 1.05, -0.46], 59),
+    cam([0.78, 1.86, 4.4], [0.14, 1.05, -0.46], 58),
+    smooth(clamp((frame - 930) / 120)),
+  );
+  const camera = coverageCam(frame, [
+    { at: 930, camera: refundWide },
+    { at: 955, camera: cam([0.84, 1.55, 2.2], [0.25, 1.1, -0.42], 43) },
+    { at: 1017, camera: cam([0.08, 1.48, 2.0], [0.08, 1.12, -0.86], 43) },
+  ], 4);
   const amanPose = {
     ...standing,
     torsoY: rad(-34),
@@ -1351,36 +1407,54 @@ function shot10(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
         buildFace('leo', { ...gaze(0.55, 0.0), browLY: 0.02, mouthOpen: 0.05 }, 3, frame),
       ),
     },
-    focus: handoff > 0.3 && check < 0.8 ? 'Same two ₹500 notes · Aman releases only after Rohit’s fingers close' : 'Flat-palm stop · refund → wallet · point to shoes, then door',
+    focus: handoff > 0.3 && check < 0.8 ? 'Same refund notes · Aman releases only after Rohit’s fingers close' : 'Flat-palm stop · refund → wallet · point to shoes, then door',
   };
 }
 
 function shot11(frame: number): { camera: CameraFrame; actors: Record<CastId, ActorFrame>; focus: string } {
-  const stand = smooth(clamp((frame - 1176) / 18));
-  const exit = smooth(clamp((frame - 1188) / 12));
+  const leftReach = smooth(clamp((frame - 1060) / 16));
+  const rightReach = smooth(clamp((frame - 1110) / 18));
+  const stand = smooth(clamp((frame - 1160) / 16));
+  const exit = smooth(clamp((frame - 1176) / 23));
+  const clearLane = smooth(clamp((frame - 1074) / 18));
   const shake = Math.sin(clamp((frame - 1182) / 18) * Math.PI * 3) * 0.24;
   const camA = mixCam(
-    cam([0.46, 1.42, 1.94], [0.04, 1.06, -0.8], 48),
-    cam([0.38, 1.38, 1.86], [0.0, 1.03, -0.8], 47),
+    cam([0.44, 1.86, 3.82], [0.02, 0.82, -0.62], 58),
+    cam([0.38, 1.82, 3.7], [0.0, 0.82, -0.62], 57),
     smooth(clamp((frame - 1050) / 96)),
   );
   const camB = mixCam(
-    cam([0.0, 1.38, 1.18], [-1.2, 0.72, -1.3], 54),
-    cam([-0.08, 1.35, 1.1], [-1.25, 0.7, -1.32], 53),
-    smooth(clamp((frame - 1150) / 50)),
+    cam([1.5, 1.8, 1.75], [-1.0, 0.65, -1.3], 55),
+    cam([1.45, 1.78, 1.8], [-0.95, 0.65, -1.28], 54),
+    smooth(clamp((frame - 1150) / 36)),
   );
+  const camC = cam([0.25, 2.2, 6.0], [-0.15, 1.1, -0.1], 64);
+  const exitCamera = mixCam(camB, camC, smooth(clamp((frame - 1160) / 28)));
+  const shoeCamera = coverageCam(frame, [
+    { at: 1050, camera: camA },
+    { at: 1092, camera: cam([1.6, 1.65, 2.0], [-0.25, 0.85, -0.25], 44) },
+    { at: 1138, camera: cam([1.5, 1.65, 2.0], [-0.2, 0.8, -0.6], 52) },
+    { at: 1176, camera: exitCamera },
+  ], 4);
+  const shoeWorkPose = rohitSeated({
+    torsoX: rad(16 - stand * 4),
+    headX: rad(15),
+    headY: rad(-10),
+    shoulderLx: lerp(-0.5, -1.0, leftReach) * (1 - stand),
+    shoulderRx: lerp(-0.48, -1.02, rightReach) * (1 - stand),
+    shoulderLz: -0.2,
+    shoulderRz: 0.2,
+    elbowLx: lerp(-0.7, -1.42, leftReach) * (1 - stand) - 0.2 * stand,
+    elbowRx: lerp(-0.68, -1.4, rightReach) * (1 - stand) - 0.2 * stand,
+    wristLx: lerp(0.02, 0.34, leftReach),
+    wristRx: lerp(-0.02, -0.32, rightReach),
+    gripL: leftReach * (1 - stand),
+    gripR: rightReach * (1 - stand),
+    ankleLx: rad(-14),
+    ankleRx: rad(-8),
+  });
   const standPose = mixPose(
-    rohitSeated({
-      torsoX: rad(16),
-      headX: rad(15),
-      shoulderLx: -0.9,
-      shoulderRx: -0.9,
-      shoulderLz: -0.2,
-      shoulderRz: 0.2,
-      elbowLx: -1.38,
-      elbowRx: -1.3,
-      ankleLx: rad(-14),
-    }),
+    shoeWorkPose,
     {
       ...standing,
       bodyY: -0.03,
@@ -1394,20 +1468,21 @@ function shot11(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
     },
     stand,
   );
+  const exitStride = walk(standing, (frame - 1174) / 25, 0.42, 0.28);
   const exitPose = {
-    ...standPose,
+    ...mixPose(standPose, exitStride, exit),
     headZ: rad(shake),
     headY: rad(-18),
     torsoY: rad(-8),
     bodyY: (standPose.bodyY ?? 0) + 0.01 * stand,
   } as CharacterPose;
   return {
-    camera: frame < 1150 ? camA : camB,
+    camera: shoeCamera,
     actors: {
       rohit: actor(
         'rohit',
-        [lerp(0.05, -0.2, exit), 0, lerp(-0.86, -0.55, exit)],
-        rad(8 + exit * 20),
+        [lerp(0.05, -1.5, exit), 0, lerp(-0.86, 1.25, exit)],
+        rad(lerp(8, -36, exit)),
         breathe(exitPose, frame, 1, 0.8),
         buildFace(
           'rohit',
@@ -1425,7 +1500,7 @@ function shot11(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
       ),
       leo: actor(
         'leo',
-        [-0.55, 0, 0.0],
+        [lerp(-0.55, -1.05, clearLane), 0, lerp(0.0, 0.18, clearLane)],
         rad(30),
         breathe(
           {
@@ -1442,7 +1517,7 @@ function shot11(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
       ),
       aman: actor(
         'aman',
-        [lerp(0.68, 0.9, smooth(clamp((frame - 1130) / 40))), 0, 0.1],
+        [lerp(lerp(0.68, 0.9, smooth(clamp((frame - 1130) / 40))), 1.05, clearLane), 0, 0.1],
         rad(-33),
         breathe(
           {
@@ -1473,13 +1548,13 @@ function shot12(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
   const lift = smooth(clamp((frame - 1258) / 14));
   const caseIt = smooth(clamp((frame - 1273) / 14));
   const camA = mixCam(
-    cam([0.45, 1.58, 2.22], [1.0, 1.22, -0.28], 46),
-    cam([0.5, 1.52, 2.12], [0.98, 1.08, -0.28], 45),
+    cam([0.42, 1.88, 3.92], [1.0, 1.08, -0.24], 57),
+    cam([0.48, 1.82, 3.8], [0.98, 1.06, -0.24], 56),
     smooth(clamp((frame - 1200) / 48)),
   );
   const camB = mixCam(
-    cam([-0.02, 1.24, -0.3], [-1.5, 0.8, -1.55], 52),
-    cam([-0.09, 1.21, -0.36], [-1.54, 0.78, -1.57], 51),
+    cam([-0.3, 2.2, 0.5], [-1.1, 1.05, -1.65], 70),
+    cam([-0.26, 2.24, 0.45], [-1.1, 1.05, -1.65], 70),
     smooth(clamp((frame - 1249) / 41)),
   );
   const leoBase = {
@@ -1507,7 +1582,7 @@ function shot12(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
     rootY: -0.22 * crouch,
     torsoX: rad(13 + crouch * 12),
     headX: rad(15),
-    headY: rad(30),
+    headY: rad(60),
     hipLx: rad(-35 * crouch),
     hipRx: rad(-30 * crouch),
     kneeLx: rad(48 * crouch),
@@ -1520,7 +1595,11 @@ function shot12(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
     gripR: lift * 0.9,
   } as CharacterPose;
   return {
-    camera: frame < 1249 ? camA : camB,
+    camera: coverageCam(frame, [
+      { at: 1200, camera: camA },
+      { at: 1234, camera: cam([1.3, 1.76, 2.55], [1.48, 1.02, -0.74], 46) },
+      { at: 1249, camera: camB },
+    ], 4),
     actors: {
       leo: actor(
         'leo',
@@ -1582,21 +1661,24 @@ function shot12(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
 
 function shot13(frame: number): { camera: CameraFrame; actors: Record<CastId, ActorFrame>; focus: string } {
   const place = smooth(clamp((frame - 1304) / 22));
-  const widen = smooth(clamp((frame - 1342) / 22));
+  const widen = smooth(clamp((frame - 1374) / 24));
   const nod = Math.sin(clamp((frame - 1380) / 18) * Math.PI) * 0.12;
   const look = smooth(clamp((frame - 1358) / 18));
-  const camera = mixCam(
-    cam([0.98, 1.48, 1.04], [1.33, 0.94, 0.02], 38),
-    cam([0.32, 1.58, 1.94], [1.24, 1.06, -0.24], 45),
-    widen,
-  );
+  // A short cash insert and two reaction angles return to the settled desk-side
+  // composition for the required final reaction hold.
+  const camera = coverageCam(frame, [
+    { at: 1290, camera: cam([2.1, 1.95, 2.8], [1.05, 1.08, -0.25], 54) },
+    { at: 1318, camera: cam([1.48, 2.45, 0.65], [1.42, 0.84, -0.14], 43) },
+    { at: 1350, camera: cam([2.05, 1.58, 1.68], [1.5, 1.28, -0.66], 40) },
+    { at: 1380, camera: cam([2.1, 1.95, 2.8], [1.05, 1.08, -0.25], 54) },
+  ], 4);
   return {
     camera,
     actors: {
       leo: actor(
         'leo',
         [1.04, 0, 0.34],
-        rad(64),
+        rad(10),
         breathe(
           {
             ...standing,
@@ -1667,13 +1749,21 @@ function shot13(frame: number): { camera: CameraFrame; actors: Record<CastId, Ac
       ),
       rohit: actor('rohit', [1.2, 0, 1.4], rad(-100), standing, buildFace('rohit', {}, 11, frame), false),
     },
-    focus: place < 0.85 ? 'INSERT · ₹200 + ₹100 beside Aman’s phone · Wi-Fi + ₹300 together' : 'Exact debt settled · shoes secure · tablet safe · 0.7s final hold',
+    focus: place < 0.85 ? 'INSERT · final payment beside Aman’s phone · Wi-Fi debt in frame' : 'Exact debt settled · shoes secure · tablet safe · final reaction hold',
   };
 }
 
-export function evaluateFrame(frameRaw: number): FrameDirection {
+function authoredFrameForShot(frame: number, shot: Shot): number {
+  if (shot.index === 5) return Math.round(lerp(390, 479, (frame - 390) / 44));
+  if (shot.index === 6) return Math.round(lerp(480, 614, (frame - 435) / 44));
+  if (shot.index >= 7) return frame + 135;
+  return frame;
+}
+
+export function evaluateFrame(frameRaw: number, language: Language = 'hinglish'): FrameDirection {
   const frame = Math.max(0, Math.min(1409, Math.round(frameRaw)));
-  const shot = frameToShot(frame);
+  const shot = frameToShot(frame, language);
+  const actionFrame = authoredFrameForShot(frame, shot);
   const departments: Record<number, (f: number) => { camera: CameraFrame; actors: Record<CastId, ActorFrame>; focus: string }> = {
     1: shot01,
     2: shot02,
@@ -1689,8 +1779,28 @@ export function evaluateFrame(frameRaw: number): FrameDirection {
     12: shot12,
     13: shot13,
   };
-  const result = departments[shot.index](frame);
-  return { frame, shot, camera: result.camera, actors: result.actors, focus: result.focus };
+  const result = departments[shot.index](actionFrame);
+  const actors = { ...result.actors };
+  for (const cue of cuesAtFrame(frame, language)) {
+    const speaker = actors[cue.speaker];
+    const localFrame = Math.floor((frame / FPS - cue.startSeconds) * FPS);
+    const energy = clamp(cue.envelope[localFrame] ?? 0, 0, 1);
+    const phrasePhase = Math.sin(Math.max(0, localFrame) * 0.82 + cue.id.charCodeAt(1)) * 0.5 + 0.5;
+    const face = { ...speaker.face };
+    face.mouthOpen = clamp(0.055 + energy * 0.56 + phrasePhase * energy * 0.12, 0.045, 0.68);
+    if (cue.speaker === 'leo') {
+      face.browLY = (face.browLY ?? 0) + energy * 0.025;
+      face.browRY = (face.browRY ?? 0) + energy * 0.018;
+    } else if (cue.speaker === 'aman') {
+      face.browLY = (face.browLY ?? 0) + energy * 0.035;
+      face.browRY = (face.browRY ?? 0) + energy * 0.04;
+    } else {
+      face.browLY = (face.browLY ?? 0) + energy * 0.018;
+      face.browRY = (face.browRY ?? 0) + energy * 0.02;
+    }
+    actors[cue.speaker] = { ...speaker, face };
+  }
+  return { frame, actionFrame, shot, camera: result.camera, actors, focus: result.focus };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1726,6 +1836,7 @@ export function applyPropState(
   rigs: RigMap,
   props: PropSet,
   room: Room,
+  language: Language = 'hinglish',
 ) {
   const frame = Math.max(0, Math.min(1409, Math.round(frameRaw)));
   const cameraPos = new THREE.Vector3(...direction.camera.position);
@@ -1791,19 +1902,24 @@ export function applyPropState(
     const hr = handWorld(aman, 'R');
     const settle = window01(frame, 280, 293);
     if (settle <= 0) {
-      props.amanPhone.group.position.copy(hr).add(new THREE.Vector3(0, 0.072, 0.055));
-      props.amanPhone.group.quaternion.copy(aman.handR.getWorldQuaternion(new THREE.Quaternion()));
+      props.amanPhone.group.position.copy(hr).add(new THREE.Vector3(0.05, 0.08, 0.16));
+      // Keep the Wi-Fi amount readable during the raised-phone insert while
+      // preserving the phone's position in Aman's grip.
+      props.amanPhone.group.lookAt(cameraPos);
       props.amanPhone.group.rotateZ(tabletTiltFor(frame));
-      props.amanPhone.group.rotateX(-0.18);
-      props.amanPhone.group.scale.setScalar(1.15);
+      props.amanPhone.group.rotateX(-0.12);
+      props.amanPhone.group.scale.setScalar(1.3);
     } else {
       props.amanPhone.group.position.copy(hr).lerp(AMAN_PHONE_HOME, settle);
       props.amanPhone.group.rotation.set(lerp(-0.3, -1.2, settle), 0.08, 0.03);
       props.amanPhone.group.scale.setScalar(1);
     }
   } else {
-    props.amanPhone.group.position.copy(AMAN_PHONE_HOME);
-    props.amanPhone.group.rotation.set(-1.2, 0.06, 0.02);
+    const finalSettle = window01(frame, 1298, 1308);
+    props.amanPhone.group.position.copy(AMAN_PHONE_HOME).add(
+      new THREE.Vector3(0.25 * finalSettle, 0, -0.05 * finalSettle),
+    );
+    props.amanPhone.group.rotation.set(-1.2, lerp(0.06, 0.15, finalSettle), 0.02);
     props.amanPhone.group.scale.setScalar(1);
   }
 
@@ -1838,8 +1954,9 @@ export function applyPropState(
   const refundB = handWorld(aman, 'L').add(new THREE.Vector3(0.04, 0.04, 0.08));
   const handoffT = window01(frame, 989, 1008);
 
+  const twoSaleNotes = language === 'hinglish';
   setVisible(props.notes.n500a, inAmanHand || refundHeld);
-  setVisible(props.notes.n500b, inAmanHand || refundHeld);
+  setVisible(props.notes.n500b, twoSaleNotes && (inAmanHand || refundHeld));
   if (inAmanHand) {
     props.notes.n500a.position.copy(handNoteA);
     props.notes.n500b.position.copy(handNoteB);
@@ -1848,28 +1965,26 @@ export function applyPropState(
       n.scale.setScalar(n500Scale);
     });
   } else if (refundHeld) {
-    const fromA = refundA;
-    const fromB = refundB;
     const targetA = rohitHand;
     const targetB = rohitHand.clone().add(new THREE.Vector3(0.045, -0.012, 0.01));
-    props.notes.n500a.position.copy(fromA.lerp(targetA, handoffT));
-    props.notes.n500b.position.copy(fromB.lerp(targetB, handoffT));
+    props.notes.n500a.position.copy(refundA.lerp(targetA, handoffT));
+    props.notes.n500b.position.copy(refundB.lerp(targetB, handoffT));
     [props.notes.n500a, props.notes.n500b].forEach((n, i) => {
       n.rotation.set(-1.15, 0.08, i ? 0.1 : -0.1);
       n.scale.setScalar(n500Scale);
     });
   }
-  if (refundWithRohit && !(frame >= 1022)) {
-    // brief overlap for finger-close release; once Rohit has it, Aman lets go
+  if (refundWithRohit && frame < 1022) {
+    // brief overlap for finger-close release; one US note or both Indian notes stay visible.
     setVisible(props.notes.n500a, true);
-    setVisible(props.notes.n500b, true);
+    setVisible(props.notes.n500b, twoSaleNotes);
   }
 
   // final ₹200 + ₹100, beside Aman's phone
   setVisible(props.notes.n200, finalCash);
   setVisible(props.notes.n100, finalCash);
   const cashLift = window01(frame, 1302, 1329);
-  const finalBase = new THREE.Vector3(AMAN_PHONE_HOME.x - 0.13, AMAN_PHONE_HOME.y + 0.004, AMAN_PHONE_HOME.z + 0.135);
+  const finalBase = new THREE.Vector3(AMAN_PHONE_HOME.x + 0.12, AMAN_PHONE_HOME.y + 0.004, AMAN_PHONE_HOME.z - 0.05);
   const walletHand = handWorld(leo, 'R');
   if (finalCash) {
     props.notes.n200.position.copy(walletHand.lerp(finalBase.clone().add(new THREE.Vector3(-0.075, 0, 0)), cashLift));
@@ -1892,7 +2007,7 @@ export function applyPropState(
     props.rohitWallet.scale.setScalar(1.2);
   }
 
-  const leoWalletOn = frame >= 1298 && frame < 1355;
+  const leoWalletOn = frame >= 1298 && frame < 1312;
   setVisible(props.leoWallet, leoWalletOn);
   if (leoWalletOn) {
     const hr = handWorld(leo, 'R');
@@ -1910,8 +2025,9 @@ export function applyPropState(
   const gather = window01(frame, 1252, 1273);
   const shoeboxA = SHOE_FLOOR_SPOT_A;
   const shoeboxB = SHOE_FLOOR_SPOT_B;
-  const cubbyA = SHOE_CUBBY_SPOT.clone().add(new THREE.Vector3(0.0, 0.0, 0.09));
-  const cubbyB = SHOE_CUBBY_SPOT.clone().add(new THREE.Vector3(0.17, 0.0, -0.08));
+  // The cubby faces +X; park both shoes inside its open middle shelf, toes out.
+  const cubbyA = SHOE_CUBBY_SPOT.clone().add(new THREE.Vector3(-0.2, 0.0, 0.0));
+  const cubbyB = SHOE_CUBBY_SPOT.clone().add(new THREE.Vector3(0.2, 0.0, 0.0));
 
   const setShoe = (
     shoe: THREE.Group,
@@ -1993,36 +2109,31 @@ export function applyPropState(
     props.sneakers.right.group.position.z = lerp(handWorld(rohit, 'R').z + 0.06, shoeboxB.z, rightHandoff);
   }
 
-  // Shot 12: collect from the cubby-side mat and case them on the shelf
-  if (frame >= leftWornUntil) {
-    if (frame < 1249) {
-      props.sneakers.left.group.position.copy(shoeboxA);
-      props.sneakers.left.group.rotation.set(0, 0.3, 0);
-      props.sneakers.right.group.position.copy(shoeboxB);
-      props.sneakers.right.group.rotation.set(0, 0.24, 0);
-    } else {
-      const lh = handWorld(leo, 'L').add(new THREE.Vector3(0, 0.02, 0.04));
-      const rh = handWorld(leo, 'R').add(new THREE.Vector3(0, 0.02, 0.04));
-      const tc = window01(frame, 1273, 1286);
-      props.sneakers.left.group.position.copy(shoeboxA).lerp(lh, gather).lerp(cubbyA, tc * gather);
-      props.sneakers.right.group.position.copy(shoeboxB).lerp(rh, gather).lerp(cubbyB, tc * gather);
-      props.sneakers.left.group.rotation.set(lerp(0, -1.1, gather) * (1 - tc), 0.3 - tc * 0.25, 0);
-      props.sneakers.right.group.rotation.set(lerp(0, -1.1, gather) * (1 - tc), 0.24 - tc * 0.2, 0);
-      if (frame >= 1286) {
-        props.sneakers.left.group.position.copy(cubbyA);
-        props.sneakers.right.group.position.copy(cubbyB);
-        props.sneakers.left.group.rotation.set(0, 0.1, 0);
-        props.sneakers.right.group.rotation.set(0, 0.14, 0);
-      }
+  // Shot 12: gather the shoes from the floor only after the refund/removal
+  // handoffs are complete, then carry and park them together in Leo’s cubby.
+  if (frame >= 1249) {
+    const lh = handWorld(leo, 'L').add(new THREE.Vector3(0, 0.02, 0.04));
+    const rh = handWorld(leo, 'R').add(new THREE.Vector3(0, 0.02, 0.04));
+    const tc = window01(frame, 1273, 1286);
+    props.sneakers.left.group.position.copy(shoeboxA).lerp(lh, gather).lerp(cubbyA, tc * gather);
+    props.sneakers.right.group.position.copy(shoeboxB).lerp(rh, gather).lerp(cubbyB, tc * gather);
+    const cubbyYaw = room.cubby.rotation.y;
+    props.sneakers.left.group.rotation.set(lerp(0, -1.1, gather) * (1 - tc), lerp(0.1, cubbyYaw, tc), 0);
+    props.sneakers.right.group.rotation.set(lerp(0, -1.1, gather) * (1 - tc), lerp(0.14, cubbyYaw, tc), 0);
+    if (frame >= 1286) {
+      props.sneakers.left.group.position.copy(cubbyA);
+      props.sneakers.right.group.position.copy(cubbyB);
+      props.sneakers.left.group.rotation.set(0, cubbyYaw, 0);
+      props.sneakers.right.group.rotation.set(0, cubbyYaw, 0);
     }
   }
 
   // ---------------- set props & cubby state ----------------
   props.shoeBox.position.copy(room.shoeBoxHome);
   props.shoeBox.rotation.set(0, 0.92, 0);
-  props.shoeBox.visible = true;
+  props.shoeBox.visible = frame < 1249;
 
-  props.backpack.visible = frame >= 390;
+  props.backpack.visible = frame >= 390 && frame < 1249;
   if (frame >= 390) {
     props.backpack.position.set(-1.15, 0.79, -0.63);
     props.backpack.rotation.set(0, 0.5, 0);
@@ -2036,6 +2147,8 @@ export function applyPropState(
   const chairTuck = window01(frame, 930, 958);
   room.amanChair.position.set(1.13 + chairTuck * 0.45, 0, chairTuck * -0.56);
   room.amanChair.rotation.y = -Math.PI / 2 + 0.16 + chairTuck * 0.4;
+  // The cut to the cubby insert clears Rohit's empty chair from the foreground.
+  room.rohitChair.visible = frame < 1249;
 
   // soft door movement only in the opening
   if (frame <= 54) {
@@ -2044,11 +2157,15 @@ export function applyPropState(
     room.door.rotation.y = 0.84;
   }
 
-  // cubby door: close on the final shoe placement
+  // Open the cubby before the shoes arrive; clear the door from the opening,
+  // then close it only after both soles have settled on the shelf.
   if (room.cubbyDoor) {
-    const close = window01(frame, 1280, 1295);
-    room.cubbyDoor.rotation.y = -0.95 * close;
-    room.cubbyDoor.position.x = -0.24 + close * 0.24;
+    const open = window01(frame, 1254, 1266);
+    const close = window01(frame, 1293, 1305);
+    const doorOpen = open * (1 - close);
+    room.cubbyDoor.rotation.y = -0.95 * doorOpen;
+    room.cubbyDoor.position.x = -0.24 + doorOpen * 0.72;
+    room.cubbyDoor.visible = frame < 1266 || frame >= 1293;
   }
 }
 
@@ -2057,7 +2174,7 @@ function tabletTiltFor(frame: number) {
 }
 
 /** UI-facing continuity summary (also used in the export overlay). */
-export function continuityAt(frame: number): {
+export function continuityAt(frame: number, language: Language = 'hinglish'): {
   shoeSale: string;
   refund: string;
   wifi: string;
@@ -2065,26 +2182,33 @@ export function continuityAt(frame: number): {
   tablet: string;
   sneakers: string;
 } {
+  const english = language === 'english';
+  const sale = english ? '$50' : '₹1,000';
+  const refundAmount = english ? 'one $50 note' : 'two ₹500 notes';
+  const wifi = english ? '$15' : '₹300';
+  const counter = english ? '$40' : '₹2,000';
+  const amanName = characterName('aman', language);
+  const rohitName = characterName('rohit', language);
   return {
     shoeSale:
       frame < 54
-        ? '₹1,000 changing hands'
+        ? `${sale} changing hands`
         : frame < 930
-          ? 'In Aman’s pocket'
+          ? `In ${amanName}’s pocket`
           : frame < 1005
             ? 'Refund in transit'
-            : 'Returned to Rohit',
+            : `Returned to ${rohitName}`,
     refund:
       frame < 930
         ? 'Not started'
         : frame < 1022
-          ? 'Two ₹500 notes handed back'
+          ? `${refundAmount} handed back`
           : frame < 1200
-            ? 'Rohit checks · same notes'
+            ? `${rohitName} checks · same money`
             : 'Closed',
-    wifi: frame < 1290 ? '₹300 outstanding' : frame < 1329 ? 'Notes placed' : '₹300 exact · settled',
+    wifi: frame < 1290 ? `${wifi} outstanding` : frame < 1329 ? 'Notes placed' : `${wifi} exact · settled`,
     counter:
-      frame < 615 ? 'Not offered' : frame < 810 ? '₹2,000 offered' : frame < 1050 ? 'Declined by circumstance' : 'Never completed',
+      frame < 615 ? 'Not offered' : frame < 810 ? `${counter} offered` : frame < 1050 ? 'Declined by circumstance' : 'Never completed',
     tablet:
       frame < 577
         ? 'On protective mat'
@@ -2092,10 +2216,10 @@ export function continuityAt(frame: number): {
           ? 'Cradled by Leo'
           : frame < 1233
             ? 'Being lowered'
-            : 'On the same mat · Aman’s hand',
+            : `On the same mat · ${amanName}’s hand`,
     sneakers:
       frame < 1092
-        ? 'Worn by Rohit'
+        ? `Worn by ${rohitName}`
         : frame < 1160
           ? 'Being removed'
           : frame < 1249

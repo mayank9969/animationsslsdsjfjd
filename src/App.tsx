@@ -4,41 +4,89 @@ import Inspector from './components/Inspector';
 import BlockingMap from './components/BlockingMap';
 import ProductionNotes from './components/ProductionNotes';
 import { Camera, Download, Expand, Film, Next, Pause, Play, Prev, Restart } from './components/Icons';
-import { FPS, LAST_FRAME, SHOTS, frameToShot, secondsLabel, timecode } from './lib/timeline';
+import { FPS, LAST_FRAME, SHOTS, frameToShot, localizedShot, secondsLabel, timecode } from './lib/timeline';
+import { audioFor, dialogueFor, type Language } from './lib/dialogue';
 import type { StageApi } from './scene/stage';
 
-const RAW_SOURCE = import.meta.glob('/src/**/*.{ts,tsx,css}', {
+const RAW_SOURCE = import.meta.glob('/src/**/*.{ts,tsx,css,json}', {
   query: '?raw',
   import: 'default',
   eager: true,
 }) as Record<string, string>;
 
 const RAW_SUPPORT = import.meta.glob(
-  ['/README.md', '/EXPORT.md', '/index.html', '/package.json', '/vite.config.ts', '/tsconfig.json', '/package-lock.json'],
+  ['/README.md', '/EXPORT.md', '/index.html', '/package.json', '/vite.config.ts', '/tsconfig.json', '/package-lock.json', '/docs/**/*', '/scripts/**/*'],
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;
 
 const QUERY = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const IS_CAPTURE = QUERY.get('capture') === '1';
 const QUERY_FRAME = Math.max(0, Math.min(LAST_FRAME, Math.floor(Number(QUERY.get('frame') || 0) || 0)));
+const QUERY_LANGUAGE: Language = QUERY.get('lang') === 'english' ? 'english' : 'hinglish';
+const VIDEO_DOWNLOADS: Record<Language, { url: string; filename: string; label: string }> = {
+  hinglish: {
+    url: '/downloads/the-300-wifi-bill_hinglish_1440x2560_30fps.mp4',
+    filename: 'the-300-wifi-bill_hinglish_1440x2560_30fps.mp4',
+    label: 'Hinglish MP4',
+  },
+  english: {
+    url: '/downloads/the-300-wifi-bill_english_1440x2560_30fps.mp4',
+    filename: 'the-300-wifi-bill_english_1440x2560_30fps.mp4',
+    label: 'English MP4',
+  },
+};
 
 export default function App() {
   const [api, setApi] = useState<StageApi | null>(null);
   const [frame, setFrame] = useState(QUERY_FRAME);
-  const [playing, setPlaying] = useState(!IS_CAPTURE);
+  const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [language, setLanguage] = useState<Language>(QUERY_LANGUAGE);
+  const [audioError, setAudioError] = useState(false);
+  const [mp4Ready, setMp4Ready] = useState<Record<Language, boolean>>({ hinglish: false, english: false });
+  const [mp4Checking, setMp4Checking] = useState(true);
   const [zipBusy, setZipBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const frameRef = useRef<number>(QUERY_FRAME);
   const stageWrapRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const toastTimer = useRef<number | null>(null);
-  const shot = frameToShot(frame);
+  const shot = frameToShot(frame, language);
   const progress = (frame / LAST_FRAME) * 100;
 
   const flash = useCallback((message: string) => {
     setToast(message);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  const refreshMp4Availability = useCallback(async () => {
+    setMp4Checking(true);
+    const results = await Promise.all((['hinglish', 'english'] as const).map(async (item) => {
+      try {
+        const response = await fetch(VIDEO_DOWNLOADS[item].url, { method: 'HEAD', cache: 'no-store' });
+        const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+        return [item, response.ok && /video\/mp4|application\/mp4|octet-stream/.test(contentType)] as const;
+      } catch {
+        return [item, false] as const;
+      }
+    }));
+    setMp4Ready(Object.fromEntries(results) as Record<Language, boolean>);
+    setMp4Checking(false);
+  }, []);
+
+  useEffect(() => {
+    if (!IS_CAPTURE) void refreshMp4Availability();
+  }, [refreshMp4Availability]);
+
+  const downloadMp4 = useCallback((item: Language) => {
+    const file = VIDEO_DOWNLOADS[item];
+    const link = document.createElement('a');
+    link.href = file.url;
+    link.download = file.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }, []);
 
   const handleApi = useCallback((next: StageApi | null) => setApi(next), []);
@@ -49,34 +97,52 @@ export default function App() {
   }, [api]);
 
   useEffect(() => {
-    if (!api || !playing || IS_CAPTURE) return;
+    const audio = audioRef.current;
+    if (!api || IS_CAPTURE || !audio) return;
+    if (!playing) {
+      audio.pause();
+      return;
+    }
+
+    audio.playbackRate = speed;
+    const seekSeconds = frameRef.current / FPS;
+    if (Math.abs(audio.currentTime - seekSeconds) > 0.12) {
+      try {
+        audio.currentTime = seekSeconds;
+      } catch {
+        // The selected file may still be loading; the next playback tick will resync.
+      }
+    }
+
     let raf = 0;
-    let last = performance.now();
     let uiClock = 0;
-    const tick = (now: number) => {
-      const dt = Math.min(0.11, (now - last) / 1000);
-      last = now;
-      let next = frameRef.current + dt * FPS * speed;
-      if (next >= LAST_FRAME) {
-        next = LAST_FRAME;
-        frameRef.current = next;
+    const playRequest = audio.play();
+    playRequest.catch(() => {
+      setAudioError(true);
+      setPlaying(false);
+    });
+
+    const tick = () => {
+      const next = Math.min(LAST_FRAME, audio.currentTime * FPS);
+      frameRef.current = next;
+      api.setFrame(Math.floor(next));
+      uiClock += 1 / 60;
+      if (uiClock >= 0.075) {
+        setFrame(Math.floor(next));
+        uiClock = 0;
+      }
+      if (audio.ended || audio.currentTime * FPS >= LAST_FRAME) {
+        frameRef.current = LAST_FRAME;
         api.setFrame(LAST_FRAME);
         setFrame(LAST_FRAME);
         setPlaying(false);
         return;
       }
-      frameRef.current = next;
-      api.setFrame(Math.floor(next));
-      uiClock += dt;
-      if (uiClock >= 0.075) {
-        setFrame(Math.floor(next));
-        uiClock = 0;
-      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [api, playing, speed]);
+  }, [api, playing, speed, language]);
 
   const jumpTo = useCallback(
     (nextFrame: number, pause = true) => {
@@ -84,22 +150,54 @@ export default function App() {
       frameRef.current = next;
       setFrame(next);
       api?.setFrame(next);
+      const audio = audioRef.current;
+      if (audio) {
+        try {
+          audio.currentTime = next / FPS;
+        } catch {
+          // Ignore a seek issued before metadata is available.
+        }
+      }
       if (pause) setPlaying(false);
     },
     [api],
   );
 
   const toggle = useCallback(() => {
+    if (playing) {
+      audioRef.current?.pause();
+      setPlaying(false);
+      return;
+    }
     if (frameRef.current >= LAST_FRAME) jumpTo(0, false);
-    setPlaying((p) => !p);
-  }, [jumpTo]);
+    const audio = audioRef.current;
+    if (audio) {
+      try {
+        audio.currentTime = frameRef.current / FPS;
+      } catch {
+        // The playback effect will set the seek position after metadata loads.
+      }
+      audio.playbackRate = speed;
+      void audio.play().catch(() => setAudioError(true));
+    }
+    setPlaying(true);
+  }, [jumpTo, playing, speed]);
 
   const restart = useCallback(() => {
     frameRef.current = 0;
     setFrame(0);
     api?.setFrame(0);
+    if (audioRef.current) {
+      try {
+        audioRef.current.currentTime = 0;
+      } catch {
+        // Ignore before the audio metadata is loaded.
+      }
+      audioRef.current.playbackRate = speed;
+      void audioRef.current.play().catch(() => setAudioError(true));
+    }
     setPlaying(true);
-  }, [api]);
+  }, [api, speed]);
 
   const jumpShot = useCallback(
     (dir: -1 | 1) => {
@@ -109,6 +207,25 @@ export default function App() {
     },
     [jumpTo],
   );
+
+  const selectLanguage = useCallback(
+    (nextLanguage: Language) => {
+      if (nextLanguage === language) return;
+      audioRef.current?.pause();
+      setPlaying(false);
+      setAudioError(false);
+      frameRef.current = 0;
+      setFrame(0);
+      api?.setLanguage(nextLanguage);
+      api?.setFrame(0);
+      setLanguage(nextLanguage);
+    },
+    [api, language],
+  );
+
+  useEffect(() => {
+    document.title = `${dialogueFor(language).title} — Animated Short`;
+  }, [language]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -160,9 +277,34 @@ export default function App() {
       Object.entries({ ...RAW_SOURCE, ...RAW_SUPPORT }).forEach(([path, content]) => {
         root.file(path.replace(/^\//, ''), content);
       });
+      const manifestResponse = await fetch('/audio/cue-manifest.json');
+      if (!manifestResponse.ok) {
+        throw new Error('Build the measured audio manifest before creating a complete source archive.');
+      }
+      const manifest = await manifestResponse.json() as {
+        languages?: Record<string, { mix?: string; cues?: Array<{ file?: string }> }>;
+      };
+      const assets = new Set<string>();
+      for (const language of ['hinglish', 'english']) {
+        const track = manifest.languages?.[language];
+        if (!track?.mix || !track.cues?.length) {
+          throw new Error(`The ${language} audio track is missing from the generated manifest.`);
+        }
+        assets.add(track.mix);
+        track.cues.forEach((cue) => cue.file && assets.add(cue.file));
+      }
+      root.file('public/audio/cue-manifest.json', JSON.stringify(manifest, null, 2));
+      for (const asset of assets) {
+        if (!asset.startsWith('/audio/') || asset.includes('..')) {
+          throw new Error(`Unexpected audio asset path in manifest: ${asset}`);
+        }
+        const response = await fetch(asset);
+        if (!response.ok) throw new Error(`Missing audio asset: ${asset}`);
+        root.file(`public${asset}`, await response.arrayBuffer());
+      }
       root.file(
         'HANDOFF.txt',
-        `THE ₹300 WI-FI BILL — EDITABLE SOURCE\n\nLaunch: npm install && npm run dev\nBuild: npm run build\nCapture view: ?capture=1&frame=675\nFull-frame entry point: window.__THE_300_WIFI_BILL__.renderFrame(n)\nExport spec: 1440 × 2560, 30 fps, frames 0–1409.\n\nNo MP4 is bundled: encoding is a local handoff step per the production brief.\nSee EXPORT.md.\n`,
+        `THE WI-FI BILL — EDITABLE DIALOGUE EDITION\n\nLaunch: npm ci && npm run dev\nBuild: npm run build\nLanguage selector: Hinglish / English in the preview header\nCapture view: ?capture=1&lang=hinglish&frame=675 (or lang=english)\nFrame API: window.__THE_300_WIFI_BILL__.renderFrame(n)\nVideo target: 1440 × 2560, 30 fps, 47 seconds.\n\nReplaceable speech clips and both dialogue mixes are under public/audio. The cue manifest lists source files, timeline starts and measured clip durations.\nSee EXPORT.md and docs/IMPORT-REVIEW.md for render and verification notes.\n`,
       );
       const blob = await zip.generateAsync({
         type: 'blob',
@@ -172,7 +314,7 @@ export default function App() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'the-300-wifi-bill_source.zip';
+      a.download = 'the-wifi-bill_dialogue-source.zip';
       a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
       flash('Editable source archive ready');
@@ -198,19 +340,27 @@ export default function App() {
   const shotElapsed = frame - shot.start;
 
   const frameFacts = useMemo(() => {
+    if (language === 'english') {
+      if (frame < 54) return { label: 'Handoff', value: '$50', note: 'one $50 note' };
+      if (frame < 195) return { label: 'Value in frame', value: '$150', note: 'box sticker' };
+      if (frame < 615) return { label: 'Outstanding', value: '$15', note: 'Wi-Fi debt' };
+      if (frame < 810) return { label: 'Counter-offer', value: '$40', note: 'tablet display' };
+      if (frame < 1200) return { label: 'Refund in motion', value: '$50', note: 'same note' };
+      return { label: 'Final payment', value: '$15', note: '$10 + $5' };
+    }
     if (frame < 54) return { label: 'Handoff', value: '₹1,000', note: 'two ₹500 notes' };
     if (frame < 195) return { label: 'Value in frame', value: '₹15,000', note: 'box sticker' };
     if (frame < 615) return { label: 'Outstanding', value: '₹300', note: 'Wi-Fi debt' };
     if (frame < 810) return { label: 'Counter-offer', value: '₹2,000', note: 'tablet display' };
     if (frame < 1200) return { label: 'Refund in motion', value: '₹1,000', note: 'same notes' };
     return { label: 'Final payment', value: '₹300', note: '₹200 + ₹100' };
-  }, [frame]);
+  }, [frame, language]);
 
   if (IS_CAPTURE) {
     return (
       <div className="capture-root">
         <div className="capture-frame">
-          <StageCanvas className="h-full w-full" onApi={handleApi} />
+          <StageCanvas className="h-full w-full" onApi={handleApi} language={language} />
         </div>
       </div>
     );
@@ -218,6 +368,22 @@ export default function App() {
 
   return (
     <div className="ambient-page min-h-screen text-stone-200">
+      <audio
+        key={language}
+        ref={audioRef}
+        src={audioFor(language).mix}
+        preload="auto"
+        onCanPlay={() => setAudioError(false)}
+        onError={() => setAudioError(true)}
+        onEnded={() => {
+          frameRef.current = LAST_FRAME;
+          api?.setFrame(LAST_FRAME);
+          setFrame(LAST_FRAME);
+          setPlaying(false);
+        }}
+        className="hidden"
+        aria-hidden="true"
+      />
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#0c0a08]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[62px] max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 2xl:px-8">
           <div className="flex min-w-0 items-center gap-3">
@@ -229,9 +395,9 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <p className="truncate text-[11px] font-semibold uppercase tracking-[0.19em] text-stone-200">The ₹300 Wi-Fi Bill</p>
+                <p className="truncate text-[11px] font-semibold uppercase tracking-[0.19em] text-stone-200">{dialogueFor(language).title}</p>
                 <span className="hidden rounded-[4px] border border-amber-400/20 bg-amber-400/[0.07] px-1.5 py-0.5 text-[7.5px] uppercase tracking-[0.13em] text-amber-200/60 sm:block">
-                  silent
+                  {language === 'english' ? 'English mix' : 'Hinglish mix'}
                 </span>
               </div>
               <p className="mt-0.5 text-[9px] uppercase tracking-[0.15em] text-stone-600">Main Aisle · Dorm 4B · Short 001</p>
@@ -252,6 +418,20 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <div role="group" aria-label="Dialogue language" className="flex rounded-lg border border-white/[0.08] bg-black/20 p-0.5">
+              {(['hinglish', 'english'] as const).map((option) => (
+                <button
+                  key={option}
+                  onClick={() => selectLanguage(option)}
+                  aria-pressed={language === option}
+                  className={`rounded-md px-2 py-1.5 text-[8px] uppercase tracking-[0.1em] transition sm:px-2.5 ${
+                    language === option ? 'bg-amber-400/15 text-amber-100' : 'text-stone-500 hover:text-stone-300'
+                  }`}
+                >
+                  {option === 'hinglish' ? 'Hinglish' : 'English'}
+                </button>
+              ))}
+            </div>
             <button onClick={fullscreen} className="icon-btn hidden h-8 w-8 sm:flex" title="Fullscreen preview" aria-label="Fullscreen preview">
               <Expand className="h-3.5 w-3.5" />
             </button>
@@ -275,17 +455,17 @@ export default function App() {
           <div className="max-w-[700px]">
             <div className="flex items-center gap-2.5">
               <span className="h-px w-8 bg-amber-500/50" />
-              <p className="eyebrow text-amber-200/60">A silent short · original 3D</p>
+              <p className="eyebrow text-amber-200/60">Dialogue pass · original 3D</p>
             </div>
             <h1 className="display-serif mt-2 text-[38px] leading-[0.98] text-[#f3e9d9] sm:text-[48px] lg:text-[54px]">
-              The ₹300 Wi-Fi Bill
+              {dialogueFor(language).title}
             </h1>
             <p className="mt-3 max-w-[580px] text-[12px] leading-[1.7] text-stone-400 sm:text-[13px]">
               A pair of red high-tops, a borrowed tablet and one unpaid internet bill. Three roommates negotiate
               the difference between what a thing costs and what it is worth.
             </p>
             <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-              <span className="chip">Sound off</span>
+              <span className="chip">{language === 'english' ? 'English dialogue' : 'Hinglish dialogue'}</span>
               <span className="chip">9:16 portrait</span>
               <span className="chip">47 seconds</span>
               <span className="chip hidden sm:inline-flex">One room</span>
@@ -322,7 +502,7 @@ export default function App() {
                       {playing ? 'Live playback' : 'Paused'}
                     </span>
                     <span className="text-[9px] tracking-[0.14em] text-stone-700">/</span>
-                    <span className="text-[9px] uppercase tracking-[0.16em] text-stone-600">muted</span>
+                    <span className="text-[9px] uppercase tracking-[0.16em] text-stone-600">{audioError ? 'audio unavailable' : 'voice + lip sync'}</span>
                   </div>
                   <div className="tabular text-[9px] tracking-[0.12em] text-stone-500">
                     SHOT {shot.index.toString().padStart(2, '0')} <span className="text-stone-700">·</span> F{frame.toString().padStart(4, '0')}
@@ -330,7 +510,7 @@ export default function App() {
                 </div>
 
                 <div ref={stageWrapRef} className="stage-shell mx-auto max-w-[400px] xl:max-w-[410px]">
-                  <StageCanvas className="absolute inset-0 h-full w-full" onApi={handleApi} />
+                  <StageCanvas className="absolute inset-0 h-full w-full" onApi={handleApi} language={language} />
                 </div>
 
                 <div className="panel mx-auto mt-3 max-w-[410px] overflow-hidden">
@@ -430,10 +610,56 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+
+                <section className="panel mx-auto mt-3 max-w-[410px] p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Film className="h-3.5 w-3.5 flex-none text-amber-300/70" />
+                      <div className="min-w-0">
+                        <p className="text-[9px] uppercase tracking-[0.13em] text-stone-300">Download MP4</p>
+                        <p className="text-[8px] text-stone-600">47 sec · 1440 × 2560 · 30 fps</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void refreshMp4Availability()}
+                      disabled={mp4Checking}
+                      className="flex-none text-[8px] uppercase tracking-[0.1em] text-stone-500 transition hover:text-amber-200 disabled:opacity-40"
+                    >
+                      {mp4Checking ? 'Checking…' : 'Refresh'}
+                    </button>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {(['hinglish', 'english'] as const).map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        disabled={!mp4Ready[item] || mp4Checking}
+                        onClick={() => downloadMp4(item)}
+                        aria-label={`Download ${item} MP4`}
+                        className={`flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[8.5px] uppercase tracking-[0.08em] transition ${
+                          mp4Ready[item]
+                            ? 'border-amber-400/25 bg-amber-400/[0.08] text-amber-100/85 hover:bg-amber-400/[0.14]'
+                            : 'cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-stone-600'
+                        }`}
+                      >
+                        <Download className="h-3 w-3 flex-none" />
+                        <span className="truncate">Download {VIDEO_DOWNLOADS[item].label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[8px] leading-relaxed text-stone-600">
+                    {mp4Checking
+                      ? 'Checking for locally rendered MP4s…'
+                      : mp4Ready.hinglish && mp4Ready.english
+                        ? 'Both separate MP4 downloads are ready.'
+                        : 'Build with npm run video:render, then npm run video:encode. Refresh when finished.'}
+                  </p>
+                </section>
               </div>
 
               <div className="space-y-3.5">
-                <BlockingMap frame={frame} />
+                <BlockingMap frame={frame} language={language} />
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="panel p-3.5">
@@ -444,7 +670,7 @@ export default function App() {
                   <div className="panel p-3.5">
                     <p className="eyebrow text-[8.5px]">Deadline</p>
                     <p className="mt-2 text-[12px] leading-tight text-stone-300">One room.<br />One afternoon.</p>
-                    <p className="mt-1 text-[9px] text-stone-500">No dialogue. No score.</p>
+                    <p className="mt-1 text-[9px] text-stone-500">Dialogue · no score</p>
                   </div>
                 </div>
 
@@ -478,7 +704,7 @@ export default function App() {
                     <span className="tabular w-5 flex-none text-[8.5px] text-stone-600">{s.index.toString().padStart(2, '0')}</span>
                     <span className="min-w-0 flex-1 truncate text-[10px] text-stone-400">{s.title}</span>
                     <span className="tabular flex-none text-[8.5px] text-stone-600">{secondsLabel(s.start)}</span>
-                    {s.amount && <span className="flex-none text-[8.5px] text-amber-200/55">{s.amount}</span>}
+                    {localizedShot(s, language).amount && <span className="flex-none text-[8.5px] text-amber-200/55">{localizedShot(s, language).amount}</span>}
                   </button>
                 ))}
               </div>
@@ -486,7 +712,7 @@ export default function App() {
           </section>
 
           <aside className="min-w-0 lg:sticky lg:top-[78px]">
-            <Inspector frame={frame} onJump={jumpTo} />
+            <Inspector frame={frame} onJump={jumpTo} language={language} />
           </aside>
         </div>
 
@@ -496,6 +722,7 @@ export default function App() {
             onSaveFrame={saveFrame}
             onDownloadSource={downloadSource}
             zipBusy={zipBusy}
+            language={language}
           />
         </div>
 
@@ -503,7 +730,7 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-stone-400">Main Aisle / Short 001</span>
             <span className="h-2.5 w-px bg-white/10" />
-            <span>The ₹300 Wi-Fi Bill</span>
+            <span>{dialogueFor(language).title}</span>
             <span className="h-2.5 w-px bg-white/10" />
             <span>Original animated production</span>
           </div>

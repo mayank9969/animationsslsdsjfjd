@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "fps": 30,
+  "durationSeconds": 47,
+  "languages": {
+    "hinglish": {
+      "label": "Hinglish",
+      "locale": "hi-IN",
+      "currency": "INR",
+      "title": "The ₹300 Wi-Fi Bill",
+      "lines": [
+        {
+          "id": "H01",
+          "speaker": "leo",
+          "text": "Rohit… mere joote?",
+          "targetSeconds": 0.45,
+          "windowStartSeconds": 0,
+          "windowEndSeconds": 3
+        },
+        {
+          "id": "H02",
+          "speaker": "aman",
+          "text": "Bech diye.",
+          "targetSeconds": 3.02,
+          "windowStartSeconds": 3,
+          "windowEndSeconds": 6.5
+        },
+        {
+          "id": "H03",
+          "speaker": "leo",
+          "text": "Pandrah hazaar ke joote?",
+          "targetSeconds": 3.95,
+          "allowOverlap": true,
+          "windowStartSeconds": 3,
+          "windowEndSeconds": 6.5
+        },
+        {
+          "id": "H04",
+          "speaker": "aman",
+          "text": "Wi-Fi ke teen sau nahi diye tune.",
+          "targetSeconds": 6.55,
+          "windowStartSeconds": 6.5,
+          "windowEndSeconds": 10
+        },
+        {
+          "id": "H05",
+          "speaker": "aman",
+          "text": "Isne hazaar cash diye. Deal done.",
+          "targetSeconds": 10.1,
+          "windowStartSeconds": 10,
+          "windowEndSeconds": 13
+        },
+        {
+          "id": "H06",
+          "speaker": "rohit",
+          "text": "Fit bhi badhiya hain.",
+          "targetSeconds": 13.1,
+          "windowStartSeconds": 13,
+          "windowEndSeconds": 16
+        },
+        {
+          "id": "H07",
+          "speaker": "leo",
+          "text": "Rohit. Aman ka iPad. Do hazaar mein lega?",
+          "targetSeconds": 14.2,
+          "windowStartSeconds": 14.0,
+          "windowEndSeconds": 19.5
+        },
+        {
+          "id": "H08",
+          "speaker": "rohit",
+          "text": "Pakka? De!",
+          "targetSeconds": 19.54,
+          "allowOverlap": true,
+          "windowStartSeconds": 19.5,
+          "windowEndSeconds": 22.5
+        },
+        {
+          "id": "H09",
+          "speaker": "aman",
+          "text": "Abe! Mera iPad hai!",
+          "targetSeconds": 20.7,
+          "allowOverlap": true,
+          "windowStartSeconds": 19.5,
+          "windowEndSeconds": 22.5
+        },
+        {
+          "id": "H10",
+          "speaker": "leo",
+          "text": "Cash mil raha hai na? Deal done.",
+          "targetSeconds": 22.68,
+          "allowOverlap": true,
+          "windowStartSeconds": 22.5,
+          "windowEndSeconds": 26.5
+        },
+        {
+          "id": "H11",
+          "speaker": "aman",
+          "text": "Sale cancel! Rohit, paise le. Joote utaar.",
+          "targetSeconds": 26.62,
+          "windowStartSeconds": 26.5,
+          "windowEndSeconds": 30.5
+        },
+        {
+          "id": "H12",
+          "speaker": "rohit",
+          "text": "Ajeeb log ho, yaar.",
+          "targetSeconds": 30.62,
+          "windowStartSeconds": 30.5,
+          "windowEndSeconds": 35.5
+        },
+        {
+          "id": "H13",
+          "speaker": "leo",
+          "text": "Yeh le tera iPad.",
+          "targetSeconds": 35.66,
+          "windowStartSeconds": 35.5,
+          "windowEndSeconds": 38.5
+        },
+        {
+          "id": "H14",
+          "speaker": "leo",
+          "text": "Teen sau. Hisaab barabar.",
+          "targetSeconds": 39.05,
+          "windowStartSeconds": 38.5,
+          "windowEndSeconds": 41.5
+        }
+      ]
+    },
+    "english": {
+      "label": "English",
+      "locale": "en",
+      "currency": "USD",
+      "title": "The $15 Wi-Fi Bill",
+      "lines": [
+        {
+          "id": "E01",
+          "speaker": "leo",
+          "text": "Ryan… those are my shoes.",
+          "targetSeconds": 0.45,
+          "windowStartSeconds": 0,
+          "windowEndSeconds": 3
+        },
+        {
+          "id": "E02",
+          "speaker": "aman",
+          "text": "Sold them.",
+          "targetSeconds": 3.02,
+          "windowStartSeconds": 3,
+          "windowEndSeconds": 6.5
+        },
+        {
+          "id": "E03",
+          "speaker": "leo",
+          "text": "They cost a hundred and fifty dollars?!",
+          "targetSeconds": 3.95,
+          "allowOverlap": true,
+          "windowStartSeconds": 3,
+          "windowEndSeconds": 6.5
+        },
+        {
+          "id": "E04",
+          "speaker": "aman",
+          "text": "You still owe me fifteen dollars for Wi-Fi.",
+          "targetSeconds": 6.55,
+          "windowStartSeconds": 6.5,
+          "windowEndSeconds": 10
+        },
+        {
+          "id": "E05",
+          "speaker": "aman",
+          "text": "He paid fifty cash. Deal done.",
+          "targetSeconds": 10.1,
+          "windowStartSeconds": 10,
+          "windowEndSeconds": 13
+        },
+        {
+          "id": "E06",
+          "speaker": "rohit",
+          "text": "They fit pretty well, actually.",
+          "targetSeconds": 13.1,
+          "windowStartSeconds": 13,
+          "windowEndSeconds": 16
+        },
+        {
+          "id": "E07",
+          "speaker": "leo",
+          "text": "Ryan. Adam’s iPad. Forty bucks?",
+          "targetSeconds": 14.2,
+          "windowStartSeconds": 14.0,
+          "windowEndSeconds": 19.5
+        },
+        {
+          "id": "E08",
+          "speaker": "rohit",
+          "text": "Seriously? Sold!",
+          "targetSeconds": 19.54,
+          "windowStartSeconds": 19.5,
+          "windowEndSeconds": 22.5
+        },
+        {
+          "id": "E09",
+          "speaker": "aman",
+          "text": "Hey! That’s my iPad!",
+          "targetSeconds": 20.7,
+          "allowOverlap": true,
+          "windowStartSeconds": 19.5,
+          "windowEndSeconds": 22.5
+        },
+        {
+          "id": "E10",
+          "speaker": "leo",
+          "text": "Cash on the spot. Deal’s done, right?",
+          "targetSeconds": 22.68,
+          "allowOverlap": true,
+          "windowStartSeconds": 22.5,
+          "windowEndSeconds": 26.5
+        },
+        {
+          "id": "E11",
+          "speaker": "aman",
+          "text": "Sale’s off! Take your fifty dollars back, Ryan. Shoes off.",
+          "targetSeconds": 26.62,
+          "windowStartSeconds": 26.5,
+          "windowEndSeconds": 30.5
+        },
+        {
+          "id": "E12",
+          "speaker": "rohit",
+          "text": "You guys are weird.",
+          "targetSeconds": 30.62,
+          "windowStartSeconds": 30.5,
+          "windowEndSeconds": 35.5
+        },
+        {
+          "id": "E13",
+          "speaker": "leo",
+          "text": "Here’s your iPad.",
+          "targetSeconds": 35.66,
+          "windowStartSeconds": 35.5,
+          "windowEndSeconds": 38.5
+        },
+        {
+          "id": "E14",
+          "speaker": "leo",
+          "text": "Fifteen dollars for Wi-Fi. We’re square.",
+          "targetSeconds": 39.05,
+          "windowStartSeconds": 38.5,
+          "windowEndSeconds": 41.5
+        }
+      ]
+    }
+  }
+}

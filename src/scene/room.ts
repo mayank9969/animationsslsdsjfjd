@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { leafTexture, notesCover, plasterTexture, rugTexture, woodTexture } from './textures';
 import { createRouter } from './props';
+import type { Language } from '../lib/dialogue';
 
 const std = (color: string, roughness = 0.8, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -174,12 +175,13 @@ export type Room = {
   router: THREE.Group;
   door: THREE.Group;
   floorY: number;
+  setLanguage: (language: Language) => void;
 };
 
 const ROHIT_CHAIR = new THREE.Vector3(0.02, 0, -0.86);
 const AMAN_CHAIR = new THREE.Vector3(1.13, 0, -0.0);
 
-export function createRoom(): Room {
+export function createRoom(language: Language = 'hinglish'): Room {
   const group = new THREE.Group();
   group.name = 'DORM_4B';
   const floorWood = woodTexture('#5b3a26', '#2a160c', [3, 3.4]);
@@ -283,7 +285,7 @@ export function createRoom(): Room {
 
   // framed poster / room sign
   rbox(group, [0.64, 0.86, 0.035], std('#201a18', 0.8), [-0.5, 1.8, -2.3], 0.01);
-  const coverMat = new THREE.MeshStandardMaterial({ map: notesCover(), roughness: 0.9 });
+  const coverMat = new THREE.MeshStandardMaterial({ map: notesCover(language), roughness: 0.9 });
   const cover = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.76), coverMat);
   cover.position.set(-0.5, 1.8, -2.275);
   group.add(cover);
@@ -356,7 +358,7 @@ export function createRoom(): Room {
   handle.position.set(-0.1, 0.55, 0.255);
   cubby.add(handle);
   cubby.position.set(-1.78, 0, -1.72);
-  cubby.rotation.y = Math.PI / 2 - 0.05;
+  cubby.rotation.y = 0.05;
   group.add(cubby);
   group.add(contactShadow(0.95).translateX(-1.7).translateZ(-1.7));
 
@@ -481,8 +483,8 @@ export function createRoom(): Room {
     deskLeft,
     cubby,
     cubbyDoor,
-    cubbyAnchor: new THREE.Vector3(-1.52, 0.86, -1.4),
-    cubbyShoeAnchor: new THREE.Vector3(-1.31, 0.15, -0.72),
+    cubbyAnchor: new THREE.Vector3(-1.78, 0.86, -1.49),
+    cubbyShoeAnchor: new THREE.Vector3(-1.78, 0.82, -1.62),
     rohitChair,
     amanChair,
     deskRightAnchor: deskRightWorld,
@@ -494,5 +496,10 @@ export function createRoom(): Room {
     router,
     door,
     floorY: 0,
+    setLanguage: (nextLanguage) => {
+      coverMat.map?.dispose();
+      coverMat.map = notesCover(nextLanguage);
+      coverMat.needsUpdate = true;
+    },
   };
 }

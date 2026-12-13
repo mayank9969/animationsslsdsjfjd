@@ -1,50 +1,78 @@
 import { useState } from 'react';
 import { Arrow, Camera, Check, Download, Film, Rupee, Scissors } from './Icons';
+import { characterName, type Language, type Speaker } from '../lib/dialogue';
 
 type Props = {
   frame: number;
   onSaveFrame: () => void;
   onDownloadSource: () => void;
   zipBusy: boolean;
+  language: Language;
 };
 
-const cast = [
+const cast: Array<{ speaker: Speaker; color: string; wardrobe: string; note: string }> = [
   {
-    name: 'Leo',
+    speaker: 'leo',
     color: '#d6a162',
     wardrobe: 'Cobalt overshirt · cream tee · charcoal trousers',
-    note: 'Quiet, observant, decisive. Still shoulders; precise eyes.',
+    note: 'Quiet, observant, decisive. Young, quick energy in the voice; precise eyes.',
   },
   {
-    name: 'Aman',
+    speaker: 'aman',
     color: '#c76b4b',
     wardrobe: 'Rust-orange tee · olive trousers · house slippers',
-    note: 'Relaxed, smug, then protective. The argument collapses in his face.',
+    note: 'Relaxed, smug, then protective. Controlled until the tablet confrontation turns forceful.',
   },
   {
-    name: 'Rohit',
+    speaker: 'rohit',
     color: '#8fa184',
     wardrobe: 'Muted green hoodie · tan trousers · red high-tops',
-    note: 'Enjoys the bargain until the shoes go back on the shelf.',
+    note: 'Grounded and dry. Enjoys the bargain until the shoes go back on the shelf.',
   },
 ];
 
-const checksDone = [
-  'One frame clock: 30 fps, 0–1409, 47.00 s.',
-  'All 13 shot ranges and camera set-ups mapped to the shared timeline.',
-  'Pure evaluateFrame(frame): no cumulative pose or prop history.',
-  'Explicit interval logic for the ₹1,000 refund and final ₹200 + ₹100 payment.',
-  'Rohit’s ₹2,000 offer money remains inside the wallet prop.',
-  'Worn-shoe attachment derived from ankle world transforms, then released.',
-  'Tablet mat remains on the desk while tablet is carried and returned.',
-  'Local generated textures; no runtime image fetches.',
-  'Controls sit outside the 9:16 picture; capture mode removes all review chrome.',
-  'Responsive 9:16 projection retained by resizing the drawing buffer and camera aspect together.',
-  'Production build and TypeScript check run before handoff.',
-];
+function checksDoneFor(language: Language) {
+  return [
+    'Locked clock: 30 fps, frames 0–1409, 47.00 seconds.',
+    'All 13 shot ranges remain deterministic and frame-addressable.',
+    'Hinglish and English dialogue scripts, language switching and prop ledgers are in source.',
+    language === 'english'
+      ? 'English amounts stay in dollars: $150 shoes, $15 Wi-Fi, $50 refund and $40 tablet offer.'
+      : 'Hinglish amounts stay in rupees: ₹15,000 shoes, ₹300 Wi-Fi, ₹1,000 refund and ₹2,000 offer.',
+    language === 'english'
+      ? 'The same $50 sale note is refunded; no part of it becomes a tablet sale.'
+      : 'The same two ₹500 sale notes are refunded; no part becomes a tablet sale.',
+    'The tablet returns to its protective mat before the exact Wi-Fi debt is paid.',
+    'The 9:16 picture stays fixed while playback and direct frame seeking remain deterministic.',
+    'The final desk-side composition now keeps both reactions and the payment area in the frame.',
+    'Hinglish and English voice previews were accepted with distinct youthful, forceful and grounded character roles.',
+    'All 28 replaceable WAV takes have measured cues; both 47-second, 48-kHz stereo mixes use 1.08× speech and 15 ms edge padding.',
+  ];
+}
 
-export default function ProductionNotes({ frame, onSaveFrame, onDownloadSource, zipBusy }: Props) {
+function checksPendingFor() {
+  return [
+    'Listen through both full mixes against picture; verify H07→H08 timing (about 1.95s Hinglish / 2.43s English gap), overlaps, speaker sync and prop contacts.',
+    'Full-resolution PNG sequences and verified H.264/AAC MP4 exports have not yet been rendered.',
+    'After export, review both language versions on headphones and a second device.',
+  ];
+}
+
+export default function ProductionNotes({ frame, onSaveFrame, onDownloadSource, zipBusy, language }: Props) {
   const [copied, setCopied] = useState(false);
+  const economics = language === 'english'
+    ? [
+        ['Wi-Fi owed', '$15', 'one $10 + one $5, exact'],
+        ['High-tops', '$150', 'sticker beside Leo’s cubby'],
+        ['Sale price', '$50', 'one note, returned'],
+        ['Tablet bluff', '$40', 'offered, never completed'],
+      ]
+    : [
+        ['Wi-Fi owed', '₹300', 'one ₹200 + one ₹100, finally'],
+        ['High-tops', '₹15,000', 'sticker beside Leo’s cubby'],
+        ['Sale price', '₹1,000', 'two ₹500 notes, returned'],
+        ['Tablet bluff', '₹2,000', 'offered, never completed'],
+      ];
   const snippet = `const short = window.__THE_300_WIFI_BILL__;
 
 // deterministic direct seek
@@ -90,11 +118,11 @@ for (let f = 0; f <= 1409; f++) {
           </div>
           <div className="mt-4 divide-y divide-white/[0.055]">
             {cast.map((person) => (
-              <div key={person.name} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+              <div key={person.speaker} className="flex gap-3 py-3 first:pt-0 last:pb-0">
                 <span className="mt-1.5 cast-dot" style={{ background: person.color }} />
                 <div className="min-w-0">
                   <div className="flex items-baseline gap-2">
-                    <h3 className="text-[13px] font-medium text-stone-100">{person.name}</h3>
+                    <h3 className="text-[13px] font-medium text-stone-100">{characterName(person.speaker, language)}</h3>
                     <span className="truncate text-[9px] uppercase tracking-[0.1em] text-stone-600">{person.wardrobe}</span>
                   </div>
                   <p className="mt-1 text-[10.5px] leading-relaxed text-stone-400/80">{person.note}</p>
@@ -113,15 +141,10 @@ for (let f = 0; f <= 1409; f++) {
         <section className="panel p-5 lg:col-span-4">
           <div className="flex items-center justify-between">
             <p className="eyebrow">02 / The economics</p>
-            <Rupee className="h-3.5 w-3.5 text-amber-500/60" />
+            {language === 'english' ? <span className="text-[13px] text-amber-500/60">$</span> : <Rupee className="h-3.5 w-3.5 text-amber-500/60" />}
           </div>
           <div className="mt-4 space-y-2.5">
-            {[
-              ['Wi-Fi owed', '₹300', 'one ₹200 + one ₹100, finally'],
-              ['High-tops', '₹15,000', 'sticker beside Leo’s cubby'],
-              ['Sale price', '₹1,000', 'two ₹500 notes, returned'],
-              ['Tablet bluff', '₹2,000', 'offered, never completed'],
-            ].map(([label, amount, note]) => (
+            {economics.map(([label, amount, note]) => (
               <div key={label} className="flex items-start justify-between gap-3 border-b border-white/[0.05] pb-2.5 last:border-0">
                 <div>
                   <p className="text-[10px] text-stone-300">{label}</p>
@@ -144,7 +167,7 @@ for (let f = 0; f <= 1409; f++) {
           </div>
           <div className="mt-4 space-y-3">
             {[
-              ['Framing', '9:16 · vertical FOV 34–46°'],
+              ['Framing', '9:16 · vertical FOV 34–66°'],
               ['Key', 'Amber directional · PCFSoft 2048'],
               ['Fill', 'Cool window · soft blue'],
               ['Practical', 'Warm shaded desk lamp'],
@@ -188,22 +211,27 @@ for (let f = 0; f <= 1409; f++) {
             </div>
             <p className="mt-3 text-[9.5px] leading-relaxed text-stone-500">
               Current review frame: <span className="tabular text-stone-300">F{frame.toString().padStart(4, '0')}</span>.
-              The browser build is the animation master. A full-resolution PNG sequence and the final MP4 are
-              produced locally from this entry point; no capture loop or encode is run in this session.
+              The browser project is the editable master. Once both WAV mixes are built, the local render scripts
+              capture each portrait version as full-resolution PNGs and verify separate H.264/AAC MP4s in public/downloads/ for the two download buttons.
             </p>
           </div>
         </section>
 
         <section className="panel p-5 lg:col-span-5">
           <p className="eyebrow">Launch & delivery</p>
-          <h3 className="mt-1 text-[14px] text-stone-200">Two commands to the edit bay.</h3>
+          <h3 className="mt-1 text-[14px] text-stone-200">From voice takes to delivery.</h3>
           <div className="code-block mt-3">
-            <div><span className="muted"># review</span></div>
-            <div><span className="accent">npm</span> install</div>
+            <div><span className="muted"># one-time audio/browser setup</span></div>
+            <div>python3 -m venv .venv</div>
+            <div>.venv/bin/python -m pip install -r scripts/requirements.txt</div>
+            <div>npx playwright install chromium</div>
+            <div className="mt-2"><span className="muted"># launch preview in another terminal</span></div>
             <div><span className="accent">npm</span> run dev</div>
-            <div className="mt-2"><span className="muted"># production build</span></div>
-            <div><span className="accent">npm</span> run build</div>
-            <div><span className="accent">npm</span> run preview</div>
+            <div className="mt-2"><span className="muted"># build and export</span></div>
+            <div><span className="accent">npm</span> run audio:build</div>
+            <div><span className="accent">npm</span> run video:render</div>
+            <div><span className="accent">npm</span> run video:encode</div>
+            <div><span className="accent">npm</span> run build <span className="muted"># package MP4s for static hosting</span></div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="spec-chip">
@@ -216,8 +244,9 @@ for (let f = 0; f <= 1409; f++) {
             </div>
           </div>
           <p className="mt-3 text-[9.5px] leading-relaxed text-stone-500">
-            See <span className="text-stone-300">EXPORT.md</span> in the source archive for the single-frame
-            capture call and the ffmpeg encode command.
+            See <span className="text-stone-300">EXPORT.md</span> for setup, exact render dimensions, frame naming,
+            audio build steps and the verified FFmpeg encode pipeline. On Windows, use the virtual-environment Python
+            at <span className="text-stone-300">.venv/Scripts/python.exe</span>.
           </p>
         </section>
       </div>
@@ -228,15 +257,15 @@ for (let f = 0; f <= 1409; f++) {
             <p className="eyebrow">Verification</p>
             <h3 className="display-serif mt-1 text-[24px] text-stone-100">Honest checks, at handoff.</h3>
           </div>
-          <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.055] px-3 py-1 text-[9px] uppercase tracking-[0.13em] text-emerald-200/75">
-            animation pass · no audio
+          <span className="rounded-full border border-amber-400/20 bg-amber-400/[0.055] px-3 py-1 text-[9px] uppercase tracking-[0.13em] text-amber-200/75">
+            mixes rebuilt · motion review and final export pending
           </span>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
           <div>
             <p className="text-[9px] uppercase tracking-[0.16em] text-stone-600">Completed / verified in source</p>
             <ul className="mt-2.5 space-y-2">
-              {checksDone.map((item) => (
+              {checksDoneFor(language).map((item) => (
                 <li key={item} className="flex items-start gap-2 text-[10.5px] leading-relaxed text-stone-400">
                   <Check className="mt-0.5 h-3 w-3 flex-none text-emerald-400/60" />
                   {item}
@@ -245,14 +274,9 @@ for (let f = 0; f <= 1409; f++) {
             </ul>
           </div>
           <div>
-            <p className="text-[9px] uppercase tracking-[0.16em] text-stone-600">Deliberately left for handoff</p>
+            <p className="text-[9px] uppercase tracking-[0.16em] text-stone-600">Pending / not yet verified</p>
             <ul className="mt-2.5 space-y-2">
-              {[
-                'Full 1440 × 2560 PNG sequence — local render step.',
-                'Final H.264 MP4 encode — local ffmpeg step.',
-                'Audio, narration, captions and lip-sync — intentionally absent.',
-                'Editorial grade pass after reviewing the local full-resolution master.',
-              ].map((item) => (
+              {checksPendingFor().map((item) => (
                 <li key={item} className="flex items-start gap-2 text-[10.5px] leading-relaxed text-stone-500">
                   <span className="mt-[6px] h-1 w-1 flex-none rounded-full bg-stone-600" />
                   {item}
@@ -264,8 +288,7 @@ for (let f = 0; f <= 1409; f++) {
                 <Arrow className="h-3 w-3" /> Picture lock note
               </div>
               <p className="mt-1.5 text-[10px] leading-relaxed text-stone-400">
-                The full-resolution movie is not embedded in this browser deliverable. Everything needed to render
-                it locally is in the scene API and source archive.
+                The full-resolution movies are generated into ignored public/downloads/ for the separate download buttons; they stay out of the source archive.
               </p>
             </div>
           </div>

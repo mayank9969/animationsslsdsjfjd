@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "audio:build": "node scripts/run_python.mjs scripts/build_audio.py",
+    "video:render": "node scripts/render_sequence.mjs",
+    "video:encode": "node scripts/run_python.mjs scripts/encode_videos.py"
   },
   "dependencies": {
     "clsx": "2.1.1",

@@ -3,10 +3,12 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import {
   moneyTexture,
   phoneScreen,
+  type MoneyDenomination,
   routerLabel,
   shoeBoxLabel,
   shoeSticker,
 } from './textures';
+import { characterName, type Language } from '../lib/dialogue';
 
 const std = (color: string, roughness = 0.7, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -43,30 +45,43 @@ export type PhoneProp = {
   group: THREE.Group;
   screen: THREE.Mesh;
   setKind: (kind: 'wifi' | 'offer') => void;
+  setLanguage: (language: Language) => void;
 };
 
-export function createPhone(kind: 'wifi' | 'offer'): PhoneProp {
+export function createPhone(kind: 'wifi' | 'offer', language: Language = 'hinglish'): PhoneProp {
   const group = new THREE.Group();
   group.name = kind === 'wifi' ? 'aman_phone' : 'leo_phone';
   const dark = std('#171718', 0.42, 0.25);
   rbox(group, [0.092, 0.192, 0.013], dark, [0, 0, 0], 0.018);
   const bezel = std('#2b2a29', 0.35, 0.4);
   rbox(group, [0.083, 0.182, 0.002], bezel, [0, 0, 0.0075], 0.013);
-  const tex = phoneScreen(kind);
+  let currentKind = kind;
+  let currentLanguage = language;
+  const tex = phoneScreen(kind, language);
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.079, 0.165), screenMaterial(tex, 0.55));
   screen.position.set(0, 0, 0.0092);
   group.add(screen);
   const cameraBump = rbox(group, [0.027, 0.027, 0.004], std('#090909', 0.3), [-0.018, 0.07, -0.009], 0.008);
   cameraBump.rotation.z = 0.1;
   group.userData.type = 'phone';
+  const updateScreen = () => {
+    const next = phoneScreen(currentKind, currentLanguage);
+    const material = screen.material as THREE.MeshStandardMaterial;
+    material.map?.dispose();
+    material.map = next;
+    material.emissiveMap = next;
+    material.needsUpdate = true;
+  };
   return {
     group,
     screen,
     setKind: (kindNext) => {
-      const next = phoneScreen(kindNext);
-      (screen.material as THREE.MeshStandardMaterial).map = next;
-      (screen.material as THREE.MeshStandardMaterial).emissiveMap = next;
-      (screen.material as THREE.MeshStandardMaterial).needsUpdate = true;
+      currentKind = kindNext;
+      updateScreen();
+    },
+    setLanguage: (languageNext) => {
+      currentLanguage = languageNext;
+      updateScreen();
     },
   };
 }
@@ -74,19 +89,10 @@ export function createPhone(kind: 'wifi' | 'offer'): PhoneProp {
 export type TabletProp = {
   group: THREE.Group;
   screen: THREE.Mesh;
+  setLanguage: (language: Language) => void;
 };
 
-export function createTablet(): TabletProp {
-  const group = new THREE.Group();
-  group.name = 'aman_tablet';
-  const aluminum = std('#393b3d', 0.34, 0.62);
-  const body = rbox(group, [0.47, 0.325, 0.019], aluminum, [0, 0, 0], 0.018);
-  body.name = 'tablet_body';
-  const inner = std('#080a0c', 0.38);
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.438, 0.292), inner);
-  screen.position.z = 0.0105;
-  group.add(screen);
-  // simple lock-screen type: soft glow, time, tablet owner note
+function tabletScreenTexture(language: Language) {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 342;
@@ -113,7 +119,7 @@ export function createTablet(): TabletProp {
   g.fill();
   g.fillStyle = '#f4eee1';
   g.font = '500 18px system-ui, sans-serif';
-  g.fillText('AMAN’S TABLET', 46, 211);
+  g.fillText(language === 'english' ? 'ADAM’S TABLET' : 'AMAN’S TABLET', 46, 211);
   g.fillStyle = 'rgba(245,239,226,.62)';
   g.font = '400 15px system-ui, sans-serif';
   g.fillText('Not for resale', 46, 236);
@@ -122,26 +128,57 @@ export function createTablet(): TabletProp {
   g.fillText('study notes / 34%', 30, 314);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.43, 0.287), screenMaterial(tex, 0.6));
+  return tex;
+}
+
+export function createTablet(language: Language = 'hinglish'): TabletProp {
+  const group = new THREE.Group();
+  group.name = 'aman_tablet';
+  const aluminum = std('#393b3d', 0.34, 0.62);
+  const body = rbox(group, [0.47, 0.325, 0.019], aluminum, [0, 0, 0], 0.018);
+  body.name = 'tablet_body';
+  const inner = std('#080a0c', 0.38);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.438, 0.292), inner);
+  screen.position.z = 0.0105;
+  group.add(screen);
+  const faceMaterial = screenMaterial(tabletScreenTexture(language), 0.6);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.43, 0.287), faceMaterial);
   face.position.z = 0.011;
   group.add(face);
   const lip = rbox(group, [0.475, 0.33, 0.008], std('#1a1b1c', 0.38, 0.3), [0, 0, -0.014], 0.02);
   lip.name = 'tablet_bezel';
   group.userData.type = 'tablet';
-  return { group, screen: face };
+  let currentLanguage = language;
+  return {
+    group,
+    screen: face,
+    setLanguage: (nextLanguage) => {
+      if (nextLanguage === currentLanguage) return;
+      currentLanguage = nextLanguage;
+      faceMaterial.map?.dispose();
+      const nextTexture = tabletScreenTexture(nextLanguage);
+      faceMaterial.map = nextTexture;
+      faceMaterial.emissiveMap = nextTexture;
+      faceMaterial.needsUpdate = true;
+    },
+  };
 }
 
-export function createNote(value: 100 | 200 | 500 | 1000 | 2000) {
-  const group = new THREE.Group();
-  group.name = `note_${value}`;
-  const tex = moneyTexture(value);
-  const paperMat = new THREE.MeshStandardMaterial({
-    map: tex,
-    roughness: 0.85,
-    metalness: 0,
-    side: THREE.DoubleSide,
-  });
-  const edgeMat = std(value >= 1000 ? '#b7798b' : value === 500 ? '#8c8964' : value === 200 ? '#c2a449' : '#9f86ad', 0.88);
+export type MoneyNote = THREE.Group & {
+  setValue: (value: MoneyDenomination, language: Language) => void;
+};
+
+function noteEdgeColor(value: MoneyDenomination, language: Language) {
+  if (language === 'english') return value === 50 ? '#5b6570' : value === 10 ? '#697451' : '#76634a';
+  return value >= 1000 ? '#b7798b' : value === 500 ? '#8c8964' : value === 200 ? '#c2a449' : '#9f86ad';
+}
+
+export function createNote(value: MoneyDenomination, language: Language = 'hinglish'): MoneyNote {
+  const group = new THREE.Group() as MoneyNote;
+  group.name = `note_${language}_${value}`;
+  const tex = moneyTexture(value, language);
+  const paperMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+  const edgeMat = std(noteEdgeColor(value, language), 0.88);
   const edge = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.078, 0.0035), edgeMat);
   group.add(edge);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.164, 0.0775), paperMat);
@@ -153,6 +190,16 @@ export function createNote(value: 100 | 200 | 500 | 1000 | 2000) {
   group.add(back);
   group.userData.type = 'note';
   group.userData.value = value;
+  group.userData.language = language;
+  group.setValue = (nextValue, nextLanguage) => {
+    paperMat.map?.dispose();
+    paperMat.map = moneyTexture(nextValue, nextLanguage);
+    paperMat.needsUpdate = true;
+    edgeMat.color.set(noteEdgeColor(nextValue, nextLanguage));
+    group.name = `note_${nextLanguage}_${nextValue}`;
+    group.userData.value = nextValue;
+    group.userData.language = nextLanguage;
+  };
   return group;
 }
 
@@ -267,8 +314,10 @@ export function createSneaker(side: 'L' | 'R'): SneakerProp {
   return { group, side };
 }
 
-export function createShoeBox() {
-  const group = new THREE.Group();
+export type ShoeBoxProp = THREE.Group & { setLanguage: (language: Language) => void };
+
+export function createShoeBox(language: Language = 'hinglish'): ShoeBoxProp {
+  const group = new THREE.Group() as ShoeBoxProp;
   group.name = 'shoe_box';
   const kraft = std('#9b7147', 0.87);
   const kraftDark = std('#715033', 0.88);
@@ -284,17 +333,14 @@ export function createShoeBox() {
   label.position.set(0.03, 0.105, 0.181);
   group.add(label);
   // identity sticker, set slightly proud of the cardboard
-  const stickerTex = shoeSticker('15,000');
-  const sticker = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.205, 0.155),
-    new THREE.MeshStandardMaterial({ map: stickerTex, roughness: 0.74 }),
-  );
+  const price = language === 'english' ? '150' : '15,000';
+  const stickerTex = shoeSticker(price, language);
+  const stickerMat = new THREE.MeshStandardMaterial({ map: stickerTex, roughness: 0.74 });
+  const sticker = new THREE.Mesh(new THREE.PlaneGeometry(0.205, 0.155), stickerMat);
   sticker.position.set(-0.13, 0.108, 0.183);
   group.add(sticker);
-  const topSticker = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.18, 0.135),
-    new THREE.MeshStandardMaterial({ map: stickerTex, roughness: 0.74 }),
-  );
+  const topStickerMat = new THREE.MeshStandardMaterial({ map: stickerTex, roughness: 0.74 });
+  const topSticker = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.135), topStickerMat);
   topSticker.position.set(-0.105, 0.23, 0.08);
   topSticker.rotation.x = -Math.PI / 2;
   topSticker.rotation.z = 0.02;
@@ -303,17 +349,21 @@ export function createShoeBox() {
   const tissue = rbox(group, [0.3, 0.03, 0.22], std('#d9c7a8', 0.93), [0.02, 0.2, 0.02], 0.008);
   tissue.rotation.z = 0.07;
   group.userData.type = 'shoeBox';
+  group.setLanguage = (nextLanguage) => {
+    const nextTex = shoeSticker(nextLanguage === 'english' ? '150' : '15,000', nextLanguage);
+    stickerMat.map?.dispose();
+    stickerMat.map = nextTex;
+    stickerMat.needsUpdate = true;
+    topStickerMat.map = nextTex;
+    topStickerMat.needsUpdate = true;
+  };
   return group;
 }
 
-export function createWallet(color = '#5b3829') {
-  const group = new THREE.Group();
-  group.name = 'wallet';
-  const leather = std(color, 0.72);
-  const leatherDark = std('#2e1c15', 0.77);
-  rbox(group, [0.22, 0.13, 0.028], leather, [0, 0, 0], 0.017);
-  rbox(group, [0.21, 0.035, 0.03], leatherDark, [0, 0.035, 0.002], 0.01);
-  rbox(group, [0.21, 0.035, 0.03], leatherDark, [0, -0.032, 0.002], 0.01);
+export type WalletOwner = 'leo' | 'rohit';
+export type WalletProp = THREE.Group & { setLanguage: (language: Language) => void };
+
+function debitCardTexture(owner: WalletOwner, language: Language) {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 92;
@@ -325,19 +375,37 @@ export function createWallet(color = '#5b3829') {
   g.fillText('HDFC', 28, 58);
   g.fillStyle = 'rgba(40,32,26,.5)';
   g.font = '500 14px system-ui, sans-serif';
-  g.fillText('DEBIT  ·  ROHIT S.', 106, 52);
+  g.fillText(`DEBIT  ·  ${characterName(owner, language).toUpperCase()} S.`, 106, 52);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  const card = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.16, 0.055),
-    new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.08 }),
-  );
+  return t;
+}
+
+export function createWallet(
+  color = '#5b3829',
+  owner: WalletOwner = 'rohit',
+  language: Language = 'hinglish',
+): WalletProp {
+  const group = new THREE.Group() as WalletProp;
+  group.name = 'wallet';
+  const leather = std(color, 0.72);
+  const leatherDark = std('#2e1c15', 0.77);
+  rbox(group, [0.22, 0.13, 0.028], leather, [0, 0, 0], 0.017);
+  rbox(group, [0.21, 0.035, 0.03], leatherDark, [0, 0.035, 0.002], 0.01);
+  rbox(group, [0.21, 0.035, 0.03], leatherDark, [0, -0.032, 0.002], 0.01);
+  const cardMaterial = new THREE.MeshStandardMaterial({ map: debitCardTexture(owner, language), roughness: 0.6, metalness: 0.08 });
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.055), cardMaterial);
   card.position.set(0, 0.012, 0.0155);
   group.add(card);
   // folded cash peeking from the slot
   const cashEdge = rbox(group, [0.15, 0.012, 0.02], std('#c28c9f', 0.8), [-0.012, 0.06, 0.004], 0.002);
   cashEdge.name = 'wallet_cash_edges';
   group.userData.type = 'wallet';
+  group.setLanguage = (nextLanguage) => {
+    cardMaterial.map?.dispose();
+    cardMaterial.map = debitCardTexture(owner, nextLanguage);
+    cardMaterial.needsUpdate = true;
+  };
   return group;
 }
 
@@ -432,18 +500,18 @@ export type PropSet = {
   amanPhone: PhoneProp;
   leoPhone: PhoneProp;
   notes: {
-    n500a: THREE.Group;
-    n500b: THREE.Group;
-    n200: THREE.Group;
-    n100: THREE.Group;
+    n500a: MoneyNote;
+    n500b: MoneyNote;
+    n200: MoneyNote;
+    n100: MoneyNote;
   };
   sneakers: {
     left: SneakerProp;
     right: SneakerProp;
   };
-  shoeBox: THREE.Group;
-  rohitWallet: THREE.Group;
-  leoWallet: THREE.Group;
+  shoeBox: ShoeBoxProp;
+  rohitWallet: WalletProp;
+  leoWallet: WalletProp;
   backpack: THREE.Group;
   mat: THREE.Group;
   bottle: THREE.Group;
