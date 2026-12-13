@@ -18,10 +18,4 @@ export default defineConfig({
       "@": path.resolve(projectRoot, "src"),
     },
   },
-  server: {
-    host: "0.0.0.0",
-    port: 8000,
-    strictPort: true,
-    allowedHosts: [".e2b.app"],
-  },
 });

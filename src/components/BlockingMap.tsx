@@ -1,18 +1,17 @@
 import { evaluateFrame } from '../scene/animation';
 import { frameToShot, PREVIEW_ASPECT } from '../lib/timeline';
-import { characterName, type Language, type Speaker } from '../lib/dialogue';
 
-type Props = { frame: number; language: Language };
+type Props = { frame: number };
 
-const CAST_COLOR: Record<Speaker, string> = {
+const CAST_COLOR: Record<string, string> = {
   leo: '#d6a162',
   aman: '#c76b4b',
   rohit: '#8fa184',
 };
 
-export default function BlockingMap({ frame, language }: Props) {
-  const dir = evaluateFrame(frame, language);
-  const shot = frameToShot(frame, language);
+export default function BlockingMap({ frame }: Props) {
+  const dir = evaluateFrame(frame);
+  const shot = frameToShot(frame);
   const camera = dir.camera;
   const cx = camera.position[0];
   const cz = camera.position[2];
@@ -63,7 +62,7 @@ export default function BlockingMap({ frame, language }: Props) {
           <rect x="-2.03" y="-1.23" width="0.78" height="1.08" rx="0.04" fill="#34271d" stroke="rgba(238,228,212,.13)" strokeWidth="0.014" />
           <text x="-1.64" y="-0.85" textAnchor="middle" fill="rgba(238,228,212,.42)" fontSize=".12">LEO DESK</text>
           <rect x="1.27" y="-0.9" width="0.82" height="1.04" rx="0.04" fill="#34271d" stroke="rgba(238,228,212,.13)" strokeWidth="0.014" />
-          <text x="1.68" y="-0.52" textAnchor="middle" fill="rgba(238,228,212,.42)" fontSize=".12">{characterName('aman', language).toUpperCase()}</text>
+          <text x="1.68" y="-0.52" textAnchor="middle" fill="rgba(238,228,212,.42)" fontSize=".12">AMAN</text>
           <rect x="0.34" y="-2.24" width="1.55" height="0.66" rx="0.05" fill="#28241f" stroke="rgba(238,228,212,.1)" strokeWidth="0.014" />
           <text x="1.12" y="-1.9" textAnchor="middle" fill="rgba(238,228,212,.35)" fontSize=".11">BED</text>
           <rect x="-1.84" y="0.16" width="0.68" height="0.88" rx="0.05" fill="rgba(90,56,36,.46)" stroke="rgba(238,228,212,.09)" strokeWidth="0.012" transform="rotate(-3 -1.5 .6)" />
@@ -100,7 +99,7 @@ export default function BlockingMap({ frame, language }: Props) {
               <circle cx={x} cy={z} r=".15" fill={color} opacity=".18" />
               <circle cx={x} cy={z} r=".068" fill={color} stroke="#120e0b" strokeWidth=".022" />
               <text x={x} y={z - 0.22} textAnchor="middle" fill={color} fontSize=".12" fontWeight="700" letterSpacing=".03">
-                {characterName(id, language).toUpperCase()}
+                {id.toUpperCase()}
               </text>
             </g>
           );
@@ -120,10 +119,10 @@ export default function BlockingMap({ frame, language }: Props) {
       </svg>
       <div className="flex items-center justify-between border-t hairline px-4 py-2.5">
         <div className="flex items-center gap-3">
-          {(Object.keys(CAST_COLOR) as Speaker[]).map((id) => (
+          {(Object.keys(CAST_COLOR) as Array<keyof typeof CAST_COLOR>).map((id) => (
             <span key={id} className="flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-stone-500">
               <i className="h-1.5 w-1.5 rounded-full" style={{ background: CAST_COLOR[id] }} />
-              {characterName(id, language)}
+              {id}
             </span>
           ))}
         </div>

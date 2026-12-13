@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { createCharacter, applyFace, applyPose, type CastId, type CharacterRig } from './character';
 import { createRoom, type Room } from './room';
-import type { Language } from '../lib/dialogue';
 import {
   createBackpack,
   createDeskMat,
@@ -26,8 +25,6 @@ import {
   EXPORT_WIDTH,
   FPS,
   LAST_FRAME,
-  clamp,
-  smooth,
   PREVIEW_ASPECT,
   SHOTS,
 } from '../lib/timeline';
@@ -38,7 +35,6 @@ export type StageApi = {
   captureFrame: (frame: number, width?: number, height?: number) => string;
   current: () => FrameDirection;
   continuity: () => ReturnType<typeof continuityAt>;
-  setLanguage: (language: Language) => void;
   resize: () => void;
   dispose: () => void;
   spec: {
@@ -55,7 +51,6 @@ type StageOptions = {
   container: HTMLElement;
   onReady?: (api: StageApi) => void;
   previewPixelRatio?: number;
-  language?: Language;
 };
 
 function createShadowBlob() {
@@ -81,123 +76,37 @@ function createShadowBlob() {
   return mesh;
 }
 
-const POLL_START_FRAME = 1290; // 43.0 seconds in the 47-second short
-const POLL_FADE_FRAMES = 18;
-
-function createPollTexture(language: Language): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 400;
-  const g = canvas.getContext('2d')!;
-  const roundedRect = (x: number, y: number, width: number, height: number, radius: number) => {
-    const r = Math.min(radius, width / 2, height / 2);
-    g.beginPath();
-    g.moveTo(x + r, y);
-    g.lineTo(x + width - r, y);
-    g.quadraticCurveTo(x + width, y, x + width, y + r);
-    g.lineTo(x + width, y + height - r);
-    g.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-    g.lineTo(x + r, y + height);
-    g.quadraticCurveTo(x, y + height, x, y + height - r);
-    g.lineTo(x, y + r);
-    g.quadraticCurveTo(x, y, x + r, y);
-    g.closePath();
-  };
-
-  const background = g.createLinearGradient(0, 0, 1024, 400);
-  background.addColorStop(0, 'rgba(19, 15, 12, 0.96)');
-  background.addColorStop(1, 'rgba(30, 21, 14, 0.94)');
-  roundedRect(8, 8, 1008, 384, 28);
-  g.fillStyle = background;
-  g.fill();
-  g.strokeStyle = 'rgba(231, 178, 110, 0.62)';
-  g.lineWidth = 2;
-  g.stroke();
-  roundedRect(34, 36, 7, 328, 4);
-  g.fillStyle = '#dfaa6f';
-  g.fill();
-
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillStyle = 'rgba(231, 178, 110, 0.94)';
-  g.font = '700 25px system-ui, sans-serif';
-  g.fillText(language === 'english' ? 'QUICK POLL' : 'POLL', 512, 76);
-
-  g.fillStyle = '#f5eee3';
-  g.font = '600 50px system-ui, sans-serif';
-  g.fillText(language === 'english' ? 'Did Leo do the right thing?' : 'Leo ne sahi kiya ya nahi?', 512, 145);
-
-  const choices = language === 'english' ? ['YES', 'NO'] : ['HAAN', 'NAHI'];
-  const choiceBoxes: Array<[number, string]> = [[194, choices[0]], [544, choices[1]]];
-  for (const [x, label] of choiceBoxes) {
-    roundedRect(x, 194, 286, 66, 18);
-    g.fillStyle = 'rgba(255, 242, 222, 0.075)';
-    g.fill();
-    g.strokeStyle = 'rgba(231, 178, 110, 0.38)';
-    g.lineWidth = 2;
-    g.stroke();
-    g.fillStyle = '#f0dfc8';
-    g.font = '700 31px system-ui, sans-serif';
-    g.fillText(label, x + 143, 227);
-  }
-
-  g.fillStyle = 'rgba(245, 238, 227, 0.82)';
-  g.font = '500 29px system-ui, sans-serif';
-  g.fillText(language === 'english' ? 'Tell us in the comments.' : 'Comments mein batao.', 512, 325);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-function buildProps(language: Language): PropSet {
-  const indian = language === 'hinglish';
+function buildProps(): PropSet {
   return {
-    tablet: createTablet(language),
-    amanPhone: createPhone('wifi', language),
-    leoPhone: createPhone('offer', language),
+    tablet: createTablet(),
+    amanPhone: createPhone('wifi'),
+    leoPhone: createPhone('offer'),
     notes: {
-      n500a: createNote(indian ? 500 : 50, language),
-      n500b: createNote(indian ? 500 : 50, language),
-      n200: createNote(indian ? 200 : 10, language),
-      n100: createNote(indian ? 100 : 5, language),
+      n500a: createNote(500),
+      n500b: createNote(500),
+      n200: createNote(200),
+      n100: createNote(100),
     },
     sneakers: {
       left: createSneaker('L'),
       right: createSneaker('R'),
     },
-    shoeBox: createShoeBox(language),
-    rohitWallet: createWallet('#52392a', 'rohit', language),
-    leoWallet: createWallet('#292b2b', 'leo', language),
+    shoeBox: createShoeBox(),
+    rohitWallet: createWallet('#52392a'),
+    leoWallet: createWallet('#292b2b'),
     backpack: createBackpack(),
     mat: createDeskMat(),
     bottle: createWaterBottle(),
   };
 }
 
-export function createShortStage({ container, onReady, previewPixelRatio, language = 'hinglish' }: StageOptions): StageApi {
+export function createShortStage({ container, onReady, previewPixelRatio }: StageOptions): StageApi {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#130e0a');
   scene.fog = new THREE.FogExp2('#1b120d', 0.085);
 
   const camera = new THREE.PerspectiveCamera(40, PREVIEW_ASPECT, 0.035, 40);
   camera.position.set(0.5, 1.2, 1.6);
-  const pollMaterial = new THREE.MeshBasicMaterial({
-    map: createPollTexture(language),
-    color: '#ffffff',
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false,
-    side: THREE.DoubleSide,
-  });
-  const pollCard = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.32), pollMaterial);
-  pollCard.name = 'final-comment-poll';
-  pollCard.position.set(0, 0.6, -1.55);
-  pollCard.renderOrder = 10000;
-  pollCard.visible = false;
-  camera.add(pollCard);
-  scene.add(camera);
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -219,10 +128,10 @@ export function createShortStage({ container, onReady, previewPixelRatio, langua
   canvas.tabIndex = 0;
   container.appendChild(canvas);
 
-  const room: Room = createRoom(language);
+  const room: Room = createRoom();
   scene.add(room.group);
 
-  const props = buildProps(language);
+  const props = buildProps();
   scene.add(
     props.tablet.group,
     props.amanPhone.group,
@@ -331,8 +240,7 @@ export function createShortStage({ container, onReady, previewPixelRatio, langua
   );
   scene.add(dust);
 
-  let currentLanguage: Language = language;
-  let lastDirection = evaluateFrame(0, currentLanguage);
+  let lastDirection = evaluateFrame(0);
 
   const renderAtSize = (width: number, height: number) => {
     renderer.setPixelRatio(1);
@@ -344,8 +252,6 @@ export function createShortStage({ container, onReady, previewPixelRatio, langua
 
   const applyDirection = (direction: FrameDirection) => {
     lastDirection = direction;
-    pollCard.visible = direction.frame >= POLL_START_FRAME;
-    pollMaterial.opacity = smooth(clamp((direction.frame - POLL_START_FRAME) / POLL_FADE_FRAMES));
     camera.position.set(...direction.camera.position);
     camera.fov = direction.camera.fov;
     camera.aspect = PREVIEW_ASPECT;
@@ -370,13 +276,13 @@ export function createShortStage({ container, onReady, previewPixelRatio, langua
       blob.visible = state.visible;
     });
 
-    applyPropState(direction.actionFrame, direction, rigs, props, room, currentLanguage);
+    applyPropState(direction.frame, direction, rigs, props, room);
     scene.updateMatrixWorld(true);
     dust.rotation.y = direction.frame * 0.00015;
   };
 
   const setFrame = (frame: number, render = true) => {
-    const direction = evaluateFrame(frame, currentLanguage);
+    const direction = evaluateFrame(frame);
     applyDirection(direction);
     if (render) renderer.render(scene, camera);
     return direction;
@@ -389,7 +295,7 @@ export function createShortStage({ container, onReady, previewPixelRatio, langua
       const prevWidth = container.clientWidth || 1;
       const prevHeight = container.clientHeight || 1;
       renderAtSize(width, height);
-      const dir = evaluateFrame(frame, currentLanguage);
+      const dir = evaluateFrame(frame);
       applyDirection(dir);
       renderer.render(scene, camera);
       const data = canvas.toDataURL('image/png');
@@ -402,28 +308,7 @@ export function createShortStage({ container, onReady, previewPixelRatio, langua
       return data;
     },
     current: () => lastDirection,
-    continuity: () => continuityAt(lastDirection.actionFrame, currentLanguage),
-    setLanguage: (nextLanguage) => {
-      if (nextLanguage === currentLanguage) return;
-      currentLanguage = nextLanguage;
-      const previousPollTexture = pollMaterial.map;
-      pollMaterial.map = createPollTexture(nextLanguage);
-      pollMaterial.needsUpdate = true;
-      previousPollTexture?.dispose();
-      room.setLanguage(nextLanguage);
-      props.amanPhone.setLanguage(nextLanguage);
-      props.leoPhone.setLanguage(nextLanguage);
-      props.tablet.setLanguage(nextLanguage);
-      props.rohitWallet.setLanguage(nextLanguage);
-      props.leoWallet.setLanguage(nextLanguage);
-      props.shoeBox.setLanguage(nextLanguage);
-      const indian = nextLanguage === 'hinglish';
-      props.notes.n500a.setValue(indian ? 500 : 50, nextLanguage);
-      props.notes.n500b.setValue(indian ? 500 : 50, nextLanguage);
-      props.notes.n200.setValue(indian ? 200 : 10, nextLanguage);
-      props.notes.n100.setValue(indian ? 100 : 5, nextLanguage);
-      setFrame(lastDirection.frame);
-    },
+    continuity: () => continuityAt(lastDirection.frame),
     resize: () => {
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
@@ -436,7 +321,6 @@ export function createShortStage({ container, onReady, previewPixelRatio, langua
     dispose: () => {
       observer.disconnect();
       renderer.dispose();
-      pollMaterial.map?.dispose();
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
@@ -479,10 +363,9 @@ export function createShortStage({ container, onReady, previewPixelRatio, langua
     },
     setFrame: (frame: number) => api.setFrame(frame),
     renderFrame: (frame: number) => api.renderFrame(frame),
-    setLanguage: (nextLanguage: Language) => api.setLanguage(nextLanguage),
-    evaluateFrame: (frame: number) => evaluateFrame(frame, currentLanguage),
+    evaluateFrame,
     captureFrame: (frame: number, width?: number, height?: number) => api.captureFrame(frame, width, height),
-    continuityAt: (frame: number) => continuityAt(frame, currentLanguage),
+    continuityAt,
     dispose: api.dispose,
     debug: { scene, camera, renderer, room, props, rigs, THREE },
   };

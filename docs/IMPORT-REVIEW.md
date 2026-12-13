@@ -1,36 +1,32 @@
-# Wi-Fi Bill animation and handoff review
+# Wi-Fi Bill animation baseline
 
-Imported on 13 December 2026 from `react-threejs-animated-short.zip` (the filename without `(1).zip`). Source SHA-256: `BACC56C9F640DC97F03A56A4E343ABCCBF99F3A44823B78EB0B415882B7E3A6D`.
+Imported on 13 December 2026 from `react-threejs-animated-short.zip` (the filename without `(1)`).
 
-## Editorial selection
+Source SHA-256: `BACC56C9F640DC97F03A56A4E343ABCCBF99F3A44823B78EB0B415882B7E3A6D`.
 
-Both supplied archives were compared using packaged stills and 47-second, 5-fps review clips. The selected version has warmer lighting, richer room materials, more cohesive character shapes and more readable upright poses. The alternate archive had flatter lighting, frequent extreme head tilts and crowded overlaps. This selected version remains an editable starting point; the comparison was not approval of a finished episode.
+## Selection
 
-The imported animation source is preserved. Vite's project root uses its canonical filesystem path so eager raw-source imports build correctly through Windows drive junctions. Original QA screenshots and generated render intermediates are not included in the repository.
+Compared both supplied archives using their packaged stills and newly rendered 47-second, 5 fps review clips. Sampled the full timelines, with additional inspection of the refund/shoe-return interval and the second version's ending. Both browser builds completed and both review renders reported no page errors.
 
-## Visual pass and spot checks
+The chosen version has stronger warm lighting, richer room materials, more cohesive character shapes and more readable upright poses. The alternative archive, `react-threejs-animated-short (1).zip`, has brighter but flatter lighting, frequent extreme head tilts and crowded overlapping poses. This is an editorial selection of the better starting point, not approval of a finished episode.
 
-The current pass keeps the 47-second, 30-fps timeline deterministic and language-specific prop amounts aligned with the two dialogue scripts. Recent still reviews cover Shot 08 frames 601–660, Shot 11 frames 945–1040, the shoe-cubby continuation at 1117–1154, and final beats through frame 1400.
+The imported animation source is preserved. The Vite project root is normalized to its real filesystem path so eager raw-source imports build correctly through Windows drive junctions. The original `qa/` directory, which contains packaged review screenshots and Linux library documentation, is excluded from this repository import. Generated dependencies and render intermediates are also excluded.
 
-- **Shot 08 / frames 601–660:** the seated character and card read more clearly at 601; the standing figure still clips the right edge there. Frame 650 gives a broader group view. This remains a still check, not motion approval.
-- **Shot 11 / frames 945–1040:** updated aisle/clear-lane framing shows the sneakers through the handoff and returns to a wider view with both shoes by the cubby at 1040. Mid-handoff limbs still crowd some shoe views; check the sequence at full speed before sign-off.
-- **Shoe-cubby continuation / frames 1117–1154:** Leo’s reach and the shoes are visible in the close insert, but hand/heel contact and the placement need motion review.
-- **Tablet return / frames 1098–1110:** captures are refreshed, but the contact-before-release beat still needs visual review against motion.
-- **Final payment / frame 1400:** the desk-side composition keeps both principals, the returned tablet, Wi-Fi phone and payment notes in view. The cubby is established earlier rather than in the final shot.
-- **English localization:** the shoe sticker and spoken value show $150 (the English adaptation of ₹15,000). English dialogue/UI use Leo, Adam and Ryan; Hinglish retains Leo, Aman and Rohit.
+## Observed issues for the next pass
 
-Still-only review does not establish that every grip, foot plant, contact, face cue or transition passes at full speed. Picture/dialogue synchronization and the complete rendered picture/audio still need review.
+1. **Opening, 0–3 s:** Leo and some of the money action are cropped; Aman dominates the right side. Reframe to show the shoe transaction and Leo's arrival together.
+2. **Wi-Fi excuse, 6.5–10 s:** keep the phone's ₹300 and Wi-Fi symbol readable during the explanation gesture; avoid letting the raised hand/screen move out of the portrait frame.
+3. **Tablet offer, 20.5–27 s:** the ₹2,000 phone is readable in some frames, but close cuts crop faces and props. Keep tablet, price and buyer reaction connected.
+4. **Refund, 31–35 s:** the note handoff reaches the edge of the picture. Keep both hands and both ₹500 notes visible through contact and release.
+5. **Shoe return, 35–40 s:** shoes disappear from Rohit's feet without a clearly readable hand-assisted removal. Stage heel grip, loosening, foot clearance and placement of each shoe. Check Rohit's stand and exit.
+6. **Tablet return, 40–43 s:** show the tablet meeting the mat and the hand releasing, with clear room geography.
+7. **Final payment, 43–47 s:** Leo's body and arm block the cash and Aman's reaction. Reframe the ending so ₹200 + ₹100, the Wi-Fi phone and both reactions read together; show the secured shoe cubby.
+8. **Whole sequence:** inspect feet, prop grips, surface contacts, repeated gestures and facial timing at full motion speed after changes. Existing QA metadata does not establish that these visual requirements passed.
 
-## Audio production state
+## Voice work after animation fixes
 
-All 28 replaceable WAV takes are present (14 per language). The selected performance style was previewed and accepted for both languages: Leo is youthful/energetic, Aman turns forceful/aggressive during the confrontation, and Rohit is grounded/serious. This approval covers the character voice set and preview lines; the complete 47-second mixes have not yet received a full listen-through.
+The current user-approved baseline is silent. No dialogue, narration, music or audio files are claimed to be present. The user now wants voice added after the animation issues are fixed. Before generation, lock the requested language and corrected spoken script, then generate actual replaceable takes and retime the animation to those recordings. Preserve the explicit refund and correct the debt-direction error in the earlier draft. Do not use a voice manifest or browser speech as a substitute for packaged audio.
 
-`npm run audio:build` succeeds and writes measured cue manifests plus separate 47-second, 48-kHz stereo PCM mixes. The builder records clip duration, sample rate, peak/RMS, active-speech RMS, per-cue mix gain, 30-fps mouth envelopes and frame-based starts. It trims leading/trailing take silence with 15 ms of edge padding, applies the selected 1.08× speech rate, and keeps a 1.2-second final reaction hold. The former 16.00–20.50-second dead-air stretch has been shortened: Hinglish H07 ends at 17.616s and H08 starts at 19.567s (1.951s gap); English E07 ends at 17.136s and E08 starts at 19.567s (2.431s gap). The unusually quiet Hinglish H08 source is compensated in the mix with a recorded +13.39 dB cue gain; the replaceable WAV itself remains unchanged.
+## Preview and export
 
-The current manifest reports only one target-window overrun: Hinglish H09 by 0.05s, an explicitly allowed overlap. All other cues fit their scheduled windows. Full-length listening against picture remains pending.
-
-## Render and delivery state
-
-TypeScript and the Vite production build pass. The native-resolution renderer and H.264/AAC encoder are included, but the full 1410-frame sequences and final MP4s have **not** been rendered. A software-rendered native-size still took roughly 12.5–14.8 seconds per frame, so a complete two-language sequence is a substantial local render job. The generated cue manifest and audio-asset ZIP logic are present; the full archive-download path has not yet been exercised end-to-end.
-
-See [`EXPORT.md`](../EXPORT.md) for the local render and verification commands. Generated PNG sequences and MP4s belong under ignored `render-frames/` and `public/downloads/` directories, not Git.
+Run `npm ci`, then `npm run dev` for the editable scene. `npm run build` creates `dist/index.html`. See `EXPORT.md` for the documented frame API. The local baseline video is a silent 47-second H.264 MP4 at 1440 × 2560, 30 fps, exported from the selected timeline. Generated previews and videos live under ignored `exports/` locally; they are not source files.
