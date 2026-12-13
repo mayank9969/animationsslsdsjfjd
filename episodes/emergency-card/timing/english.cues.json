@@ -1,0 +1,268 @@
+[
+  {
+    "id": "01",
+    "speaker": "kabir",
+    "file": "english/kabir/01_kabir.mp3",
+    "start": 0.6,
+    "duration": 2.7,
+    "end": 3.3,
+    "window": [
+      0,
+      5
+    ],
+    "fitsWindow": true,
+    "tts": "Use your card. I told Riya dinner was on me.",
+    "text": "Use your card. I told Riya dinner was on me.",
+    "caption": [
+      "Use your card. I told Riya",
+      "dinner was on me."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "02",
+    "speaker": "leo",
+    "file": "english/leo/02_leo.mp3",
+    "start": 5.3,
+    "duration": 3.4,
+    "end": 8.7,
+    "window": [
+      5,
+      9
+    ],
+    "fitsWindow": true,
+    "tts": "A hundred and eighty-five? I only had lime water.",
+    "text": "A hundred and eighty-five? I only had lime water.",
+    "caption": [
+      "A hundred and eighty-five? I",
+      "only had lime water."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "03",
+    "speaker": "kabir",
+    "file": "english/kabir/03_kabir.mp3",
+    "start": 9.45,
+    "duration": 2.99,
+    "end": 12.44,
+    "window": [
+      9,
+      13
+    ],
+    "fitsWindow": true,
+    "tts": "Keep it down. Pay now. I'll transfer it tomorrow.",
+    "text": "Keep it down. Pay now. I'll transfer it tomorrow.",
+    "caption": [
+      "Keep it down. Pay now. I'll",
+      "transfer it tomorrow."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "04a",
+    "speaker": "leo",
+    "file": "english/leo/04a_leo.mp3",
+    "start": 13.4,
+    "duration": 0.6,
+    "end": 14.0,
+    "window": [
+      13,
+      20
+    ],
+    "fitsWindow": true,
+    "tts": "Tomorrow?",
+    "text": "Tomorrow?",
+    "caption": [
+      "Tomorrow?"
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "04b",
+    "speaker": "leo",
+    "file": "english/leo/04b_leo.mp3",
+    "start": 15.3,
+    "duration": 3.43,
+    "end": 18.73,
+    "window": [
+      13,
+      20
+    ],
+    "fitsWindow": true,
+    "tts": "You still owe me three bucks for last year's Maggi.",
+    "text": "You still owe me three bucks for last year's Maggi.",
+    "caption": [
+      "You still owe me three bucks for",
+      "last year's Maggi."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "05",
+    "speaker": "riya",
+    "file": "english/riya/05_riya.mp3",
+    "start": 20.45,
+    "duration": 2.55,
+    "end": 23.0,
+    "window": [
+      20,
+      24
+    ],
+    "fitsWindow": true,
+    "tts": "Kabir… you said you were taking me out.",
+    "text": "Kabir… you said you were taking me out.",
+    "caption": [
+      "Kabir… you said you were",
+      "taking me out."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "06a",
+    "speaker": "kabir",
+    "file": "english/kabir/06a_kabir.mp3",
+    "start": 24.4,
+    "duration": 0.46,
+    "end": 24.86,
+    "window": [
+      24,
+      28
+    ],
+    "fitsWindow": true,
+    "tts": "I am!",
+    "text": "I am!",
+    "caption": [
+      "I am!"
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "06b",
+    "speaker": "kabir",
+    "file": "english/kabir/06b_kabir.mp3",
+    "start": 25.55,
+    "duration": 2.02,
+    "end": 27.57,
+    "window": [
+      24,
+      28
+    ],
+    "fitsWindow": true,
+    "tts": "I just… left my card at home.",
+    "text": "I just… left my card at home.",
+    "caption": [
+      "I just… left my card at home."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "07",
+    "speaker": "leo",
+    "file": "english/leo/07_leo.mp3",
+    "start": 29.2,
+    "duration": 1.93,
+    "end": 31.13,
+    "window": [
+      28,
+      32
+    ],
+    "fitsWindow": true,
+    "tts": "Five for my lime water.",
+    "text": "Five for my lime water.",
+    "caption": [
+      "Five for my lime water."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "08",
+    "speaker": "leo",
+    "file": "english/leo/08_leo.mp3",
+    "start": 32.55,
+    "duration": 3.0,
+    "end": 35.55,
+    "window": [
+      32,
+      36
+    ],
+    "fitsWindow": true,
+    "tts": "The rest is yours. You offered dinner.",
+    "text": "The rest is yours. You offered dinner.",
+    "caption": [
+      "The rest is yours. You",
+      "offered dinner."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "09",
+    "speaker": "riya",
+    "file": "english/riya/09_riya.mp3",
+    "start": 37.0,
+    "duration": 1.81,
+    "end": 38.81,
+    "window": [
+      36,
+      40
+    ],
+    "fitsWindow": true,
+    "tts": "Whose card is that, then?",
+    "text": "Whose card is that, then?",
+    "caption": [
+      "Whose card is that, then?"
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "10",
+    "speaker": "kabir",
+    "file": "english/kabir/10_kabir.mp3",
+    "start": 41.5,
+    "duration": 1.52,
+    "end": 43.02,
+    "window": [
+      40,
+      44
+    ],
+    "fitsWindow": true,
+    "tts": "That's… for emergencies.",
+    "text": "That's… for emergencies.",
+    "caption": [
+      "That's… for emergencies."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "11",
+    "speaker": "leo",
+    "file": "english/leo/11_leo.mp3",
+    "start": 44.35,
+    "duration": 1.31,
+    "end": 45.66,
+    "window": [
+      44,
+      48
+    ],
+    "fitsWindow": true,
+    "tts": "You're having one.",
+    "text": "You're having one.",
+    "caption": [
+      "You're having one."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  }
+]

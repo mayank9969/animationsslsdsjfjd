@@ -1,0 +1,267 @@
+[
+  {
+    "id": "01",
+    "speaker": "kabir",
+    "file": "hinglish/kabir/01_kabir.mp3",
+    "start": 0.6,
+    "duration": 4.11,
+    "end": 4.71,
+    "window": [
+      0,
+      5
+    ],
+    "fitsWindow": true,
+    "tts": "कार्ड तू लगा। रिया को बोला है, डिनर मेरी तरफ़ से है।",
+    "text": "Card tu laga. Riya ko bola hai dinner meri taraf se hai.",
+    "caption": [
+      "Card tu laga. Riya ko bola hai",
+      "dinner meri taraf se hai."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "02",
+    "speaker": "leo",
+    "file": "hinglish/leo/02_leo.mp3",
+    "start": 5.3,
+    "duration": 3.48,
+    "end": 8.78,
+    "window": [
+      5,
+      9
+    ],
+    "fitsWindow": true,
+    "tts": "चौदह हज़ार आठ सौ? मेरा बस नींबू पानी था।",
+    "text": "Chaudah hazaar aath sau? Mera bas nimbu paani tha.",
+    "caption": [
+      "Chaudah hazaar aath sau? Mera",
+      "bas nimbu paani tha."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "03",
+    "speaker": "kabir",
+    "file": "hinglish/kabir/03_kabir.mp3",
+    "start": 9.45,
+    "duration": 3.19,
+    "end": 12.64,
+    "window": [
+      9,
+      13
+    ],
+    "fitsWindow": true,
+    "tts": "धीरे बोल। तू दे दे, कल ट्रांसफ़र कर दूँगा।",
+    "text": "Dheere bol. Tu de de, kal transfer kar dunga.",
+    "caption": [
+      "Dheere bol. Tu de de, kal",
+      "transfer kar dunga."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "04a",
+    "speaker": "leo",
+    "file": "hinglish/leo/04a_leo.mp3",
+    "start": 13.4,
+    "duration": 0.37,
+    "end": 13.77,
+    "window": [
+      13,
+      20
+    ],
+    "fitsWindow": true,
+    "tts": "कल?",
+    "text": "Kal?",
+    "caption": [
+      "Kal?"
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "04b",
+    "speaker": "leo",
+    "file": "hinglish/leo/04b_leo.mp3",
+    "start": 15.3,
+    "duration": 4.28,
+    "end": 19.58,
+    "window": [
+      13,
+      20
+    ],
+    "fitsWindow": true,
+    "tts": "पिछले साल की मैगी के चालीस रुपये अभी तक प्रोसेसिंग में हैं।",
+    "text": "Pichle saal ki Maggi ke chaalis rupaye abhi tak ‘processing’ mein hain.",
+    "caption": [
+      "Pichle saal ki Maggi ke chaalis rupaye",
+      "abhi tak ‘processing’ mein hain."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "05",
+    "speaker": "riya",
+    "file": "hinglish/riya/05_riya.mp3",
+    "start": 20.45,
+    "duration": 2.74,
+    "end": 23.19,
+    "window": [
+      20,
+      24
+    ],
+    "fitsWindow": true,
+    "tts": "कबीर… डिनर तो तेरी तरफ़ से था?",
+    "text": "Kabir… dinner toh teri taraf se tha?",
+    "caption": [
+      "Kabir… dinner toh teri",
+      "taraf se tha?"
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "06a",
+    "speaker": "kabir",
+    "file": "hinglish/kabir/06a_kabir.mp3",
+    "start": 24.4,
+    "duration": 0.58,
+    "end": 24.98,
+    "window": [
+      24,
+      28
+    ],
+    "fitsWindow": true,
+    "tts": "था न!",
+    "text": "Tha na!",
+    "caption": [
+      "Tha na!"
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "06b",
+    "speaker": "kabir",
+    "file": "hinglish/kabir/06b_kabir.mp3",
+    "start": 25.55,
+    "duration": 2.05,
+    "end": 27.6,
+    "window": [
+      24,
+      28
+    ],
+    "fitsWindow": true,
+    "tts": "बस कार्ड… घर रह गया।",
+    "text": "Bas card… ghar reh gaya.",
+    "caption": [
+      "Bas card… ghar reh gaya."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "07",
+    "speaker": "leo",
+    "file": "hinglish/leo/07_leo.mp3",
+    "start": 29.2,
+    "duration": 1.81,
+    "end": 31.01,
+    "window": [
+      28,
+      32
+    ],
+    "fitsWindow": true,
+    "tts": "मेरे नींबू पानी के सौ।",
+    "text": "Mere nimbu paani ke sau.",
+    "caption": [
+      "Mere nimbu paani ke sau."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "08",
+    "speaker": "leo",
+    "file": "hinglish/leo/08_leo.mp3",
+    "start": 32.55,
+    "duration": 2.47,
+    "end": 35.02,
+    "window": [
+      32,
+      36
+    ],
+    "fitsWindow": true,
+    "tts": "बाक़ी तेरा। ट्रीट तूने दी थी।",
+    "text": "Baaki tera. Treat tune di thi.",
+    "caption": [
+      "Baaki tera. Treat tune di thi."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "09",
+    "speaker": "riya",
+    "file": "hinglish/riya/09_riya.mp3",
+    "start": 37.0,
+    "duration": 1.34,
+    "end": 38.34,
+    "window": [
+      36,
+      40
+    ],
+    "fitsWindow": true,
+    "tts": "यह कार्ड किसका है?",
+    "text": "Yeh card kiska hai?",
+    "caption": [
+      "Yeh card kiska hai?"
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "10",
+    "speaker": "kabir",
+    "file": "hinglish/kabir/10_kabir.mp3",
+    "start": 41.5,
+    "duration": 2.36,
+    "end": 43.86,
+    "window": [
+      40,
+      44
+    ],
+    "fitsWindow": true,
+    "tts": "वो… इमरजेंसी के लिए है।",
+    "text": "Woh… emergency ke liye hai.",
+    "caption": [
+      "Woh… emergency ke liye hai."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  },
+  {
+    "id": "11",
+    "speaker": "leo",
+    "file": "hinglish/leo/11_leo.mp3",
+    "start": 44.35,
+    "duration": 0.57,
+    "end": 44.92,
+    "window": [
+      44,
+      48
+    ],
+    "fitsWindow": true,
+    "tts": "आ गई।",
+    "text": "Aa gayi.",
+    "caption": [
+      "Aa gayi."
+    ],
+    "voice": "existing",
+    "envHz": 60
+  }
+]
