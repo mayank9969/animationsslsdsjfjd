@@ -4,8 +4,8 @@
     "speaker": "kabir",
     "file": "hinglish/kabir/01_kabir.mp3",
     "start": 0.6,
-    "duration": 4.11,
-    "end": 4.71,
+    "duration": 3.54,
+    "end": 4.14,
     "window": [
       0,
       5
@@ -25,8 +25,8 @@
     "speaker": "leo",
     "file": "hinglish/leo/02_leo.mp3",
     "start": 5.3,
-    "duration": 3.48,
-    "end": 8.78,
+    "duration": 3.323,
+    "end": 8.623,
     "window": [
       5,
       9
@@ -46,8 +46,8 @@
     "speaker": "kabir",
     "file": "hinglish/kabir/03_kabir.mp3",
     "start": 9.45,
-    "duration": 3.19,
-    "end": 12.64,
+    "duration": 3.051,
+    "end": 12.501,
     "window": [
       9,
       13
@@ -67,8 +67,8 @@
     "speaker": "leo",
     "file": "hinglish/leo/04a_leo.mp3",
     "start": 13.4,
-    "duration": 0.37,
-    "end": 13.77,
+    "duration": 0.315,
+    "end": 13.715,
     "window": [
       13,
       20
@@ -87,8 +87,8 @@
     "speaker": "leo",
     "file": "hinglish/leo/04b_leo.mp3",
     "start": 15.3,
-    "duration": 4.28,
-    "end": 19.58,
+    "duration": 3.58,
+    "end": 18.88,
     "window": [
       13,
       20
@@ -108,8 +108,8 @@
     "speaker": "riya",
     "file": "hinglish/riya/05_riya.mp3",
     "start": 20.45,
-    "duration": 2.74,
-    "end": 23.19,
+    "duration": 2.37,
+    "end": 22.82,
     "window": [
       20,
       24
@@ -129,8 +129,8 @@
     "speaker": "kabir",
     "file": "hinglish/kabir/06a_kabir.mp3",
     "start": 24.4,
-    "duration": 0.58,
-    "end": 24.98,
+    "duration": 0.45,
+    "end": 24.85,
     "window": [
       24,
       28
@@ -149,8 +149,8 @@
     "speaker": "kabir",
     "file": "hinglish/kabir/06b_kabir.mp3",
     "start": 25.55,
-    "duration": 2.05,
-    "end": 27.6,
+    "duration": 2.149,
+    "end": 27.699,
     "window": [
       24,
       28
@@ -169,8 +169,8 @@
     "speaker": "leo",
     "file": "hinglish/leo/07_leo.mp3",
     "start": 29.2,
-    "duration": 1.81,
-    "end": 31.01,
+    "duration": 1.86,
+    "end": 31.06,
     "window": [
       28,
       32
@@ -189,8 +189,8 @@
     "speaker": "leo",
     "file": "hinglish/leo/08_leo.mp3",
     "start": 32.55,
-    "duration": 2.47,
-    "end": 35.02,
+    "duration": 2.562,
+    "end": 35.112,
     "window": [
       32,
       36
@@ -209,8 +209,8 @@
     "speaker": "riya",
     "file": "hinglish/riya/09_riya.mp3",
     "start": 37.0,
-    "duration": 1.34,
-    "end": 38.34,
+    "duration": 1.437,
+    "end": 38.437,
     "window": [
       36,
       40
@@ -229,8 +229,8 @@
     "speaker": "kabir",
     "file": "hinglish/kabir/10_kabir.mp3",
     "start": 41.5,
-    "duration": 2.36,
-    "end": 43.86,
+    "duration": 2.22,
+    "end": 43.72,
     "window": [
       40,
       44
@@ -249,17 +249,17 @@
     "speaker": "leo",
     "file": "hinglish/leo/11_leo.mp3",
     "start": 44.35,
-    "duration": 0.57,
-    "end": 44.92,
+    "duration": 1.23,
+    "end": 45.58,
     "window": [
       44,
       48
     ],
     "fitsWindow": true,
-    "tts": "आ गई।",
-    "text": "Aa gayi.",
+    "tts": "आ गई इमरजेंसी।",
+    "text": "Aa gayi emergency.",
     "caption": [
-      "Aa gayi."
+      "Aa gayi emergency."
     ],
     "voice": "existing",
     "envHz": 60

@@ -12,7 +12,8 @@ const PANS = { leo: -0.35, kabir: 0.05, riya: 0.4 } as const;
 
 export class AudioEngine {
   ctx?: AudioContext; private buffers = new Map<string, AudioBuffer>(); private nodes: AudioScheduledSourceNode[] = [];
-  private master?: GainNode; muted = false; ready = false;
+  private master?: GainNode; private recordingDestination?: MediaStreamAudioDestinationNode;
+  muted = false; ready = false;
 
   private async buf(path: string) {
     if (this.buffers.has(path)) return this.buffers.get(path)!;
@@ -30,9 +31,32 @@ export class AudioEngine {
   setMuted(m: boolean) { this.muted = m; if (this.master) this.master.gain.value = m ? 0 : 1; }
   stop() { this.nodes.forEach((n) => { try { n.stop(); } catch { /* already ended */ } }); this.nodes = []; }
 
-  start(lang: Lang, t0: number) {
-    this.stop(); if (!this.ctx || !this.ready) return;
-    const ctx = this.ctx, now = ctx.currentTime + 0.03;
+  /** Route the mix to a MediaStream for an in-browser video download, without playing it through speakers. */
+  connectRecordingOutput(): MediaStream {
+    if (!this.ctx || !this.master) throw new Error("Enable audio before recording.");
+    if (this.recordingDestination) throw new Error("A video recording is already active.");
+    this.recordingDestination = this.ctx.createMediaStreamDestination();
+    this.master.disconnect();
+    this.master.connect(this.recordingDestination);
+    return this.recordingDestination.stream;
+  }
+
+  restorePlaybackOutput() {
+    if (!this.ctx || !this.master || !this.recordingDestination) return;
+    this.master.disconnect();
+    this.master.connect(this.ctx.destination);
+    this.recordingDestination.stream.getTracks().forEach((track) => track.stop());
+    this.recordingDestination = undefined;
+  }
+
+  start(lang: Lang, t0: number): number {
+    this.stop(); if (!this.ctx || !this.ready) return 0;
+    const ctx = this.ctx;
+    // Give Web Audio a stable scheduling lead, then hold picture for the device's output latency.
+    // Player uses the returned delay as the video-clock start so picture and audible output share an anchor.
+    const scheduleLead = 0.08;
+    const outputLatency = Math.max(0, (ctx as AudioContext & { outputLatency?: number }).outputLatency ?? ctx.baseLatency);
+    const now = ctx.currentTime + scheduleLead;
     const play = (path: string, at: number, gain: number, pan: number) => {
       const b = this.buffers.get(path); if (!b) return;
       const end = at + b.duration; if (end <= t0) return;
@@ -44,5 +68,6 @@ export class AudioEngine {
     play("music/ambience.mp3", 0, m.ambience, 0); play("music/bed.mp3", 0, m.music, 0);
     sfx.events.forEach((e) => play(`sfx/${e.id}.mp3`, e.t, e.gain * m.sfx, e.pan));
     LANGUAGES[lang].cues.forEach((c) => play("voice/" + c.file, c.start, m.voice, PANS[c.speaker]));
+    return scheduleLead + outputLatency;
   }
 }

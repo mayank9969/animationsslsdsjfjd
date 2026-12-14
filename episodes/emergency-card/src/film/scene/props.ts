@@ -92,9 +92,9 @@ export function makeLeoWallet() {
   return { group: g, hinge, left };
 }
 
-export function makeCard(): THREE.Group {
+export function makeCard(l: LangData): THREE.Group {
   const g = new THREE.Group();
-  const front = new THREE.MeshPhysicalMaterial({ map: cardTexture(), roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.6 });
+  const front = new THREE.MeshPhysicalMaterial({ map: cardTexture(l), roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.6 });
   const edge = new THREE.MeshPhysicalMaterial({ color: "#f26a1b", roughness: 0.3, clearcoat: 1 });
   const geom = new THREE.BoxGeometry(0.115, 0.0022, 0.0725);
   const m = new THREE.Mesh(geom, [edge, edge, front, front, edge, edge]); m.castShadow = true; m.receiveShadow = true; g.add(m);

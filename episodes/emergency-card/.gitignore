@@ -1,0 +1,6 @@
+node_modules/
+dist/
+exports/
+__pycache__/
+*.py[cod]
+*.fit.mp3

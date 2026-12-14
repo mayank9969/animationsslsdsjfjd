@@ -37,17 +37,24 @@ VOICES = {
         "riya":  dict(voice="hi-IN-SwaraNeural",  rate="-2%", pitch="+0Hz"),
     },
     "english": {
-        "leo":   dict(voice="en-IN-PrabhatNeural", rate="-6%", pitch="-6Hz"),
+        "leo":   dict(voice="en-US-BrianNeural",   rate="-6%", pitch="-6Hz"),
         "kabir": dict(voice="en-US-AndrewNeural",  rate="+0%", pitch="+2Hz"),
-        "riya":  dict(voice="en-IN-NeerjaNeural",  rate="-2%", pitch="+0Hz"),
+        "riya":  dict(voice="en-US-AriaNeural",    rate="-2%", pitch="+0Hz"),
     },
+}
+
+# Internal speaker ids stay stable for animation/audio routing. Display names can
+# differ by language without changing either character rig or voice-file path.
+DISPLAY_NAMES = {
+    "hinglish": {"kabir": "Kabir", "leo": "Leo", "riya": "Riya"},
+    "english": {"kabir": "Ethan", "leo": "Luke", "riya": "Grace"},
 }
 
 # id, speaker, window, start, per-language (tts text, caption), style overrides
 LINES = [
  dict(id="01", speaker="kabir", window=[0, 5], start=0.60, style=dict(volume="-35%", rate="-6%"),
   hinglish=("कार्ड तू लगा। रिया को बोला है, डिनर मेरी तरफ़ से है।", "Card tu laga. Riya ko bola hai dinner meri taraf se hai."),
-  english=("Use your card. I told Riya dinner was on me.", "Use your card. I told Riya dinner was on me.")),
+  english=("Use your card. I told Grace dinner was on me.", "Use your card. I told Grace dinner was on me.")),
  dict(id="02", speaker="leo", window=[5, 9], start=5.30, style=dict(rate="+7%"),
   hinglish=("चौदह हज़ार आठ सौ? मेरा बस नींबू पानी था।", "Chaudah hazaar aath sau? Mera bas nimbu paani tha."),
   english=("A hundred and eighty-five? I only had lime water.", "A hundred and eighty-five? I only had lime water.")),
@@ -61,7 +68,7 @@ LINES = [
   english=("You still owe me three bucks for last year's Maggi.", "You still owe me three bucks for last year's Maggi.")),
  dict(id="05", speaker="riya", window=[20, 24], start=20.45, style={},
   hinglish=("कबीर… डिनर तो तेरी तरफ़ से था?", "Kabir… dinner toh teri taraf se tha?"),
-  english=("Kabir… you said you were taking me out.", "Kabir… you said you were taking me out.")),
+  english=("Ethan… you said you were taking me out.", "Ethan… you said you were taking me out.")),
  dict(id="06a", speaker="kabir", window=[24, 28], start=24.40, style={},
   hinglish=("था न!", "Tha na!"), english=("I am!", "I am!")),
  dict(id="06b", speaker="kabir", window=[24, 28], start=25.55, style=dict(rate="-12%", volume="-10%"),
@@ -80,7 +87,7 @@ LINES = [
   hinglish=("वो… इमरजेंसी के लिए है।", "Woh… emergency ke liye hai."),
   english=("That's… for emergencies.", "That's… for emergencies.")),
  dict(id="11", speaker="leo", window=[44, 48], start=44.35, style=dict(rate="-12%"),
-  hinglish=("आ गई।", "Aa gayi."), english=("You're having one.", "You're having one.")),
+  hinglish=("आ गई इमरजेंसी।", "Aa gayi emergency."), english=("You're having one.", "You're having one.")),
 ]
 GAPS_NOTE = "04a/04b and 06a/06b are split so the Maggi pause and Kabir's hesitation are real silence."
 
@@ -104,7 +111,11 @@ def trim(pcm):
     hop = 240
     n = len(pcm) // hop
     rms = np.sqrt((pcm[: n * hop].reshape(n, hop) ** 2).mean(1))
-    idx = np.where(rms > max(rms.max() * 0.035, 0.004))[0]
+    idx = np.where(rms > max(rms.max() * 0.035, 0.001))[0]
+    if not idx.size:
+        idx = np.where(rms > max(rms.max() * 0.01, 0.00005))[0]
+    if not idx.size:
+        return pcm
     a = max(0, (idx[0] - 3) * hop)
     b = min(len(pcm), (idx[-1] + 12) * hop)
     return pcm[a:b]
@@ -195,7 +206,8 @@ def build(lang, synthesize=True):
         print(f"{lang:9s} {ln['id']:4s} {ln['speaker']:6s} start {start:6.2f} dur {dur:5.2f} end {end:6.2f} window {ln['window']} {'OK' if ok else 'OVER!'}")
         srt.append(f"{i+1}\n{ts(start)} --> {ts(end+0.15)}\n" + "\n".join(cap) + "\n")
         vtt.append(f"{ts(start, False)} --> {ts(end+0.15, False)}\n" + "\n".join(cap) + "\n")
-        txt.append(f"[{ln['window'][0]//60:02d}:{ln['window'][0]%60:02d}] {ln['speaker'].upper()}: {ln[lang][1]}")
+        display_speaker = DISPLAY_NAMES[lang][ln["speaker"]]
+        txt.append(f"[{ln['window'][0]//60:02d}:{ln['window'][0]%60:02d}] {display_speaker.upper()}: {ln[lang][1]}")
     os.makedirs(os.path.join(ROOT, "src/film/data"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "timing"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "script"), exist_ok=True)

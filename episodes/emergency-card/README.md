@@ -10,6 +10,7 @@ npm run dev          # or: npm run build && npm run preview   (dist/index.html i
 ```
 It opens straight into the film (autoplay, silent until you press **Enable sound** — browsers require a click).
 Controls are outside the picture: play/pause, restart, scrub, time/frame, shot list, language, captions toggle, sound.
+The **Download English video** and **Download Hinglish video** buttons capture the selected 48 s render at 1440×2560 with its synced voice track; the browser downloads MP4 when supported and otherwise WebM. Keep the tab open while the real-time render completes.
 Keys: Space, ←/→ (frame), Shift+←/→ (1 s). Add `?lang=english`, `?captions=1`, `?frame=900`, `?autoplay=0` to the URL.
 
 ## Documented frame entry point
@@ -53,21 +54,20 @@ Needs: Node 20+, ffmpeg on PATH, Python 3 with `numpy imageio-ffmpeg` (for the a
 | Preview UI / browser audio | `src/film/ui/Player.tsx`, `src/film/audio/AudioEngine.ts` |
 
 ## Voices, scripts, timing, subtitles
-* Clips: `assets/voice/<language>/<speaker>/<id>_<speaker>.mp3` (24 kHz neural TTS via `edge-tts`: Hinglish uses hi-IN Madhur ×2 with different pitch/rate + Swara;
-  English uses en-IN Prabhat (Leo), en-US Andrew (Kabir), en-IN Neerja (Riya)). They are replaceable placeholders for human recordings:
-  drop in a file with the same name and run `python3 tools/analyze_clips.py` — it re-measures durations, rebuilds mouth envelopes, SRT/VTT and the cue manifests.
-* Regenerate everything: `python3 tools/generate_voices.py` (pause compression, trimming, lip-sync envelopes). Foley/ambience/music: `python3 tools/make_sfx.py`.
-* Hinglish lines are synthesised from Devanagari text for pronunciation; captions show the Roman Hinglish script.
+* Dialogue takes live at `assets/voice/<language>/<speaker>/<id>_<speaker>.mp3`; Hinglish and English are separate takes. Hinglish keeps Kabir/Leo/Riya; English uses Ethan/Luke/Grace (Kabir/Leo/Riya internally remain stable speaker IDs for the rigs and audio routes). English dialogue uses American-accented voices. Leo's Hinglish delivery is deeper and more energetic than Luke's English delivery. The takes contain dialogue only.
+* The fitting/analysis tools need `numpy`, `imageio-ffmpeg`, and `edge-tts` (`python3 -m pip install numpy imageio-ffmpeg edge-tts`). Fit replacement takes to the supplied line out-points with `python3 tools/fit_voice_clips.py`, then run `python3 tools/analyze_clips.py` to refresh actual durations, 60 Hz lip-sync envelopes, cue manifests, and SRT/VTT subtitles. The fitter trims excess model padding while retaining a short clean head and tail, and uses pitch-preserving tempo adjustment only when needed.
+* `python3 tools/generate_voices.py` is the legacy Edge-TTS generator and will overwrite the current selected-voice takes. Use it only if you intentionally want to restore those legacy voices. Foley/ambience/music can be rebuilt separately with `python3 tools/make_sfx.py`.
+* Hinglish lines are synthesised from Devanagari text for pronunciation; captions show the Roman Hinglish script. English names are localized in dialogue, script labels, the receipt/card art, and preview labels; Hinglish names remain unchanged.
 * Scripts: `script/hinglish.txt`, `script/english.txt`, `script/lines.master.json`. Timing: `timing/<lang>.cues.json` (actual durations), `timing/<lang>.srt`, `timing/<lang>.vtt`.
 * Lines 04 and 06 are split into two clips so the "Kal?/Tomorrow?" pause and Kabir's hesitation are real silence. Cue starts are shared by both languages;
   the mouth follows each recording's own envelope.
 
 ## Money (single source: `languages.ts`)
 Hinglish: total ₹14,800 = 9,000 + 2,600 + 1,200 + **100 (Leo's lime water)** + 900 + 1,000 service/GST; Leo lays one ₹100 note on the folder; the receipt then shows PAID −₹100, BALANCE ₹14,700; Maggi debt ₹40.
-English: $185 = 100 + 35 + 18 + **5 (lime water)** + 14 + 13 tax; one $5 note; BALANCE $180; Maggi debt $3. Riya is never assigned the bill.
+English: $185 = 100 + 35 + 18 + **5 (Luke's lime water)** + 14 + 13 tax; one $5 note; BALANCE $180; Maggi debt $3. Grace is never assigned the bill.
 Banknote/card art is original stylised artwork.
 
 ## Known limits (honest)
 * Depth of field is simulated (out-of-focus bokeh window, fog, dark depth) rather than a true post-process blur.
-* Voices are TTS placeholders; no human listening review was possible in the authoring environment.
+* Voices are TTS, not human voice actors; please audition the final takes in the preview for creative approval.
 * Shots S04/S11 are wide three-shots because a portrait frame cannot hold three seated characters closer.

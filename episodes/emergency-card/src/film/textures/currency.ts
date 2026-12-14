@@ -29,7 +29,8 @@ export function receiptTexture(l: LangData, paid: boolean): THREE.CanvasTexture 
   const f = l.money.fmt;
   for (const it of l.receipt.lines) {
     if (it.leo) { g.fillStyle = "rgba(255,226,120,0.75)"; g.fillRect(30, y - 30, W - 60, 42); g.fillStyle = ink; }
-    g.fillText(it.name, 44, y); g.textAlign = "right"; g.fillText(f(it.amount), W - 44, y); g.textAlign = "left";
+    const itemName = it.leo ? `${it.name} (${l.characters.leo})` : it.name;
+    g.fillText(itemName, 44, y); g.textAlign = "right"; g.fillText(f(it.amount), W - 44, y); g.textAlign = "left";
     g.font = "22px 'Courier New', monospace"; g.fillStyle = "#6d6557"; g.fillText("   " + (it.qty ?? ""), 44, y + 24);
     g.font = "bold 30px 'Courier New', monospace"; g.fillStyle = ink; y += 64;
   }
@@ -39,7 +40,7 @@ export function receiptTexture(l: LangData, paid: boolean): THREE.CanvasTexture 
   g.textAlign = "left";
   if (paid) {
     y += 64; g.font = "bold 28px 'Courier New', monospace"; g.fillStyle = "#1c5d8f";
-    g.fillText("PAID · Leo (lime water)", 44, y); g.textAlign = "right"; g.fillText("-" + f(l.money.paid), W - 44, y); g.textAlign = "left";
+    g.fillText(`PAID · ${l.characters.leo} (lime water)`, 44, y); g.textAlign = "right"; g.fillText("-" + f(l.money.paid), W - 44, y); g.textAlign = "left";
     y += 60; g.fillStyle = ink; g.font = "bold 44px 'Courier New', monospace"; g.fillText("BALANCE", 44, y);
     g.textAlign = "right"; g.fillText(f(l.money.remaining), W - 44, y);
   } else {
@@ -70,7 +71,7 @@ export function noteTexture(l: LangData): THREE.CanvasTexture {
   return tex(c);
 }
 
-export function cardTexture(): THREE.CanvasTexture {
+export function cardTexture(l: LangData): THREE.CanvasTexture {
   const W = 640, H = 404; const { c, g } = canvas(W, H);
   const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, "#ff9a1f"); grd.addColorStop(0.55, "#f2561d"); grd.addColorStop(1, "#c62a3b");
   g.fillStyle = grd; g.fillRect(0, 0, W, H);
@@ -78,7 +79,7 @@ export function cardTexture(): THREE.CanvasTexture {
   g.fillStyle = "#e9c46a"; g.fillRect(56, 120, 92, 70); g.strokeStyle = "rgba(90,60,10,.6)"; g.lineWidth = 3; g.strokeRect(56, 120, 92, 70);
   g.beginPath(); g.moveTo(102, 120); g.lineTo(102, 190); g.moveTo(56, 155); g.lineTo(148, 155); g.stroke();
   g.fillStyle = "#fff"; g.font = "bold 38px 'Courier New', monospace"; g.textAlign = "left"; g.fillText("•••• •••• •••• 4417", 56, 262);
-  g.font = "bold 30px Georgia, serif"; g.fillText("KABIR MEHRA", 56, 340); g.font = "bold 34px Georgia, serif"; g.textAlign = "right"; g.fillText("NOVA BANK", W - 50, 70);
+  g.font = "bold 30px Georgia, serif"; g.fillText(`${l.characters.kabir.toUpperCase()} MEHRA`, 56, 340); g.font = "bold 34px Georgia, serif"; g.textAlign = "right"; g.fillText("NOVA BANK", W - 50, 70);
   g.font = "italic bold 30px Georgia, serif"; g.fillText("platinum", W - 50, 340);
   return tex(c);
 }

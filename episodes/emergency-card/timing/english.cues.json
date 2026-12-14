@@ -4,17 +4,17 @@
     "speaker": "kabir",
     "file": "english/kabir/01_kabir.mp3",
     "start": 0.6,
-    "duration": 2.7,
-    "end": 3.3,
+    "duration": 2.654,
+    "end": 3.254,
     "window": [
       0,
       5
     ],
     "fitsWindow": true,
-    "tts": "Use your card. I told Riya dinner was on me.",
-    "text": "Use your card. I told Riya dinner was on me.",
+    "tts": "Use your card. I told Grace dinner was on me.",
+    "text": "Use your card. I told Grace dinner was on me.",
     "caption": [
-      "Use your card. I told Riya",
+      "Use your card. I told Grace",
       "dinner was on me."
     ],
     "voice": "existing",
@@ -25,8 +25,8 @@
     "speaker": "leo",
     "file": "english/leo/02_leo.mp3",
     "start": 5.3,
-    "duration": 3.4,
-    "end": 8.7,
+    "duration": 3.352,
+    "end": 8.652,
     "window": [
       5,
       9
@@ -46,8 +46,8 @@
     "speaker": "kabir",
     "file": "english/kabir/03_kabir.mp3",
     "start": 9.45,
-    "duration": 2.99,
-    "end": 12.44,
+    "duration": 2.935,
+    "end": 12.385,
     "window": [
       9,
       13
@@ -67,8 +67,8 @@
     "speaker": "leo",
     "file": "english/leo/04a_leo.mp3",
     "start": 13.4,
-    "duration": 0.6,
-    "end": 14.0,
+    "duration": 0.554,
+    "end": 13.954,
     "window": [
       13,
       20
@@ -87,8 +87,8 @@
     "speaker": "leo",
     "file": "english/leo/04b_leo.mp3",
     "start": 15.3,
-    "duration": 3.43,
-    "end": 18.73,
+    "duration": 2.72,
+    "end": 18.02,
     "window": [
       13,
       20
@@ -108,17 +108,17 @@
     "speaker": "riya",
     "file": "english/riya/05_riya.mp3",
     "start": 20.45,
-    "duration": 2.55,
-    "end": 23.0,
+    "duration": 2.39,
+    "end": 22.84,
     "window": [
       20,
       24
     ],
     "fitsWindow": true,
-    "tts": "Kabir… you said you were taking me out.",
-    "text": "Kabir… you said you were taking me out.",
+    "tts": "Ethan… you said you were taking me out.",
+    "text": "Ethan… you said you were taking me out.",
     "caption": [
-      "Kabir… you said you were",
+      "Ethan… you said you were",
       "taking me out."
     ],
     "voice": "existing",
@@ -129,8 +129,8 @@
     "speaker": "kabir",
     "file": "english/kabir/06a_kabir.mp3",
     "start": 24.4,
-    "duration": 0.46,
-    "end": 24.86,
+    "duration": 0.565,
+    "end": 24.965,
     "window": [
       24,
       28
@@ -149,8 +149,8 @@
     "speaker": "kabir",
     "file": "english/kabir/06b_kabir.mp3",
     "start": 25.55,
-    "duration": 2.02,
-    "end": 27.57,
+    "duration": 2.126,
+    "end": 27.676,
     "window": [
       24,
       28
@@ -169,8 +169,8 @@
     "speaker": "leo",
     "file": "english/leo/07_leo.mp3",
     "start": 29.2,
-    "duration": 1.93,
-    "end": 31.13,
+    "duration": 1.79,
+    "end": 30.99,
     "window": [
       28,
       32
@@ -189,8 +189,8 @@
     "speaker": "leo",
     "file": "english/leo/08_leo.mp3",
     "start": 32.55,
-    "duration": 3.0,
-    "end": 35.55,
+    "duration": 2.52,
+    "end": 35.07,
     "window": [
       32,
       36
@@ -210,8 +210,8 @@
     "speaker": "riya",
     "file": "english/riya/09_riya.mp3",
     "start": 37.0,
-    "duration": 1.81,
-    "end": 38.81,
+    "duration": 1.2,
+    "end": 38.2,
     "window": [
       36,
       40
@@ -230,8 +230,8 @@
     "speaker": "kabir",
     "file": "english/kabir/10_kabir.mp3",
     "start": 41.5,
-    "duration": 1.52,
-    "end": 43.02,
+    "duration": 1.619,
+    "end": 43.119,
     "window": [
       40,
       44
@@ -250,8 +250,8 @@
     "speaker": "leo",
     "file": "english/leo/11_leo.mp3",
     "start": 44.35,
-    "duration": 1.31,
-    "end": 45.66,
+    "duration": 1.21,
+    "end": 45.56,
     "window": [
       44,
       48

@@ -61,14 +61,16 @@ export class FilmRenderer {
 
   private buildProps() {
     const sc = this.scene;
-    const folders = {} as Record<Lang, ReturnType<typeof makeFolder>>, notes = {} as Record<Lang, THREE.Group>;
+    const folders = {} as Record<Lang, ReturnType<typeof makeFolder>>;
+    const notes = {} as Record<Lang, THREE.Group>;
+    const cards = {} as Record<Lang, ReturnType<typeof makeCard>>;
     (Object.keys(LANGUAGES) as Lang[]).forEach((l) => {
-      folders[l] = makeFolder(LANGUAGES[l]); notes[l] = makeNote(LANGUAGES[l]); sc.add(folders[l].group, notes[l]);
+      folders[l] = makeFolder(LANGUAGES[l]); notes[l] = makeNote(LANGUAGES[l]); cards[l] = makeCard(LANGUAGES[l]);
+      sc.add(folders[l].group, notes[l], cards[l]);
     });
     const phone = makePhone(); phone.position.set(...PHONE); phone.rotation.y = 0.25; sc.add(phone);
     const kw = makeKabirWallet(); kw.position.set(...KABIR_WALLET); kw.rotation.y = 0; sc.add(kw);
     const lw = makeLeoWallet(); sc.add(lw.group);
-    const card = makeCard(); sc.add(card);
     const leoGlass = makeGlass({ liquid: "#cfe98a", lime: true }); sc.add(leoGlass);
     const riyaGlass = makeGlass({ liquid: "#f0a58a", lime: false, tall: 0.15 }); sc.add(riyaGlass);
     const cup = makeCup(); cup.position.set(...CUP_POS); sc.add(cup);
@@ -77,12 +79,14 @@ export class FilmRenderer {
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.012, 40), new THREE.MeshStandardMaterial({ color: "#efece6", roughness: 0.25 }));
     plate.position.set(-0.75, H + 0.006, 0.28); plate.castShadow = true; plate.receiveShadow = true; sc.add(plate);
     const pb = new THREE.Group(); pb.position.set(-0.75, H, 0.28); blob(pb, 0.34, 0.34, 0, 0, 0.45); sc.add(pb);
-    return { folders, notes, phone, kw, lw, card, leoGlass, riyaGlass, cup, candle };
+    return { folders, notes, phone, kw, lw, cards, leoGlass, riyaGlass, cup, candle };
   }
 
   setLanguage(l: Lang) {
     this.lang = l;
-    (Object.keys(LANGUAGES) as Lang[]).forEach((k) => { this.p.folders[k].group.visible = k === l; this.p.notes[k].visible = k === l; });
+    (Object.keys(LANGUAGES) as Lang[]).forEach((k) => {
+      this.p.folders[k].group.visible = k === l; this.p.notes[k].visible = k === l; this.p.cards[k].visible = k === l;
+    });
   }
 
   private place(o: THREE.Object3D, pl: Placed) {
@@ -93,7 +97,7 @@ export class FilmRenderer {
     const pr = s.props, lang = s.lang;
     // ---- props ----
     const fo = this.p.folders[lang]; fo.group.position.set(...pr.folder); fo.before.visible = !pr.paid; fo.after.visible = pr.paid;
-    this.place(this.p.notes[lang], s.props.note); this.place(this.p.card, pr.card);
+    this.place(this.p.notes[lang], s.props.note); this.place(this.p.cards[lang], pr.card);
     const lg = this.p.leoGlass; lg.position.set(...pr.leoGlass.pos); lg.rotation.set(pr.leoGlass.tilt, 0, 0);
     this.p.riyaGlass.position.set(...pr.riyaGlass);
     const w = pr.leoWallet, lw = this.p.lw;
