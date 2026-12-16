@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Director } from "./engine/director";
 import { AudioEngine } from "./engine/audio";
 import { buildZip } from "./engine/exporter";
+import { renderMp4 } from "./engine/videoExporter";
 import {
-  CUES, END_CARD, END_CARD_START, FPS, OUT_H, OUT_W, SFX, SHOTS, SILENCE, SPEAKER_COLOR, SPEAKER_NAME, TOTAL_FRAMES,
-  fmtTime, shotAt, type Lang,
+  END_CARD, FPS, OUT_H, OUT_W, SPEAKER_COLOR, SPEAKER_NAME, TOTAL_FRAMES,
+  fmtTime, getRetimedCues, getRetimedEndCardStart, getRetimedSfx, getRetimedShots, getRetimedSilence,
+  shotAt, sourceFrameAtOutputFrame, type Lang,
 } from "./data/timeline";
 
 const MAXF = TOTAL_FRAMES - 1;
@@ -33,14 +35,18 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [seekToken, setSeekToken] = useState(0);
   const [lang, setLang] = useState<Lang>("hi");
-  const [subs, setSubs] = useState(true);
   const [overlays, setOverlays] = useState(true);
-  const [music, setMusic] = useState(true);
-  const [sfxOn, setSfxOn] = useState(true);
+  const [musicByLang, setMusicByLang] = useState<Record<Lang, boolean>>({ hi: true, en: false });
+  const [sfxByLang, setSfxByLang] = useState<Record<Lang, boolean>>({ hi: true, en: false });
+  const music = musicByLang[lang];
+  const sfxOn = sfxByLang[lang];
+  const [dialogueOn, setDialogueOn] = useState(true);
+  const [voiceReady, setVoiceReady] = useState(false);
+  const [voiceLoadComplete, setVoiceLoadComplete] = useState(false);
+  const [audioGate, setAudioGate] = useState<"locked" | "unlocking" | "loading" | "ready" | "blocked">("locked");
   const [dof, setDof] = useState(true);
   const [speed, setSpeed] = useState(1);
   const [quality, setQuality] = useState(540);
-  const [version, setVersion] = useState(0);
   const [stills, setStills] = useState(true);
   const [busy, setBusy] = useState("");
 
@@ -52,6 +58,34 @@ export default function App() {
     setFrame(clampF(f));
     setSeekToken((t) => t + 1);
   }, [setFrame]);
+  const togglePlayback = useCallback(() => {
+    if (busy || audioGate === "unlocking" || audioGate === "loading") return;
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    if (speed !== 1 || (!music && !sfxOn && !dialogueOn)) {
+      setPlaying(true);
+      return;
+    }
+    setAudioGate("unlocking");
+    const unlock = audioRef.current.unlock();
+    void unlock.then(async (unlocked) => {
+      if (!unlocked) {
+        setAudioGate("blocked");
+        return;
+      }
+      if (dialogueOn) {
+        setAudioGate("loading");
+        await audioRef.current.preloadTrack(lang);
+      }
+      setAudioGate("ready");
+      setPlaying(true);
+    }).catch((error: unknown) => {
+      console.warn("Could not prepare audio for playback", error);
+      setAudioGate("blocked");
+    });
+  }, [busy, audioGate, playing, speed, music, sfxOn, dialogueOn, lang]);
 
   // director boot (kept across StrictMode remounts)
   useEffect(() => {
@@ -63,6 +97,19 @@ export default function App() {
     setReady(true);
   }, []);
 
+  // Preload the resynced one-source dialogue master before playback.
+  useEffect(() => {
+    let current = true;
+    setVoiceReady(false);
+    setVoiceLoadComplete(false);
+    void audioRef.current.preloadTrack(lang).then((loaded) => {
+      if (!current) return;
+      setVoiceReady(loaded);
+      setVoiceLoadComplete(true);
+    });
+    return () => { current = false; };
+  }, [lang]);
+
   // resolution of the on-screen preview
   useEffect(() => {
     dirRef.current?.setSize(quality, Math.round((quality * 16) / 9), Math.min(window.devicePixelRatio || 1, 1.5) > 1.2 && quality < 700 ? 1.25 : 1);
@@ -72,7 +119,7 @@ export default function App() {
   // draw whenever the addressed frame / options change
   useEffect(() => {
     dirRef.current?.render(frame, { lang, dof });
-  }, [frame, lang, dof, version, ready]);
+  }, [frame, lang, dof, ready]);
 
   // playback clock (+ audio)
   useEffect(() => {
@@ -82,11 +129,13 @@ export default function App() {
     }
     const startFrame = frameRef.current >= MAXF ? 0 : frameRef.current;
     if (startFrame !== frameRef.current) setFrame(startFrame);
-    const t0 = performance.now();
-    if (speed === 1 && (music || sfxOn)) audioRef.current.play(startFrame, { music, sfx: sfxOn });
+    const t0 = performance.now() + 60; // match the AudioContext's 60 ms scheduling lead
+    if (speed === 1 && (music || sfxOn || dialogueOn)) {
+      void audioRef.current.play(startFrame, { music, sfx: sfxOn, dialogue: dialogueOn, lang });
+    }
     let raf = 0;
     const tick = () => {
-      const f = startFrame + Math.floor(((performance.now() - t0) / 1000) * FPS * speed);
+      const f = startFrame + Math.max(0, Math.floor(((performance.now() - t0) / 1000) * FPS * speed));
       if (f >= MAXF) {
         setFrame(MAXF);
         setPlaying(false);
@@ -100,17 +149,18 @@ export default function App() {
       cancelAnimationFrame(raf);
       audioRef.current.stop();
     };
-  }, [playing, seekToken, music, sfxOn, speed, setFrame]);
+  }, [playing, seekToken, music, sfxOn, dialogueOn, lang, speed, setFrame]);
 
   // keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (busy) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" && (e.target as HTMLInputElement).type !== "range") return;
       if (tag === "TEXTAREA") return;
       if (e.code === "Space") {
         e.preventDefault();
-        setPlaying((p) => !p);
+        togglePlayback();
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
         setPlaying(false);
@@ -123,14 +173,36 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [seek]);
+  }, [busy, seek, togglePlayback]);
 
-  const shot = shotAt(frame);
-  const activeCue = useMemo(() => CUES.find((c) => frame >= c.start && frame <= c.end), [frame, version]);
-  const activeSfx = SFX.filter((s) => frame >= s.frame && frame < s.frame + Math.max(14, s.dur ?? 14));
-  const inSilence = frame >= SILENCE.start && frame < SILENCE.end;
+  const cues = useMemo(() => getRetimedCues(lang), [lang]);
+  const shots = useMemo(() => getRetimedShots(lang), [lang]);
+  const sfx = useMemo(() => getRetimedSfx(lang), [lang]);
+  const silence = useMemo(() => getRetimedSilence(lang), [lang]);
+  const endCardStart = useMemo(() => getRetimedEndCardStart(lang), [lang]);
+  const shot = shotAt(sourceFrameAtOutputFrame(frame, lang));
+  const shotTitle = lang === "en"
+    ? shot.title.replace(/\bBunty\b/g, "Ben").replace(/\bKabir\b/g, "Kyle")
+    : shot.title;
+  const activeSfx = sfx.filter((s) => frame >= s.frame && frame < s.frame + Math.max(14, s.dur ?? 14));
+  const inSilence = frame >= silence.start && frame < silence.end;
   const card = END_CARD[lang];
-  const cardIn = frame >= END_CARD_START ? Math.min(1, (frame - END_CARD_START) / 9) : 0;
+  const cardIn = frame >= endCardStart ? Math.min(1, (frame - endCardStart) / 9) : 0;
+  const audioStatus = speed !== 1
+    ? "Audio off at slow speed — set 1×"
+    : !dialogueOn
+      ? "Dialogue WAVs off"
+      : audioGate === "blocked"
+        ? "Audio blocked — tap Play again"
+        : audioGate === "unlocking"
+          ? "Enabling audio…"
+            : audioGate === "loading"
+              ? "Starting dialogue track…"
+              : audioGate === "ready"
+                ? voiceReady ? "Audio ready · master track playing" : "Audio on · dialogue master unavailable"
+                : !voiceReady
+                  ? voiceLoadComplete ? "Dialogue master load issue" : "Loading dialogue master…"
+                  : "Dialogue master ready · tap Play";
 
   const downloadFrame = async () => {
     if (!dirRef.current) return;
@@ -149,11 +221,37 @@ export default function App() {
     await new Promise((r) => setTimeout(r, 30));
     try {
       const blob = await buildZip({ lang, director: dirRef.current, stills, onProgress: setBusy });
-      download(blob, "kabir_bhoot_jolokia_karma_source.zip");
+      download(blob, `${lang === "hi" ? "kabir" : "kyle"}_ghost_pepper_karma_source.zip`);
     } catch (e) {
       alert("ZIP failed: " + (e as Error).message);
     }
     setBusy("");
+  };
+  const downloadVideo = async (exportLang: Lang) => {
+    const director = dirRef.current;
+    if (!director || busy) return;
+    setPlaying(false);
+    audioRef.current.stop();
+    setBusy(`Preparing ${exportLang === "hi" ? "Hinglish" : "English"} MP4…`);
+    await new Promise((r) => setTimeout(r, 30));
+    try {
+      const blob = await renderMp4(director, audioRef.current, {
+        lang: exportLang,
+        dof,
+        music: musicByLang[exportLang],
+        sfx: sfxByLang[exportLang],
+        restoreFrame: frameRef.current,
+        restoreOpts: { lang, dof },
+        onProgress: setBusy,
+      });
+      download(blob, exportLang === "hi"
+        ? "kabir_ka_bhoot_jolokia_karma_hinglish.mp4"
+        : "kyles_ghost_pepper_karma_english.mp4");
+    } catch (e) {
+      alert(`${exportLang === "hi" ? "Hinglish" : "English"} MP4 export failed: ${(e as Error).message}`);
+    } finally {
+      setBusy("");
+    }
   };
 
   const pct = (f: number) => `${(f / MAXF) * 100}%`;
@@ -162,8 +260,8 @@ export default function App() {
     <div className="min-h-screen bg-[#0d0f17] text-white" style={{ fontFamily: "'Nunito','Segoe UI',system-ui,sans-serif" }}>
       <header className="flex flex-wrap items-center gap-3 border-b border-white/10 px-5 py-3">
         <div className="text-lg font-black tracking-tight">
-          <span className="text-amber-400">KABIR KA BHOOT JOLOKIA KARMA</span>
-          <span className="ml-2 text-xs font-semibold text-white/50">Roblox-style comedy short · animation-first preview · {OUT_W}×{OUT_H} · {FPS} fps · 1:00</span>
+          <span className="text-amber-400">{card.title}</span>
+          <span className="ml-2 text-xs font-semibold text-white/50">Roblox-style comedy short · frame-synced dialogue · {OUT_W}×{OUT_H} · {FPS} fps · {fmtTime(MAXF)}</span>
         </div>
         <div className="ml-auto text-xs text-white/50">Space = play/pause · ←/→ = frame · Shift = ±10</div>
       </header>
@@ -182,33 +280,17 @@ export default function App() {
               <>
                 <div className="pointer-events-none absolute left-[3cqw] top-[1.6cqh] flex flex-col gap-[0.6cqh]">
                   <span className="w-fit rounded bg-black/55 px-[1.6cqw] py-[0.3cqh] font-mono text-[1.5cqh] text-emerald-300">
-                    {fmtTime(frame)} · f{frame} · shot {shot.id}
+                    {fmtTime(frame)} · f{frame} · shot {lang === "en" ? shot.id.replace(/bunty/g, "ben").replace(/kabir/g, "kyle") : shot.id}
                   </span>
-                  <span className="w-fit max-w-[70cqw] rounded bg-black/45 px-[1.6cqw] py-[0.3cqh] text-[1.35cqh] text-white/80">{shot.title}</span>
+                  <span className="w-fit max-w-[70cqw] rounded bg-black/45 px-[1.6cqw] py-[0.3cqh] text-[1.35cqh] text-white/80">{shotTitle}</span>
                 </div>
                 <div className="pointer-events-none absolute right-[3cqw] top-[1.6cqh] flex flex-col items-end gap-[0.6cqh]">
-                  {activeSfx.map((s) => (
+                  {sfxOn && activeSfx.map((s) => (
                     <span key={s.id} className="rounded bg-fuchsia-600/80 px-[1.6cqw] py-[0.3cqh] text-[1.45cqh] font-bold italic">♪ [{s.label}]</span>
                   ))}
-                  {inSilence && <span className="rounded bg-black/70 px-[1.6cqw] py-[0.3cqh] text-[1.45cqh] font-bold text-sky-300">— 1.5 s SILENCE —</span>}
+                  {inSilence && <span className="rounded bg-black/70 px-[1.6cqw] py-[0.3cqh] text-[1.45cqh] font-bold text-sky-300">— 1.5 s DIALOGUE{music ? " + MUSIC" : ""} DROP —</span>}
                 </div>
               </>
-            )}
-
-            {subs && activeCue && !(frame >= END_CARD_START && activeCue.who === "date") && (
-              <div
-                className="pointer-events-none absolute left-0 right-0 flex justify-center px-[5cqw]"
-                style={{ bottom: frame >= END_CARD_START ? "25cqh" : "17cqh" }}
-              >
-                <div className="max-w-full rounded-[1.4cqh] bg-black/62 px-[3.5cqw] py-[1.1cqh] text-center" style={{ backdropFilter: "blur(2px)" }}>
-                  <div className="text-[1.5cqh] font-black tracking-wider" style={{ color: SPEAKER_COLOR[activeCue.who] }}>
-                    {SPEAKER_NAME[activeCue.who]}
-                  </div>
-                  <div className="text-[2.45cqh] font-extrabold leading-tight text-white" style={{ textShadow: "0 2px 0 #000" }}>
-                    {activeCue.text[lang]}
-                  </div>
-                </div>
-              </div>
             )}
 
             {cardIn > 0 && (
@@ -228,15 +310,19 @@ export default function App() {
               </div>
             )}
           </div>
-          <div className="text-xs text-white/50">Live Three.js preview · target export {OUT_W}×{OUT_H} (manual)</div>
+          <div className="text-xs text-white/50">Live Three.js preview · MP4 target {OUT_W}×{OUT_H} at {FPS} fps</div>
         </section>
 
         {/* ------------------------------ controls */}
-        <section className="flex w-full max-w-[620px] flex-col gap-4">
+        <section
+          className={`flex w-full max-w-[620px] flex-col gap-4 ${busy ? "pointer-events-none opacity-80" : ""}`}
+          aria-busy={!!busy}
+          inert={!!busy}
+        >
           <div className="rounded-2xl bg-white/5 p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <button className={`${btn} bg-amber-400 px-5 text-black`} onClick={() => setPlaying((p) => !p)}>
-                {playing ? "❚❚ Pause" : "▶ Play"}
+              <button className={`${btn} bg-amber-400 px-5 text-black`} onClick={togglePlayback}>
+                {playing ? "❚❚ Pause" : audioGate === "unlocking" || audioGate === "loading" ? "Loading voice…" : "▶ Play"}
               </button>
               <button className={btnDark} onClick={() => { setPlaying(false); seek(0); }}>⏮ Start</button>
               <button className={btnDark} onClick={() => { setPlaying(false); seek(frame - 30); }}>−1s</button>
@@ -260,14 +346,14 @@ export default function App() {
             {/* timeline */}
             <div className="relative mt-4 h-16">
               <div className="absolute inset-x-0 top-0 h-3 rounded bg-black/40">
-                {SHOTS.map((s) => (
+                {shots.map((s) => (
                   <div key={s.id} className="absolute top-0 h-3 border-l border-white/40" style={{ left: pct(s.start) }} title={s.title} />
                 ))}
-                <div className="absolute top-0 h-3 bg-sky-400/50" style={{ left: pct(SILENCE.start), width: `${((SILENCE.end - SILENCE.start) / MAXF) * 100}%` }} title="silence" />
-                <div className="absolute top-0 h-3 bg-amber-300/40" style={{ left: pct(END_CARD_START), width: `${((MAXF - END_CARD_START) / MAXF) * 100}%` }} title="end card" />
+                <div className="absolute top-0 h-3 bg-sky-400/50" style={{ left: pct(silence.start), width: `${((silence.end - silence.start) / MAXF) * 100}%` }} title={music ? "dialogue + music drop" : "dialogue drop"} />
+                <div className="absolute top-0 h-3 bg-amber-300/40" style={{ left: pct(endCardStart), width: `${((MAXF - endCardStart) / MAXF) * 100}%` }} title="end card" />
               </div>
               <div className="absolute inset-x-0 top-4 h-4">
-                {CUES.map((c) => (
+                {cues.map((c) => (
                   <div
                     key={c.id}
                     className="absolute h-4 rounded-sm opacity-85"
@@ -277,7 +363,7 @@ export default function App() {
                 ))}
               </div>
               <div className="absolute inset-x-0 top-9 h-2">
-                {SFX.map((s) => (
+                {sfx.map((s) => (
                   <div key={s.id} className="absolute h-2 w-[3px] bg-fuchsia-400" style={{ left: pct(s.frame) }} title={s.label} />
                 ))}
               </div>
@@ -302,11 +388,14 @@ export default function App() {
             <button className={chip(lang === "hi")} onClick={() => setLang("hi")}>Hinglish</button>
             <button className={chip(lang === "en")} onClick={() => setLang("en")}>English</button>
             <span className="mx-2 h-5 w-px bg-white/15" />
-            <button className={chip(subs)} onClick={() => setSubs(!subs)}>Subtitles</button>
             <button className={chip(overlays)} onClick={() => setOverlays(!overlays)}>Editor overlays</button>
             <button className={chip(dof)} onClick={() => setDof(!dof)}>Rack focus (DOF)</button>
-            <button className={chip(music)} onClick={() => setMusic(!music)}>Phonk bed</button>
-            <button className={chip(sfxOn)} onClick={() => setSfxOn(!sfxOn)}>SFX</button>
+            <button className={chip(music)} onClick={() => setMusicByLang((current) => ({ ...current, [lang]: !current[lang] }))}>Phonk bed</button>
+            <button className={chip(dialogueOn)} onClick={() => setDialogueOn(!dialogueOn)}>Dialogue WAVs</button>
+            <span className={`text-[10px] ${audioGate === "blocked" || (voiceLoadComplete && !voiceReady) ? "text-rose-300" : audioGate === "ready" && voiceReady ? "text-emerald-300" : "text-white/45"}`} aria-live="polite">
+              {audioStatus}
+            </span>
+            <button className={chip(sfxOn)} onClick={() => setSfxByLang((current) => ({ ...current, [lang]: !current[lang] }))}>SFX</button>
             <label className="ml-auto flex items-center gap-2 text-sm text-white/70">
               speed
               <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="rounded bg-black/50 px-2 py-1">
@@ -322,20 +411,20 @@ export default function App() {
               </select>
             </label>
             <div className="w-full text-[11px] text-white/45">
-              No voice-over is generated — mouths are driven by replaceable cue windows (<code>mouthAt()</code>). Audio plays at 1× only; music is cut for the 1.5 s silence and ducked under dialogue.
+              Playback uses a single resynced dialogue master per language; the dialogue masters contain voices only. English starts with its separate phonk bed and SFX muted, while Hinglish keeps the previous mix. The toggles apply to the selected language. Dialogue is never time-compressed; slow-motion preview is visual-only. English <code>s2_bunty</code> remains moderation-blocked.
             </div>
           </div>
 
           <div className="rounded-2xl bg-white/5 p-4">
             <div className="mb-2 text-xs font-bold uppercase tracking-wider text-white/50">Shots (click to jump)</div>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-              {SHOTS.map((s) => (
+              {shots.map((s) => (
                 <button
                   key={s.id}
                   onClick={() => { setPlaying(false); seek(s.start + 1); }}
                   className={`rounded-lg px-3 py-1.5 text-left text-xs ${shot.id === s.id ? "bg-amber-400 text-black" : "bg-white/8 hover:bg-white/15"}`}
                 >
-                  <b>{s.id}</b> · {fmtTime(s.start)}–{fmtTime(s.end)} · {s.title}
+                  <b>{lang === "en" ? s.id.replace(/bunty/g, "ben").replace(/kabir/g, "kyle") : s.id}</b> · {fmtTime(s.start)}–{fmtTime(s.end)} · {s.title}
                 </button>
               ))}
             </div>
@@ -343,29 +432,32 @@ export default function App() {
 
           <div className="rounded-2xl bg-white/5 p-4">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-white/50">Cue editor — timing &amp; subtitles ({lang === "hi" ? "Hinglish" : "English"})</span>
-              <span className="text-[11px] text-white/40">frames @ {FPS} fps · edits feed export</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-white/50">Synced cue sheet — {lang === "hi" ? "Hinglish" : "English"}</span>
+              <span className="text-[11px] text-white/40">speech frames @ {FPS} fps · locked to the WAV schedule</span>
             </div>
             <div className="flex max-h-[360px] flex-col gap-2 overflow-auto pr-1">
-              {CUES.map((c) => {
-                const cps = c.text[lang].length / Math.max(0.1, (c.end - c.start) / FPS);
+              {cues.map((c) => {
+                const cps = c.text[lang].length / Math.max(0.1, c.speechDurationSeconds);
                 return (
                   <div key={c.id} className="rounded-lg bg-black/30 p-2">
                     <div className="flex items-center gap-2 text-xs">
                       <button className="rounded px-2 py-0.5 font-black text-black" style={{ background: SPEAKER_COLOR[c.who] }} onClick={() => { setPlaying(false); seek(c.start + 2); }}>
-                        {SPEAKER_NAME[c.who]}
+                        {SPEAKER_NAME[lang][c.who]}
                       </button>
-                      <input type="number" value={c.start} className="w-16 rounded bg-black/50 px-1 py-0.5 font-mono" onChange={(e) => { c.start = clampF(Number(e.target.value)); setVersion((v) => v + 1); }} />
+                      <span className="w-16 rounded bg-black/50 px-1 py-0.5 font-mono" title="speech start frame">{c.start}</span>
                       <span>→</span>
-                      <input type="number" value={c.end} className="w-16 rounded bg-black/50 px-1 py-0.5 font-mono" onChange={(e) => { c.end = clampF(Number(e.target.value)); setVersion((v) => v + 1); }} />
-                      <span className={`ml-auto font-mono ${cps > 22 ? "text-amber-300" : "text-white/40"}`} title="characters per second — high values mean a very fast read">
+                      <span className="w-16 rounded bg-black/50 px-1 py-0.5 font-mono" title="exclusive speech end frame">{c.end}</span>
+                      <span className={`ml-auto font-mono ${cps > 22 ? "text-amber-300" : "text-white/40"}`} title="characters per second based on the natural speech take">
                         {cps.toFixed(0)} cps{cps > 22 ? " ⚠" : ""}
+                      </span>
+                      <span className={`text-[10px] font-bold ${c.hasAudio ? "text-emerald-300" : "text-rose-300"}`}>
+                        {c.hasAudio ? `WAV ${c.paddedDurationSeconds.toFixed(2)}s` : "NO WAV · ESTIMATE"}
                       </span>
                     </div>
                     <textarea
                       rows={2}
                       value={c.text[lang]}
-                      onChange={(e) => { c.text[lang] = e.target.value; setVersion((v) => v + 1); }}
+                      readOnly
                       className="mt-1 w-full resize-none rounded bg-black/50 px-2 py-1 text-sm"
                     />
                   </div>
@@ -377,7 +469,9 @@ export default function App() {
           <div className="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-4">
             <div className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-300">Manual export</div>
             <div className="flex flex-wrap items-center gap-2">
-              <button className={`${btn} bg-amber-400 text-black`} disabled={!!busy} onClick={downloadZip}>⬇ Source ZIP (project + timing)</button>
+              <button className={`${btn} bg-amber-400 text-black`} disabled={!!busy} onClick={() => { void downloadVideo("hi"); }}>🎬 Download Hinglish MP4</button>
+              <button className={`${btn} bg-emerald-300 text-black`} disabled={!!busy} onClick={() => { void downloadVideo("en"); }}>🎬 Download English MP4</button>
+              <button className={btnDark} disabled={!!busy} onClick={downloadZip}>⬇ Source ZIP (project + timing)</button>
               <button className={btnDark} disabled={!!busy} onClick={downloadFrame}>🖼 Frame PNG {OUT_W}×{OUT_H}</button>
               <label className="flex items-center gap-1 text-xs text-white/70">
                 <input type="checkbox" checked={stills} onChange={(e) => setStills(e.target.checked)} /> include shot stills
@@ -385,7 +479,7 @@ export default function App() {
             </div>
             {busy && <div className="mt-2 text-sm text-amber-200">{busy}</div>}
             <p className="mt-3 text-[11px] leading-relaxed text-white/50">
-              The ZIP holds the full React + Three.js source, timing.json, SRT/VTT (Hinglish + English), cue/SFX/shot CSVs, texture PNGs, and a Roblox Studio camera/subtitle scaffold. Nothing here renders or encodes the final video — step through frames and export on your own machine.
+              Each caption-free MP4 renders the full 96-second timeline at 1440×2560, 30 fps, with its language dialogue master and that language’s current music/SFX settings. High-resolution browser rendering can take several minutes or longer. English s2_bunty remains unavailable in the supplied audio. The Source ZIP still includes editable project files and timing assets; it is not a finished video.
             </p>
           </div>
         </section>

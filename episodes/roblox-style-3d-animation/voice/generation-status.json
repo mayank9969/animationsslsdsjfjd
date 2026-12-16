@@ -1,0 +1,13 @@
+{
+  "clipsRequested": 28,
+  "clipsGenerated": 27,
+  "clipsPending": 0,
+  "clipsBlocked": 1,
+  "blocked": {
+    "s2_bunty_en": {
+      "status": "blocked_by_speech_moderation",
+      "attempts": 2,
+      "note": "The exact supplied line was rejected twice. It remains unchanged in cues.json and was not replaced with altered wording."
+    }
+  }
+}

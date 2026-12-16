@@ -6,7 +6,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { Char, POSE_DEFAULT, type CharId, type Pose } from "./rig";
 import { buildWorld, L, type World } from "./world";
 import { ANCHORS, CHAR_IDS, GAZE, TRACKS, X as _X, ease, samplePose, stepAt, sweatAmount, steamEars, steamMouth, type Anchor, type GazeTarget } from "./anim";
-import { CUES, FPS, SHOTS, TOTAL_FRAMES, mouthAt, shotAt, type CamKey, type Lang, type Vec3 } from "../data/timeline";
+import { CUES, FPS, SHOTS, SOURCE_TOTAL_FRAMES, TOTAL_FRAMES, mouthAt, shotAt, sourceFrameAtOutputFrame, type CamKey, type Lang, type Vec3 } from "../data/timeline";
 
 void _X;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -71,11 +71,11 @@ export class Director {
     // cumulative travel distance for the procedural walk cycle
     this.cum = {} as Record<CharId, Float32Array>;
     for (const id of CHAR_IDS) {
-      const arr = new Float32Array(TOTAL_FRAMES + 1);
+      const arr = new Float32Array(SOURCE_TOTAL_FRAMES + 1);
       let px = 0;
       let pz = 0;
       let c = 0;
-      for (let f = 0; f <= TOTAL_FRAMES; f++) {
+      for (let f = 0; f <= SOURCE_TOTAL_FRAMES; f++) {
         const p = samplePose(TRACKS[id], f);
         if (f > 0) {
           const d = Math.hypot(p.px - px, p.pz - pz);
@@ -149,6 +149,8 @@ export class Director {
   private focusPoint(name: CamKey["focus"], poses: Record<CharId, Pose>, out: THREE.Vector3) {
     switch (name) {
       case "box": return out.copy(this.world.box.position).add(new THREE.Vector3(0, 1.4, 0));
+      case "wrapper": return out.copy(this.world.wrapper.position);
+      case "bottle": return out.copy(this.world.bottle.position).add(new THREE.Vector3(0, 0.6, 0));
       case "bunty": return this.headApprox(poses.bunty, out);
       case "kabir": return this.headApprox(poses.kabir, out);
       case "leo": return this.headApprox(poses.leo, out);
@@ -214,9 +216,9 @@ export class Director {
       p.looky = gp.ly + (gc.ly - gp.ly) * sw;
 
       // dialogue-driven mouth + talking body language (replaceable via mouthAt)
-      const cue = CUES.find((c) => c.who === id && f >= c.start && f <= c.end);
+      const cue = CUES.find((c) => c.who === id && f >= c.start && f < c.end + 1);
       if (cue) {
-        const m = mouthAt(cue, lang, f);
+        const m = mouthAt(cue, lang, Math.min(f, cue.end));
         p.mo = m.mo;
         p.mw *= m.mw;
         p.hp += Math.sin(f * 0.62 + id.length) * 0.035;
@@ -225,16 +227,23 @@ export class Director {
         p.py += Math.abs(Math.sin(f * 0.5)) * 0.03;
       }
       // blink
-      const bp = (f + id.length * 23) % 92;
+      const bp = Math.floor((f + id.length * 23) % 92);
       if (bp < 4) p.eye *= [0.55, 0.1, 0.1, 0.55][bp];
       // breathing
       p.py += Math.sin(f * 0.13 + id.length) * 0.025;
       p.lean += Math.sin(f * 0.13 + id.length) * 0.008;
       // walk cycle
       const c = this.cum[id];
-      const speed = f > 2 ? (c[f] - c[f - 3]) / 3 : 0;
+      const cumulativeAt = (atFrame: number) => {
+        const x = clamp(atFrame, 0, c.length - 1);
+        const i = Math.floor(x);
+        const t = x - i;
+        return c[i] + (c[Math.min(i + 1, c.length - 1)] - c[i]) * t;
+      };
+      const distance = cumulativeAt(f);
+      const speed = f > 2 ? (distance - cumulativeAt(f - 3)) / 3 : 0;
       const amp = clamp(speed / 0.18, 0, 1) * (speed > 0.3 ? 1.35 : 1.0) * 0.75;
-      const phase = c[f] * 1.1;
+      const phase = distance * 1.1;
       (p as Pose & { _amp?: number; _ph?: number })._amp = amp;
       (p as Pose & { _amp?: number; _ph?: number })._ph = phase;
     }
@@ -248,7 +257,8 @@ export class Director {
 
   /* ------------------------------ render ----------------------------- */
   render(frame: number, opts: RenderOpts) {
-    const f = clamp(Math.round(frame), 0, TOTAL_FRAMES - 1);
+    const outputFrame = clamp(Math.round(frame), 0, TOTAL_FRAMES - 1);
+    const f = clamp(sourceFrameAtOutputFrame(outputFrame, opts.lang), 0, SOURCE_TOTAL_FRAMES - 1);
     const W = this.world;
     const ch = this.chars;
 
@@ -258,6 +268,20 @@ export class Director {
     const cam = this.camAt(f, roughPoses);
 
     const poses = this.solveChars(f, opts.lang, cam.pos);
+    // Character keys should frame the rig's actual head after posing, not a fixed
+    // root-height estimate; apply only the tracking correction so handheld shake remains.
+    const aimAt = (key: CamKey, poseSet: Record<CharId, Pose>, posed: boolean) => {
+      if (typeof key.at === "string") {
+        const id = key.at as CharId;
+        return posed
+          ? ch[id].headWorld(new THREE.Vector3())
+          : this.headApprox(poseSet[id]);
+      }
+      return new THREE.Vector3(...(key.at as Vec3));
+    };
+    const actualAim = aimAt(cam.a, poses, true).lerp(aimAt(cam.b, poses, true), cam.e);
+    const roughAim = aimAt(cam.a, roughPoses, false).lerp(aimAt(cam.b, roughPoses, false), cam.e);
+    cam.tgt.add(actualAim.sub(roughAim));
 
     /* ------- box + label (depend only on Leo's root) ------- */
     const leoP = poses.leo;

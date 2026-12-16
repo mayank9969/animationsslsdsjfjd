@@ -1,0 +1,173 @@
+{
+  "title": "Ghost Pepper Challenge comedy short",
+  "durationSeconds": 60,
+  "fps": 30,
+  "languages": [
+    "hi",
+    "en"
+  ],
+  "intentionalSilence": [
+    {
+      "start": 30.0,
+      "end": 31.5,
+      "startFrame": 900,
+      "endFrame": 945
+    }
+  ],
+  "cues": [
+    {
+      "id": "s1_bunty",
+      "speaker": "bunty",
+      "start": 0.27,
+      "end": 3.6,
+      "hi": "Abe pura dabba saaf kar diya?! Tu roommate hai ya nagarpalika ka bulldozer?!",
+      "en": "Bro inhaled the entire box?! Are you a roommate or an industrial garbage disposal?!",
+      "direction": "Quick, sharp, playful roast; dry and confident, not shouty or cruel.",
+      "startFrame": 8,
+      "endFrame": 108
+    },
+    {
+      "id": "s1_kabir",
+      "speaker": "kabir",
+      "start": 3.8,
+      "end": 7.87,
+      "hi": "Pre-date fuel tha, Bunty! Agle pandrah minute mein bandi aa rahi hai, protein window miss thodi karunga!",
+      "en": "It was pre-date fuel, Ben! My match gets here in fifteen minutes. I’m not missing my metabolic window!",
+      "direction": "Smug, breezy gym-bro swagger.",
+      "startFrame": 114,
+      "endFrame": 236
+    },
+    {
+      "id": "s2_bunty",
+      "speaker": "bunty",
+      "start": 8.4,
+      "end": 12.4,
+      "hi": "Protein window ke chakkar mein tune mera specialty burger udaya hai, bhikhari!",
+      "en": "Metabolic window?! You straight-up stole my twenty-dollar specialty burger, freeloader!",
+      "startFrame": 252,
+      "endFrame": 372
+    },
+    {
+      "id": "s2_kabir",
+      "speaker": "kabir",
+      "start": 12.93,
+      "end": 17.6,
+      "hi": "Chillar ke liye mat ro! Ek burger hi toh tha. Thoda dil bada rakh—bhaichara on top!",
+      "en": "Stop crying over pocket change! Expand your mindset—bro code on top!",
+      "direction": "Still smug; tries to sell the bro-code excuse.",
+      "startFrame": 388,
+      "endFrame": 528
+    },
+    {
+      "id": "s3_leo",
+      "speaker": "leo",
+      "start": 18.4,
+      "end": 24.6,
+      "hi": "Dil ka pata nahi, Kabir… par gala sambhal. Tune normal burger nahi khaya. ‘Ghost Pepper Death Challenge’ tha.",
+      "en": "Mindset won’t save your throat, Kyle. That wasn’t a normal burger. It was the restaurant’s ‘Reaper Death Challenge’.",
+      "direction": "Calm, precise, dry warning; matter-of-fact, never yelled.",
+      "startFrame": 552,
+      "endFrame": 738
+    },
+    {
+      "id": "s3_kabir",
+      "speaker": "kabir",
+      "start": 25.07,
+      "end": 27.8,
+      "hi": "Abe gym bro hoon main. Thoda sa spicy sab jhel leta—",
+      "en": "Please. I eat spicy street food for breakfast, bro. A little pepper isn’t gonna—",
+      "direction": "Confident until interrupted; end on the dash.",
+      "startFrame": 752,
+      "endFrame": 834
+    },
+    {
+      "id": "s4_leo",
+      "speaker": "leo",
+      "start": 28.4,
+      "end": 30.0,
+      "hi": "Do minute poore ho gaye.",
+      "en": "Your two minutes are up.",
+      "direction": "Calm and matter-of-fact.",
+      "startFrame": 852,
+      "endFrame": 900
+    },
+    {
+      "id": "s4_kabir",
+      "speaker": "kabir",
+      "start": 31.5,
+      "end": 34.8,
+      "hi": "Abe… gale mein acid kisne daal diya?! Pet mein aag lag gayi! Paani kahan hai?!",
+      "en": "Bro… my esophagus feels like battery acid! My stomach’s on fire! Where’s the water?!",
+      "direction": "Comic panic, intelligible; no shouting.",
+      "startFrame": 945,
+      "endFrame": 1044
+    },
+    {
+      "id": "s4_bunty",
+      "speaker": "bunty",
+      "start": 35.0,
+      "end": 37.8,
+      "hi": "Paani mat peena! Capsaicin oil pura fefde mein phail jayega!",
+      "en": "Don’t drink water! Water just bonds with the pepper oil and pushes it into your chest!",
+      "direction": "Overconfident comic panic, not narration or real-world instructional advice.",
+      "startFrame": 1050,
+      "endFrame": 1134
+    },
+    {
+      "id": "s5_kabir",
+      "speaker": "kabir",
+      "start": 42.27,
+      "end": 45.4,
+      "hi": "Bunty! Doodh de de, bhai! Pair padta hoon! Bandi ne abhi text kiya hai—woh lift mein hai!",
+      "en": "Ben! Give me the milk, please! Her car just pulled up outside!",
+      "direction": "Pleading panic; stay intelligible.",
+      "startFrame": 1268,
+      "endFrame": 1362
+    },
+    {
+      "id": "s5_bunty",
+      "speaker": "bunty",
+      "start": 46.33,
+      "end": 49.87,
+      "hi": "Arey Kabir bhai… ‘bhaichara on top’ na? Milk hum dono akele share kar rahe hain.",
+      "en": "Hey, man… ‘bro code on top,’ right? We’re sharing the milk… with ourselves.",
+      "direction": "Take the milk line slowly and teasingly; dry, playful, not cruel.",
+      "startFrame": 1390,
+      "endFrame": 1496
+    },
+    {
+      "id": "s6_date",
+      "speaker": "date",
+      "start": 50.27,
+      "end": 51.6,
+      "hi": "Kabir? Main aa gayi!",
+      "en": "Kyle? It’s me!",
+      "direction": "Off-screen, brief, friendly, casual call from outside the door.",
+      "startFrame": 1508,
+      "endFrame": 1548
+    },
+    {
+      "id": "s6_leo",
+      "speaker": "leo",
+      "start": 54.27,
+      "end": 56.6,
+      "hi": "Date aa gayi, Kabir. Jaake ‘bhaichara’ explain kar.",
+      "en": "Door’s open, Kyle. Go show your date that bro code.",
+      "direction": "Dry and observant, matter-of-fact.",
+      "startFrame": 1628,
+      "endFrame": 1698
+    },
+    {
+      "id": "s6_bunty",
+      "speaker": "bunty",
+      "start": 56.8,
+      "end": 59.87,
+      "hi": "Body spray accha tha, bhai… bas saans se volcano nikal raha hai!",
+      "en": "Cologne smells great, bro. Too bad your breath is literal lava!",
+      "direction": "Quick, sharp, playful roast; dry and confident, not shouty or cruel.",
+      "startFrame": 1704,
+      "endFrame": 1796
+    }
+  ],
+  "sourceTimeline": "src/data/timeline.ts (cue frame ranges are exact)"
+}

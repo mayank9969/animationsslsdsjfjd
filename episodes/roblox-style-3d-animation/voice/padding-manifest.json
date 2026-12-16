@@ -1,0 +1,195 @@
+{
+  "headMs": 150,
+  "tailMs": 150,
+  "padded": {
+    "voice/english/s1_bunty_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 6.56,
+      "clipDurationSeconds": 6.86
+    },
+    "voice/english/s2_kabir_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 44100,
+      "sourceDurationSeconds": 5.20127,
+      "clipDurationSeconds": 5.50127
+    },
+    "voice/hinglish/s1_bunty_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 5.24,
+      "clipDurationSeconds": 5.54
+    },
+    "voice/hinglish/s1_kabir_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 6.2,
+      "clipDurationSeconds": 6.5
+    },
+    "voice/hinglish/s2_bunty_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 4.8,
+      "clipDurationSeconds": 5.1
+    },
+    "voice/hinglish/s2_kabir_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 6.92,
+      "clipDurationSeconds": 7.22
+    },
+    "voice/hinglish/s3_leo_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 7.08,
+      "clipDurationSeconds": 7.38
+    },
+    "voice/english/s3_kabir_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 44100,
+      "sourceDurationSeconds": 5.28254,
+      "clipDurationSeconds": 5.58254
+    },
+    "voice/english/s4_bunty_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 6.16,
+      "clipDurationSeconds": 6.46
+    },
+    "voice/english/s4_kabir_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 44100,
+      "sourceDurationSeconds": 5.886259,
+      "clipDurationSeconds": 6.186259
+    },
+    "voice/english/s4_leo_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 2.24,
+      "clipDurationSeconds": 2.54
+    },
+    "voice/hinglish/s3_kabir_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 4.16,
+      "clipDurationSeconds": 4.46
+    },
+    "voice/hinglish/s4_bunty_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 4.44,
+      "clipDurationSeconds": 4.74
+    },
+    "voice/hinglish/s4_kabir_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 6.08,
+      "clipDurationSeconds": 6.38
+    },
+    "voice/hinglish/s4_leo_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 2.44,
+      "clipDurationSeconds": 2.74
+    },
+    "voice/hinglish/s5_kabir_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 5.92,
+      "clipDurationSeconds": 6.22
+    },
+    "voice/english/s5_bunty_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 6.16,
+      "clipDurationSeconds": 6.46
+    },
+    "voice/english/s6_bunty_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 5.88,
+      "clipDurationSeconds": 6.18
+    },
+    "voice/hinglish/s5_bunty_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 6.96,
+      "clipDurationSeconds": 7.26
+    },
+    "voice/hinglish/s6_bunty_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 4.28,
+      "clipDurationSeconds": 4.58
+    },
+    "voice/hinglish/s6_date_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 2.4,
+      "clipDurationSeconds": 2.7
+    },
+    "voice/hinglish/s6_leo_hi.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 24000,
+      "sourceDurationSeconds": 3.68,
+      "clipDurationSeconds": 3.98
+    },
+    "voice/english/s1_kabir_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 44100,
+      "sourceDurationSeconds": 8.103764,
+      "clipDurationSeconds": 8.403764
+    },
+    "voice/english/s3_leo_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 44100,
+      "sourceDurationSeconds": 8.823583,
+      "clipDurationSeconds": 9.123583
+    },
+    "voice/english/s5_kabir_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 44100,
+      "sourceDurationSeconds": 5.537959,
+      "clipDurationSeconds": 5.837959
+    },
+    "voice/english/s6_date_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 44100,
+      "sourceDurationSeconds": 1.996916,
+      "clipDurationSeconds": 2.296916
+    },
+    "voice/english/s6_leo_en.wav": {
+      "headMs": 150,
+      "tailMs": 150,
+      "sampleRate": 44100,
+      "sourceDurationSeconds": 3.831293,
+      "clipDurationSeconds": 4.131293
+    }
+  }
+}

@@ -1,0 +1,873 @@
+{
+  "fps": 30,
+  "sourceTotalFrames": 1800,
+  "totalFrames": 2880,
+  "durationSeconds": 96.0,
+  "note": "30 fps piecewise retime. Generated WAVs retain their 150 ms head and tail; speech onset/end and full padded-clip playback are represented separately. No generated dialogue is time-compressed.",
+  "byLanguage": {
+    "hi": {
+      "cues": [
+        {
+          "id": "s1_bunty",
+          "speaker": "bunty",
+          "startFrame": 8,
+          "endFrame": 166,
+          "audioStartFrame": 3,
+          "audioEndFrame": 170,
+          "sourceStartFrame": 8,
+          "sourceEndFrameExclusive": 109,
+          "speechDurationSeconds": 5.24,
+          "paddedDurationSeconds": 5.54,
+          "speechDurationFrames": 158,
+          "paddedDurationFrames": 167,
+          "filePath": "voice/hinglish/s1_bunty_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 10,
+          "interClipGapFrames": 10,
+          "actualSpeechGapFrames": 19
+        },
+        {
+          "id": "s1_kabir",
+          "speaker": "kabir",
+          "startFrame": 185,
+          "endFrame": 371,
+          "audioStartFrame": 180,
+          "audioEndFrame": 375,
+          "sourceStartFrame": 114,
+          "sourceEndFrameExclusive": 237,
+          "speechDurationSeconds": 6.2,
+          "paddedDurationSeconds": 6.5,
+          "speechDurationFrames": 186,
+          "paddedDurationFrames": 195,
+          "filePath": "voice/hinglish/s1_kabir_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 15,
+          "interClipGapFrames": 15,
+          "actualSpeechGapFrames": 24
+        },
+        {
+          "id": "s2_bunty",
+          "speaker": "bunty",
+          "startFrame": 395,
+          "endFrame": 539,
+          "audioStartFrame": 390,
+          "audioEndFrame": 543,
+          "sourceStartFrame": 252,
+          "sourceEndFrameExclusive": 373,
+          "speechDurationSeconds": 4.8,
+          "paddedDurationSeconds": 5.1,
+          "speechDurationFrames": 144,
+          "paddedDurationFrames": 153,
+          "filePath": "voice/hinglish/s2_bunty_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 15,
+          "interClipGapFrames": 15,
+          "actualSpeechGapFrames": 24
+        },
+        {
+          "id": "s2_kabir",
+          "speaker": "kabir",
+          "startFrame": 563,
+          "endFrame": 771,
+          "audioStartFrame": 558,
+          "audioEndFrame": 775,
+          "sourceStartFrame": 388,
+          "sourceEndFrameExclusive": 529,
+          "speechDurationSeconds": 6.92,
+          "paddedDurationSeconds": 7.22,
+          "speechDurationFrames": 208,
+          "paddedDurationFrames": 217,
+          "filePath": "voice/hinglish/s2_kabir_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 23,
+          "interClipGapFrames": 23,
+          "actualSpeechGapFrames": 32
+        },
+        {
+          "id": "s3_leo",
+          "speaker": "leo",
+          "startFrame": 803,
+          "endFrame": 1016,
+          "audioStartFrame": 798,
+          "audioEndFrame": 1020,
+          "sourceStartFrame": 552,
+          "sourceEndFrameExclusive": 739,
+          "speechDurationSeconds": 7.08,
+          "paddedDurationSeconds": 7.38,
+          "speechDurationFrames": 213,
+          "paddedDurationFrames": 222,
+          "filePath": "voice/hinglish/s3_leo_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 13,
+          "interClipGapFrames": 13,
+          "actualSpeechGapFrames": 22
+        },
+        {
+          "id": "s3_kabir",
+          "speaker": "kabir",
+          "startFrame": 1038,
+          "endFrame": 1163,
+          "audioStartFrame": 1033,
+          "audioEndFrame": 1167,
+          "sourceStartFrame": 752,
+          "sourceEndFrameExclusive": 835,
+          "speechDurationSeconds": 4.16,
+          "paddedDurationSeconds": 4.46,
+          "speechDurationFrames": 125,
+          "paddedDurationFrames": 134,
+          "filePath": "voice/hinglish/s3_kabir_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 17,
+          "interClipGapFrames": 17,
+          "actualSpeechGapFrames": 26
+        },
+        {
+          "id": "s4_leo",
+          "speaker": "leo",
+          "startFrame": 1189,
+          "endFrame": 1263,
+          "audioStartFrame": 1184,
+          "audioEndFrame": 1267,
+          "sourceStartFrame": 852,
+          "sourceEndFrameExclusive": 901,
+          "speechDurationSeconds": 2.44,
+          "paddedDurationSeconds": 2.74,
+          "speechDurationFrames": 74,
+          "paddedDurationFrames": 83,
+          "filePath": "voice/hinglish/s4_leo_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 45,
+          "interClipGapFrames": 36,
+          "actualSpeechGapFrames": 45
+        },
+        {
+          "id": "s4_kabir",
+          "speaker": "kabir",
+          "startFrame": 1308,
+          "endFrame": 1491,
+          "audioStartFrame": 1303,
+          "audioEndFrame": 1495,
+          "sourceStartFrame": 945,
+          "sourceEndFrameExclusive": 1045,
+          "speechDurationSeconds": 6.08,
+          "paddedDurationSeconds": 6.38,
+          "speechDurationFrames": 183,
+          "paddedDurationFrames": 192,
+          "filePath": "voice/hinglish/s4_kabir_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 10,
+          "interClipGapFrames": 10,
+          "actualSpeechGapFrames": 19
+        },
+        {
+          "id": "s4_bunty",
+          "speaker": "bunty",
+          "startFrame": 1510,
+          "endFrame": 1644,
+          "audioStartFrame": 1505,
+          "audioEndFrame": 1648,
+          "sourceStartFrame": 1050,
+          "sourceEndFrameExclusive": 1135,
+          "speechDurationSeconds": 4.44,
+          "paddedDurationSeconds": 4.74,
+          "speechDurationFrames": 134,
+          "paddedDurationFrames": 143,
+          "filePath": "voice/hinglish/s4_bunty_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 133,
+          "interClipGapFrames": 133,
+          "actualSpeechGapFrames": 142
+        },
+        {
+          "id": "s5_kabir",
+          "speaker": "kabir",
+          "startFrame": 1786,
+          "endFrame": 1964,
+          "audioStartFrame": 1781,
+          "audioEndFrame": 1968,
+          "sourceStartFrame": 1268,
+          "sourceEndFrameExclusive": 1363,
+          "speechDurationSeconds": 5.92,
+          "paddedDurationSeconds": 6.22,
+          "speechDurationFrames": 178,
+          "paddedDurationFrames": 187,
+          "filePath": "voice/hinglish/s5_kabir_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 27,
+          "interClipGapFrames": 27,
+          "actualSpeechGapFrames": 36
+        },
+        {
+          "id": "s5_bunty",
+          "speaker": "bunty",
+          "startFrame": 2000,
+          "endFrame": 2209,
+          "audioStartFrame": 1995,
+          "audioEndFrame": 2213,
+          "sourceStartFrame": 1390,
+          "sourceEndFrameExclusive": 1497,
+          "speechDurationSeconds": 6.96,
+          "paddedDurationSeconds": 7.26,
+          "speechDurationFrames": 209,
+          "paddedDurationFrames": 218,
+          "filePath": "voice/hinglish/s5_bunty_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 11,
+          "interClipGapFrames": 11,
+          "actualSpeechGapFrames": 20
+        },
+        {
+          "id": "s6_date",
+          "speaker": "date",
+          "startFrame": 2229,
+          "endFrame": 2301,
+          "audioStartFrame": 2224,
+          "audioEndFrame": 2305,
+          "sourceStartFrame": 1508,
+          "sourceEndFrameExclusive": 1549,
+          "speechDurationSeconds": 2.4,
+          "paddedDurationSeconds": 2.7,
+          "speechDurationFrames": 72,
+          "paddedDurationFrames": 81,
+          "filePath": "voice/hinglish/s6_date_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 79,
+          "interClipGapFrames": 79,
+          "actualSpeechGapFrames": 88
+        },
+        {
+          "id": "s6_leo",
+          "speaker": "leo",
+          "startFrame": 2389,
+          "endFrame": 2500,
+          "audioStartFrame": 2384,
+          "audioEndFrame": 2504,
+          "sourceStartFrame": 1628,
+          "sourceEndFrameExclusive": 1699,
+          "speechDurationSeconds": 3.68,
+          "paddedDurationSeconds": 3.98,
+          "speechDurationFrames": 111,
+          "paddedDurationFrames": 120,
+          "filePath": "voice/hinglish/s6_leo_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 10,
+          "interClipGapFrames": 10,
+          "actualSpeechGapFrames": 19
+        },
+        {
+          "id": "s6_bunty",
+          "speaker": "bunty",
+          "startFrame": 2519,
+          "endFrame": 2648,
+          "audioStartFrame": 2514,
+          "audioEndFrame": 2652,
+          "sourceStartFrame": 1704,
+          "sourceEndFrameExclusive": 1797,
+          "speechDurationSeconds": 4.28,
+          "paddedDurationSeconds": 4.58,
+          "speechDurationFrames": 129,
+          "paddedDurationFrames": 138,
+          "filePath": "voice/hinglish/s6_bunty_hi.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated"
+        }
+      ],
+      "anchors": [
+        {
+          "outputFrame": 0,
+          "sourceFrame": 0
+        },
+        {
+          "outputFrame": 8,
+          "sourceFrame": 8
+        },
+        {
+          "outputFrame": 166,
+          "sourceFrame": 109
+        },
+        {
+          "outputFrame": 185,
+          "sourceFrame": 114
+        },
+        {
+          "outputFrame": 371,
+          "sourceFrame": 237
+        },
+        {
+          "outputFrame": 395,
+          "sourceFrame": 252
+        },
+        {
+          "outputFrame": 539,
+          "sourceFrame": 373
+        },
+        {
+          "outputFrame": 563,
+          "sourceFrame": 388
+        },
+        {
+          "outputFrame": 771,
+          "sourceFrame": 529
+        },
+        {
+          "outputFrame": 803,
+          "sourceFrame": 552
+        },
+        {
+          "outputFrame": 1016,
+          "sourceFrame": 739
+        },
+        {
+          "outputFrame": 1038,
+          "sourceFrame": 752
+        },
+        {
+          "outputFrame": 1163,
+          "sourceFrame": 835
+        },
+        {
+          "outputFrame": 1189,
+          "sourceFrame": 852
+        },
+        {
+          "outputFrame": 1263,
+          "sourceFrame": 901
+        },
+        {
+          "outputFrame": 1308,
+          "sourceFrame": 945
+        },
+        {
+          "outputFrame": 1491,
+          "sourceFrame": 1045
+        },
+        {
+          "outputFrame": 1510,
+          "sourceFrame": 1050
+        },
+        {
+          "outputFrame": 1644,
+          "sourceFrame": 1135
+        },
+        {
+          "outputFrame": 1786,
+          "sourceFrame": 1268
+        },
+        {
+          "outputFrame": 1964,
+          "sourceFrame": 1363
+        },
+        {
+          "outputFrame": 2000,
+          "sourceFrame": 1390
+        },
+        {
+          "outputFrame": 2209,
+          "sourceFrame": 1497
+        },
+        {
+          "outputFrame": 2229,
+          "sourceFrame": 1508
+        },
+        {
+          "outputFrame": 2301,
+          "sourceFrame": 1549
+        },
+        {
+          "outputFrame": 2389,
+          "sourceFrame": 1628
+        },
+        {
+          "outputFrame": 2500,
+          "sourceFrame": 1699
+        },
+        {
+          "outputFrame": 2519,
+          "sourceFrame": 1704
+        },
+        {
+          "outputFrame": 2648,
+          "sourceFrame": 1797
+        },
+        {
+          "outputFrame": 2879,
+          "sourceFrame": 1799
+        }
+      ],
+      "silence": {
+        "startFrame": 1263,
+        "endFrame": 1308
+      },
+      "sfxOverrides": {
+        "clatter_1": 1289
+      },
+      "sourceSilenceFrames": [
+        900,
+        945
+      ],
+      "reservedMissingCues": [],
+      "estimatedDurationCues": []
+    },
+    "en": {
+      "cues": [
+        {
+          "id": "s1_bunty",
+          "speaker": "bunty",
+          "startFrame": 8,
+          "endFrame": 205,
+          "audioStartFrame": 3,
+          "audioEndFrame": 209,
+          "sourceStartFrame": 8,
+          "sourceEndFrameExclusive": 109,
+          "speechDurationSeconds": 6.56,
+          "paddedDurationSeconds": 6.86,
+          "speechDurationFrames": 197,
+          "paddedDurationFrames": 206,
+          "filePath": "voice/english/s1_bunty_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 10,
+          "interClipGapFrames": 10,
+          "actualSpeechGapFrames": 19
+        },
+        {
+          "id": "s1_kabir",
+          "speaker": "kabir",
+          "startFrame": 224,
+          "endFrame": 468,
+          "audioStartFrame": 219,
+          "audioEndFrame": 472,
+          "sourceStartFrame": 114,
+          "sourceEndFrameExclusive": 237,
+          "speechDurationSeconds": 8.103764,
+          "paddedDurationSeconds": 8.403764,
+          "speechDurationFrames": 244,
+          "paddedDurationFrames": 253,
+          "filePath": "voice/english/s1_kabir_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 15,
+          "interClipGapFrames": 15,
+          "actualSpeechGapFrames": 24
+        },
+        {
+          "id": "s2_bunty",
+          "speaker": "bunty",
+          "startFrame": 492,
+          "endFrame": 648,
+          "audioStartFrame": 487,
+          "audioEndFrame": 652,
+          "sourceStartFrame": 252,
+          "sourceEndFrameExclusive": 373,
+          "speechDurationSeconds": 5.2,
+          "paddedDurationSeconds": 5.5,
+          "speechDurationFrames": 156,
+          "paddedDurationFrames": 165,
+          "filePath": null,
+          "hasAudio": false,
+          "durationIsEstimate": true,
+          "status": "blocked_by_speech_moderation",
+          "requestedSpeechGapFrames": 15,
+          "interClipGapFrames": 15,
+          "actualSpeechGapFrames": 24
+        },
+        {
+          "id": "s2_kabir",
+          "speaker": "kabir",
+          "startFrame": 672,
+          "endFrame": 829,
+          "audioStartFrame": 667,
+          "audioEndFrame": 833,
+          "sourceStartFrame": 388,
+          "sourceEndFrameExclusive": 529,
+          "speechDurationSeconds": 5.20127,
+          "paddedDurationSeconds": 5.50127,
+          "speechDurationFrames": 157,
+          "paddedDurationFrames": 166,
+          "filePath": "voice/english/s2_kabir_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 23,
+          "interClipGapFrames": 23,
+          "actualSpeechGapFrames": 32
+        },
+        {
+          "id": "s3_leo",
+          "speaker": "leo",
+          "startFrame": 861,
+          "endFrame": 1126,
+          "audioStartFrame": 856,
+          "audioEndFrame": 1130,
+          "sourceStartFrame": 552,
+          "sourceEndFrameExclusive": 739,
+          "speechDurationSeconds": 8.823583,
+          "paddedDurationSeconds": 9.123583,
+          "speechDurationFrames": 265,
+          "paddedDurationFrames": 274,
+          "filePath": "voice/english/s3_leo_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 13,
+          "interClipGapFrames": 13,
+          "actualSpeechGapFrames": 22
+        },
+        {
+          "id": "s3_kabir",
+          "speaker": "kabir",
+          "startFrame": 1148,
+          "endFrame": 1307,
+          "audioStartFrame": 1143,
+          "audioEndFrame": 1311,
+          "sourceStartFrame": 752,
+          "sourceEndFrameExclusive": 835,
+          "speechDurationSeconds": 5.28254,
+          "paddedDurationSeconds": 5.58254,
+          "speechDurationFrames": 159,
+          "paddedDurationFrames": 168,
+          "filePath": "voice/english/s3_kabir_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 17,
+          "interClipGapFrames": 17,
+          "actualSpeechGapFrames": 26
+        },
+        {
+          "id": "s4_leo",
+          "speaker": "leo",
+          "startFrame": 1333,
+          "endFrame": 1401,
+          "audioStartFrame": 1328,
+          "audioEndFrame": 1405,
+          "sourceStartFrame": 852,
+          "sourceEndFrameExclusive": 901,
+          "speechDurationSeconds": 2.24,
+          "paddedDurationSeconds": 2.54,
+          "speechDurationFrames": 68,
+          "paddedDurationFrames": 77,
+          "filePath": "voice/english/s4_leo_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 45,
+          "interClipGapFrames": 36,
+          "actualSpeechGapFrames": 45
+        },
+        {
+          "id": "s4_kabir",
+          "speaker": "kabir",
+          "startFrame": 1446,
+          "endFrame": 1623,
+          "audioStartFrame": 1441,
+          "audioEndFrame": 1627,
+          "sourceStartFrame": 945,
+          "sourceEndFrameExclusive": 1045,
+          "speechDurationSeconds": 5.886259,
+          "paddedDurationSeconds": 6.186259,
+          "speechDurationFrames": 177,
+          "paddedDurationFrames": 186,
+          "filePath": "voice/english/s4_kabir_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 10,
+          "interClipGapFrames": 10,
+          "actualSpeechGapFrames": 19
+        },
+        {
+          "id": "s4_bunty",
+          "speaker": "bunty",
+          "startFrame": 1642,
+          "endFrame": 1827,
+          "audioStartFrame": 1637,
+          "audioEndFrame": 1831,
+          "sourceStartFrame": 1050,
+          "sourceEndFrameExclusive": 1135,
+          "speechDurationSeconds": 6.16,
+          "paddedDurationSeconds": 6.46,
+          "speechDurationFrames": 185,
+          "paddedDurationFrames": 194,
+          "filePath": "voice/english/s4_bunty_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 133,
+          "interClipGapFrames": 133,
+          "actualSpeechGapFrames": 142
+        },
+        {
+          "id": "s5_kabir",
+          "speaker": "kabir",
+          "startFrame": 1969,
+          "endFrame": 2136,
+          "audioStartFrame": 1964,
+          "audioEndFrame": 2140,
+          "sourceStartFrame": 1268,
+          "sourceEndFrameExclusive": 1363,
+          "speechDurationSeconds": 5.537959,
+          "paddedDurationSeconds": 5.837959,
+          "speechDurationFrames": 167,
+          "paddedDurationFrames": 176,
+          "filePath": "voice/english/s5_kabir_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 27,
+          "interClipGapFrames": 27,
+          "actualSpeechGapFrames": 36
+        },
+        {
+          "id": "s5_bunty",
+          "speaker": "bunty",
+          "startFrame": 2172,
+          "endFrame": 2357,
+          "audioStartFrame": 2167,
+          "audioEndFrame": 2361,
+          "sourceStartFrame": 1390,
+          "sourceEndFrameExclusive": 1497,
+          "speechDurationSeconds": 6.16,
+          "paddedDurationSeconds": 6.46,
+          "speechDurationFrames": 185,
+          "paddedDurationFrames": 194,
+          "filePath": "voice/english/s5_bunty_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 11,
+          "interClipGapFrames": 11,
+          "actualSpeechGapFrames": 20
+        },
+        {
+          "id": "s6_date",
+          "speaker": "date",
+          "startFrame": 2377,
+          "endFrame": 2437,
+          "audioStartFrame": 2372,
+          "audioEndFrame": 2441,
+          "sourceStartFrame": 1508,
+          "sourceEndFrameExclusive": 1549,
+          "speechDurationSeconds": 1.996916,
+          "paddedDurationSeconds": 2.296916,
+          "speechDurationFrames": 60,
+          "paddedDurationFrames": 69,
+          "filePath": "voice/english/s6_date_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 79,
+          "interClipGapFrames": 79,
+          "actualSpeechGapFrames": 88
+        },
+        {
+          "id": "s6_leo",
+          "speaker": "leo",
+          "startFrame": 2525,
+          "endFrame": 2640,
+          "audioStartFrame": 2520,
+          "audioEndFrame": 2644,
+          "sourceStartFrame": 1628,
+          "sourceEndFrameExclusive": 1699,
+          "speechDurationSeconds": 3.831293,
+          "paddedDurationSeconds": 4.131293,
+          "speechDurationFrames": 115,
+          "paddedDurationFrames": 124,
+          "filePath": "voice/english/s6_leo_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated",
+          "requestedSpeechGapFrames": 10,
+          "interClipGapFrames": 10,
+          "actualSpeechGapFrames": 19
+        },
+        {
+          "id": "s6_bunty",
+          "speaker": "bunty",
+          "startFrame": 2659,
+          "endFrame": 2836,
+          "audioStartFrame": 2654,
+          "audioEndFrame": 2840,
+          "sourceStartFrame": 1704,
+          "sourceEndFrameExclusive": 1797,
+          "speechDurationSeconds": 5.88,
+          "paddedDurationSeconds": 6.18,
+          "speechDurationFrames": 177,
+          "paddedDurationFrames": 186,
+          "filePath": "voice/english/s6_bunty_en.wav",
+          "hasAudio": true,
+          "durationIsEstimate": false,
+          "status": "generated"
+        }
+      ],
+      "anchors": [
+        {
+          "outputFrame": 0,
+          "sourceFrame": 0
+        },
+        {
+          "outputFrame": 8,
+          "sourceFrame": 8
+        },
+        {
+          "outputFrame": 205,
+          "sourceFrame": 109
+        },
+        {
+          "outputFrame": 224,
+          "sourceFrame": 114
+        },
+        {
+          "outputFrame": 468,
+          "sourceFrame": 237
+        },
+        {
+          "outputFrame": 492,
+          "sourceFrame": 252
+        },
+        {
+          "outputFrame": 648,
+          "sourceFrame": 373
+        },
+        {
+          "outputFrame": 672,
+          "sourceFrame": 388
+        },
+        {
+          "outputFrame": 829,
+          "sourceFrame": 529
+        },
+        {
+          "outputFrame": 861,
+          "sourceFrame": 552
+        },
+        {
+          "outputFrame": 1126,
+          "sourceFrame": 739
+        },
+        {
+          "outputFrame": 1148,
+          "sourceFrame": 752
+        },
+        {
+          "outputFrame": 1307,
+          "sourceFrame": 835
+        },
+        {
+          "outputFrame": 1333,
+          "sourceFrame": 852
+        },
+        {
+          "outputFrame": 1401,
+          "sourceFrame": 901
+        },
+        {
+          "outputFrame": 1446,
+          "sourceFrame": 945
+        },
+        {
+          "outputFrame": 1623,
+          "sourceFrame": 1045
+        },
+        {
+          "outputFrame": 1642,
+          "sourceFrame": 1050
+        },
+        {
+          "outputFrame": 1827,
+          "sourceFrame": 1135
+        },
+        {
+          "outputFrame": 1969,
+          "sourceFrame": 1268
+        },
+        {
+          "outputFrame": 2136,
+          "sourceFrame": 1363
+        },
+        {
+          "outputFrame": 2172,
+          "sourceFrame": 1390
+        },
+        {
+          "outputFrame": 2357,
+          "sourceFrame": 1497
+        },
+        {
+          "outputFrame": 2377,
+          "sourceFrame": 1508
+        },
+        {
+          "outputFrame": 2437,
+          "sourceFrame": 1549
+        },
+        {
+          "outputFrame": 2525,
+          "sourceFrame": 1628
+        },
+        {
+          "outputFrame": 2640,
+          "sourceFrame": 1699
+        },
+        {
+          "outputFrame": 2659,
+          "sourceFrame": 1704
+        },
+        {
+          "outputFrame": 2836,
+          "sourceFrame": 1797
+        },
+        {
+          "outputFrame": 2879,
+          "sourceFrame": 1799
+        }
+      ],
+      "silence": {
+        "startFrame": 1401,
+        "endFrame": 1446
+      },
+      "sfxOverrides": {
+        "clatter_1": 1427
+      },
+      "sourceSilenceFrames": [
+        900,
+        945
+      ],
+      "reservedMissingCues": [
+        "s2_bunty"
+      ],
+      "estimatedDurationCues": [
+        "s2_bunty"
+      ]
+    }
+  }
+}
