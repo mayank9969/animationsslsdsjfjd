@@ -177,8 +177,13 @@ export default function App() {
     download(`${version}_frames_${a}-${b}_${w}x${h}.zip`, await zip.generateAsync({ type: 'blob', compression: 'STORE' }));
     setStatus('PNG sequence saved. Encode: ffmpeg -framerate 30 -i frame_%04d.png -c:v libx264 -pix_fmt yuv420p out.mp4'); draw();
   };
-  const exportVersionVideo = async (targetVersion: Version, targetFps: (typeof EXPORT_FPS_OPTIONS)[number] = exportFps) => {
+  const exportVersionVideo = async (
+    targetVersion: Version,
+    targetFps: (typeof EXPORT_FPS_OPTIONS)[number] = exportFps,
+    targetSize: string = size,
+  ) => {
     if (renderingVersion) return;
+    const [w, h] = targetSize.split('x').map(Number);
     const label = targetVersion === 'hinglish' ? 'Hinglish · Train' : 'English · Airplane';
     const targetData = data[targetVersion];
     const targetTiming = voiceSync.versions[targetVersion];
@@ -389,22 +394,32 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-sm font-semibold text-zinc-100">Rendered MP4 downloads</h2>
-            <p className="text-xs text-zinc-400">Separate Hinglish and English files · {size === '1440x2560' ? '2K portrait · ' : ''}{w} × {h} · 30/60 fps options · {sound ? 'mixer audio on' : 'silent export'}</p>
+            <p className="text-xs text-zinc-400">Separate Hinglish and English files · {size === '1440x2560' ? '2K portrait · ' : ''}{w} × {h} · 30/60 fps options · HD 30 fps quick download · {sound ? 'mixer audio on' : 'silent export'}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className={`${btnOn} px-4 py-2`} aria-label={`Render and download Hinglish MP4 at ${exportFps} fps`} disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish')}>
-              {renderingVersion === 'hinglish' ? 'Rendering Hinglish MP4…' : `⬇ Hinglish MP4 · ${exportFps} fps`}
+            <button className={`${btnOn} px-4 py-2`} aria-label={`Render and download ${size === '1080x1920' ? 'Hinglish HD' : 'Hinglish'} MP4 at ${exportFps} fps`} disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish')}>
+              {renderingVersion === 'hinglish' ? 'Rendering Hinglish MP4…' : `⬇ Hinglish ${size === '1080x1920' ? 'HD ' : ''}MP4 · ${exportFps} fps`}
             </button>
-            <button className={`${btnOn} px-4 py-2`} aria-label={`Render and download English MP4 at ${exportFps} fps`} disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('english')}>
-              {renderingVersion === 'english' ? 'Rendering English MP4…' : `⬇ English MP4 · ${exportFps} fps`}
+            <button className={`${btnOn} px-4 py-2`} aria-label={`Render and download ${size === '1080x1920' ? 'English HD' : 'English'} MP4 at ${exportFps} fps`} disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('english')}>
+              {renderingVersion === 'english' ? 'Rendering English MP4…' : `⬇ English ${size === '1080x1920' ? 'HD ' : ''}MP4 · ${exportFps} fps`}
             </button>
-            {exportFps !== 30 && (
+            {exportFps !== 30 && size !== '1080x1920' && (
               <>
-                <button className={`${btn} px-4 py-2`} aria-label="Render and download Hinglish MP4 at 30 fps" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish', 30)}>
+                <button className={`${btn} px-4 py-2`} aria-label={`Render and download Hinglish MP4 at ${size} and 30 fps`} disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish', 30)}>
                   {renderingVersion === 'hinglish' ? 'Rendering Hinglish MP4…' : '⬇ Hinglish MP4 · 30 fps'}
                 </button>
-                <button className={`${btn} px-4 py-2`} aria-label="Render and download English MP4 at 30 fps" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('english', 30)}>
+                <button className={`${btn} px-4 py-2`} aria-label={`Render and download English MP4 at ${size} and 30 fps`} disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('english', 30)}>
                   {renderingVersion === 'english' ? 'Rendering English MP4…' : '⬇ English MP4 · 30 fps'}
+                </button>
+              </>
+            )}
+            {(size !== '1080x1920' || exportFps !== 30) && (
+              <>
+                <button className={`${btn} px-4 py-2`} aria-label="Render and download Hinglish HD MP4 at 1080x1920 and 30 fps" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish', 30, '1080x1920')}>
+                  {renderingVersion === 'hinglish' ? 'Rendering Hinglish MP4…' : '⬇ Hinglish HD · 30 fps'}
+                </button>
+                <button className={`${btn} px-4 py-2`} aria-label="Render and download English HD MP4 at 1080x1920 and 30 fps" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('english', 30, '1080x1920')}>
+                  {renderingVersion === 'english' ? 'Rendering English MP4…' : '⬇ English HD · 30 fps'}
                 </button>
               </>
             )}
@@ -557,7 +572,7 @@ export default function App() {
                   <button className={btn} disabled={renderingVersion !== null} onClick={exportSeq}>Export PNG sequence (ZIP)</button>
                 </div>
                 <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-zinc-300">
-                  The separate MP4 buttons stay visible above the editor. Default is 2K portrait (1440 × 2560) at 60 fps with mixer audio when Sound preview is on. With 60 fps selected, dedicated 30 fps download buttons are shown for both languages; choose 30 fps in the Export tab to make the main buttons 30 fps instead. Reused canvases reduce render overhead. A two-second capture test checks whether this device can sustain the selected frame rate before the full render; the final MP4 is then checked for dimensions, duration, audio and measured fps. Exports below 85% of the fps target are rejected instead of downloaded. If a test fails, try 1080 × 1920 or 30 fps. Unsupported devices report an error rather than downloading WebM.
+                  The separate MP4 buttons stay visible above the editor. Default is 2K portrait (1440 × 2560) at 60 fps with mixer audio when Sound preview is on. The dedicated HD 30 fps buttons always render at 1080 × 1920, even when the size selector stays on 2K, and preserve the current sound setting. With 60 fps selected, 30 fps buttons are also shown for the selected size; choose 30 fps in the Export tab to make the main buttons 30 fps instead. Reused canvases reduce render overhead. A two-second capture test checks whether this device can sustain the selected frame rate before the full render; the final MP4 is then checked for dimensions, duration, audio and measured fps. Exports below 85% of the fps target are rejected instead of downloaded. If a test fails, try 1080 × 1920 or 30 fps. Unsupported devices report an error rather than downloading WebM.
                 </div>
                 <div className="flex flex-wrap gap-2 border-t border-zinc-800 pt-3">
                   <button className={btn} onClick={() => download(`${version}.srt`, toSRT(view.dlg))}>Subtitles .srt</button>
