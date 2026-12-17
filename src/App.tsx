@@ -9,6 +9,7 @@ import { AudioEngine, TRACKS, VersionBundle, addSyncedVoiceFiles, addVersionFile
 import { CharacterTrack, mapCutToPlayback, mapSceneToPlayback, playbackToSource, sourceToPlayback, voiceSync } from './engine/voiceSync';
 
 const FPS = 30;
+const EXPORT_FPS_OPTIONS = [30, 60] as const;
 const PW = 540, PH = 960;
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 interface Data { dlg: DialogueCue[]; sfx: SfxCue[]; settings: SceneSettings; shots: ShotMarker[] }
@@ -41,6 +42,7 @@ export default function App() {
   const [voiceLoadError, setVoiceLoadError] = useState('');
   const [tab, setTab] = useState<'timeline' | 'dialogue' | 'sfx' | 'scene' | 'mixer' | 'export'>('timeline');
   const [size, setSize] = useState('1440x2560');
+  const [exportFps, setExportFps] = useState<(typeof EXPORT_FPS_OPTIONS)[number]>(60);
   const [range, setRange] = useState({ a: 0, b: 30, step: 1 });
   const [status, setStatus] = useState('');
   const [renderingVersion, setRenderingVersion] = useState<Version | null>(null);
@@ -181,7 +183,9 @@ export default function App() {
     const targetData = data[targetVersion];
     const targetTiming = voiceSync.versions[targetVersion];
     const targetScene = mapSceneToPlayback(targetVersion, targetData);
-    const frameCount = Math.round(targetTiming.duration * FPS);
+    const frameCount = Math.round(targetTiming.duration * exportFps);
+    const pixelRatio = (w * h) / (1440 * 2560);
+    const videoBitrate = Math.max(5_000_000, Math.min(48_000_000, Math.round(36_000_000 * pixelRatio * (exportFps / 60))));
     let recorder: ReturnType<typeof recordCanvas> | null = null;
     let recordingAudio: { stream: MediaStream; disconnect: () => void } | null = null;
     let renderPlayer: Player | null = null;
@@ -190,10 +194,10 @@ export default function App() {
     setRenderingVersion(targetVersion);
     setPlaying(false);
     audio.current.stop();
-    setStatus(`Checking ${label} MP4 export support…`);
+    setStatus(`Checking ${label} MP4 export support for ${w}×${h} at ${exportFps} fps…`);
 
     try {
-      const { nativeMimeType } = await assertMp4ExportSupport(w, h, sound);
+      const { nativeMimeType } = await assertMp4ExportSupport(w, h, sound, exportFps);
       if (sound) {
         const context = audio.current.ensure();
         if (context.state === 'suspended') await context.resume();
@@ -204,13 +208,23 @@ export default function App() {
 
       renderPlayer = new Player(document.createElement('canvas'));
       const videoCanvas = document.createElement('canvas');
-      videoCanvas.width = w;
-      videoCanvas.height = h;
+      const overlayCanvas = document.createElement('canvas');
+      videoCanvas.width = overlayCanvas.width = w;
+      videoCanvas.height = overlayCanvas.height = h;
       const videoContext = videoCanvas.getContext('2d');
-      if (!videoContext) throw new Error('Could not create the video frame canvas');
+      const overlayContext = overlayCanvas.getContext('2d');
+      if (!videoContext || !overlayContext) throw new Error('Could not create the reusable export canvases');
       const exportOverlay = { captions, poll, flashback: false };
-      videoContext.drawImage(renderPlayer.composite(targetVersion, 0, targetData.dlg, targetData.settings, w, h, exportOverlay), 0, 0);
-      recorder = recordCanvas(videoCanvas, FPS, 16_000_000, recordingAudio?.stream, nativeMimeType);
+      renderPlayer.size(w, h);
+      const renderFrame = (frameIndex: number) => {
+        const authoredTime = playbackToSource(targetVersion, frameIndex / exportFps);
+        renderPlayer!.compositeInto(
+          targetVersion, authoredTime, targetData.dlg, targetData.settings, w, h,
+          exportOverlay, videoContext, overlayContext,
+        );
+      };
+      renderFrame(0);
+      recorder = recordCanvas(videoCanvas, exportFps, videoBitrate, recordingAudio?.stream, nativeMimeType);
       void recorder.done.catch(() => undefined);
       const startedAt = performance.now();
       if (sound) audio.current.play(0, targetTiming.duration, targetData.settings.bpm, targetScene.sfx, targetData.dlg, targetVersion);
@@ -218,15 +232,13 @@ export default function App() {
       await new Promise<void>((resolve, reject) => {
         let lastFrame = -1;
         const renderNextFrame = () => {
-          const frameIndex = Math.floor(((performance.now() - startedAt) / 1000) * FPS);
+          const frameIndex = Math.floor(((performance.now() - startedAt) / 1000) * exportFps);
           if (frameIndex >= frameCount) { resolve(); return; }
           if (frameIndex !== lastFrame) {
             lastFrame = frameIndex;
             try {
-              const authoredTime = playbackToSource(targetVersion, frameIndex / FPS);
-              const image = renderPlayer!.composite(targetVersion, authoredTime, targetData.dlg, targetData.settings, w, h, exportOverlay);
-              videoContext.drawImage(image, 0, 0);
-              if (frameIndex % FPS === 0) setStatus(`Recording ${label} for MP4: ${frameIndex + 1}/${frameCount} frames…`);
+              renderFrame(frameIndex);
+              if (frameIndex % exportFps === 0) setStatus(`Recording ${label} MP4: ${frameIndex + 1}/${frameCount} frames at ${exportFps} fps…`);
             } catch (error) {
               reject(error);
               return;
@@ -242,13 +254,18 @@ export default function App() {
       const capturedVideo = await recorder.done;
       const mp4 = recorder.mimeType.toLowerCase().startsWith('video/mp4')
         ? capturedVideo
-        : await transcodeWebmToMp4(capturedVideo, sound, (progress) => {
-          setStatus(`Converting ${label} to MP4: ${Math.round(progress * 100)}%…`);
+        : await transcodeWebmToMp4(capturedVideo, sound, exportFps, videoBitrate, (progress) => {
+          setStatus(`Converting ${label} to ${exportFps} fps MP4: ${Math.round(progress * 100)}%…`);
         });
-      setStatus(`Verifying ${label} MP4 container, duration and audio…`);
-      await validateMp4Blob(mp4, { width: w, height: h, duration: targetTiming.duration, includeAudio: sound });
-      download(`${targetVersion}_${w}x${h}.mp4`, mp4, 'video/mp4', 60_000);
-      setStatus(`${label} MP4 downloaded${sound ? ' with mixer audio' : ' (silent)'}.`);
+      setStatus(`Verifying ${label} MP4 size, duration, frame rate and audio…`);
+      const verified = await validateMp4Blob(mp4, {
+        width: w, height: h, duration: targetTiming.duration, frameRate: exportFps, includeAudio: sound,
+      });
+      download(`${targetVersion}_${w}x${h}_${exportFps}fps.mp4`, mp4, 'video/mp4', 60_000);
+      const frameRateNote = verified.frameRate < exportFps * 0.85
+        ? `Captured about ${verified.frameRate.toFixed(1)} fps, below the ${exportFps} fps target; try a lower resolution or faster GPU.`
+        : `Verified about ${Math.round(verified.frameRate)} fps.`;
+      setStatus(`${label} MP4 downloaded at ${w}×${h}. ${frameRateNote}${sound ? ' Mixer audio track included.' : ' Silent export.'}`);
     } catch (error) {
       if (rafId) cancelAnimationFrame(rafId);
       audio.current.stop();
@@ -327,7 +344,7 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-sm font-semibold text-zinc-100">Rendered MP4 downloads</h2>
-            <p className="text-xs text-zinc-400">Separate Hinglish and English files · {w} × {h} · {sound ? 'mixer audio on' : 'silent export'}</p>
+            <p className="text-xs text-zinc-400">Separate Hinglish and English files · {size === '1440x2560' ? '2K portrait · ' : ''}{w} × {h} · {exportFps} fps target · {sound ? 'mixer audio on' : 'silent export'}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button className={`${btnOn} px-4 py-2`} aria-label="Render and download Hinglish as a separate MP4" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish')}>
@@ -471,8 +488,11 @@ export default function App() {
             {tab === 'export' && (
               <div className="flex flex-col gap-3 text-xs">
                 <div className="flex flex-wrap gap-3 items-end">
-                  <label>Export size<select className={inp} value={size} disabled={renderingVersion !== null} onChange={(e) => setSize(e.target.value)}>
-                    <option value="540x960">540 × 960 (check)</option><option value="1080x1920">1080 × 1920</option><option value="1440x2560">1440 × 2560 (target)</option></select></label>
+                  <label>MP4 export size<select className={inp} value={size} disabled={renderingVersion !== null} onChange={(e) => setSize(e.target.value)}>
+                    <option value="540x960">540 × 960 (preview)</option><option value="1080x1920">1080 × 1920</option><option value="1440x2560">1440 × 2560 (2K portrait)</option></select></label>
+                  <label>MP4 frame rate<select className={inp} value={exportFps} disabled={renderingVersion !== null} onChange={(e) => setExportFps(Number(e.target.value) as (typeof EXPORT_FPS_OPTIONS)[number])}>
+                    {EXPORT_FPS_OPTIONS.map((fps) => <option key={fps} value={fps}>{fps} fps</option>)}
+                  </select></label>
                   <button className={btn} disabled={renderingVersion !== null} onClick={exportFrame}>Export current frame PNG</button>
                 </div>
                 <div className="flex flex-wrap gap-2 items-end border-t border-zinc-800 pt-3">
@@ -482,7 +502,7 @@ export default function App() {
                   <button className={btn} disabled={renderingVersion !== null} onClick={exportSeq}>Export PNG sequence (ZIP)</button>
                 </div>
                 <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-zinc-300">
-                  The separate MP4 download buttons stay visible above the editor. Each renders its own version at the selected size; mixer audio is included when Sound preview is on. Capture runs in real time, so slower devices may drop frames. The export verifies the MP4 container, dimensions, duration and audio track before downloading; unsupported devices report an error instead of saving WebM.
+                  The separate MP4 buttons stay visible above the editor. Default is 2K portrait (1440 × 2560) at 60 fps with mixer audio when Sound preview is on. Reused canvases reduce render overhead and the MP4 check reports the measured frame rate. Real-time capture still depends on your GPU; if the measured rate is below target, try 1080 × 1920 or 30 fps. Unsupported devices report an error rather than downloading WebM.
                 </div>
                 <div className="flex flex-wrap gap-2 border-t border-zinc-800 pt-3">
                   <button className={btn} onClick={() => download(`${version}.srt`, toSRT(view.dlg))}>Subtitles .srt</button>

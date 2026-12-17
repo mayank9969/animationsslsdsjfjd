@@ -44,6 +44,27 @@ export class Player {
     this.renderer.render(p.scene, p.camera);
     return p;
   }
+  /** Render a composite directly into reusable canvases; avoids per-frame canvas allocation and WebGL resizing. */
+  compositeInto(
+    v: Version,
+    t: number,
+    dlg: DialogueCue[],
+    settings: SceneSettings,
+    w: number,
+    h: number,
+    o: OverlayOpts,
+    output: CanvasRenderingContext2D,
+    overlay: CanvasRenderingContext2D,
+  ) {
+    if (this.canvas.width !== w || this.canvas.height !== h) this.size(w, h);
+    const p = this.render(v, t, dlg, settings);
+    output.clearRect(0, 0, w, h);
+    output.drawImage(this.canvas, 0, 0, w, h);
+    const cut = [...p.cuts].reverse().find((k) => t >= k.start);
+    drawOverlay(overlay, w, h, t, dlg, settings, { ...o, flashback: cut?.tag === 'flashback' });
+    output.drawImage(overlay.canvas, 0, 0, w, h);
+  }
+
   /** composite 3D frame + overlay into a 2D canvas of the requested size */
   composite(v: Version, t: number, dlg: DialogueCue[], settings: SceneSettings, w: number, h: number, o: OverlayOpts) {
     const prev = [this.canvas.width, this.canvas.height];

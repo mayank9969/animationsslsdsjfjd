@@ -249,7 +249,7 @@ export function nativeMp4MimeType(includeAudio: boolean) {
   return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? null;
 }
 
-export async function assertMp4ExportSupport(width: number, height: number, includeAudio: boolean) {
+export async function assertMp4ExportSupport(width: number, height: number, includeAudio: boolean, frameRate = 30) {
   if (typeof MediaRecorder === 'undefined' || typeof HTMLCanvasElement === 'undefined' || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
     throw new Error('This browser does not support canvas video recording');
   }
@@ -259,7 +259,7 @@ export async function assertMp4ExportSupport(width: number, height: number, incl
   if (!webmMimeTypes(includeAudio).some((type) => MediaRecorder.isTypeSupported(type))) {
     throw new Error('This browser cannot record a temporary video for MP4 export');
   }
-  const videoSupported = await canEncodeVideo('avc', { width, height, frameRate: 30, quality: new Quality('medium') });
+  const videoSupported = await canEncodeVideo('avc', { width, height, frameRate, quality: new Quality('high') });
   if (!videoSupported) {
     throw new Error(`This browser/device cannot encode H.264 MP4 at ${width}×${height}. Choose a smaller export size or use a browser with WebCodecs support.`);
   }
@@ -303,7 +303,7 @@ export function recordCanvas(canvas: HTMLCanvasElement, fps = 30, bitrate = 16_0
   return { mimeType: actualMimeType, stop: () => { if (rec.state !== 'inactive') rec.stop(); }, done };
 }
 
-export async function validateMp4Blob(blob: Blob, expected?: { width: number; height: number; duration: number; includeAudio: boolean }) {
+export async function validateMp4Blob(blob: Blob, expected?: { width: number; height: number; duration: number; frameRate?: number; includeAudio: boolean }) {
   const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
   const boxType = String.fromCharCode(...header.subarray(4, 8));
   if (!blob.type.toLowerCase().startsWith('video/mp4') || boxType !== 'ftyp') {
@@ -316,11 +316,13 @@ export async function validateMp4Blob(blob: Blob, expected?: { width: number; he
     const [videoTracks, audioTracks] = await Promise.all([input.getVideoTracks(), input.getAudioTracks()]);
     const video = videoTracks[0];
     if (format.mimeType !== 'video/mp4' || !video) throw new Error('The MP4 file has no readable video track');
+    let measuredFrameRate = 0;
     if (expected) {
-      const [width, height, duration] = await Promise.all([
+      const [width, height, duration, packetStats] = await Promise.all([
         video.getCodedWidth(),
         video.getCodedHeight(),
         video.computeDuration(),
+        video.computePacketStats(),
       ]);
       if (width !== expected.width || height !== expected.height) {
         throw new Error(`MP4 size verification failed (${width}×${height}, expected ${expected.width}×${expected.height})`);
@@ -329,6 +331,7 @@ export async function validateMp4Blob(blob: Blob, expected?: { width: number; he
       if (duration < expected.duration - durationTolerance) {
         throw new Error(`MP4 duration verification failed (${duration.toFixed(1)}s, expected about ${expected.duration.toFixed(1)}s)`);
       }
+      measuredFrameRate = Number.isFinite(packetStats.averagePacketRate) ? packetStats.averagePacketRate : 0;
       if (expected.includeAudio) {
         const audio = audioTracks[0];
         if (!audio) throw new Error('The MP4 file has no audio track although mixer audio was enabled');
@@ -338,12 +341,13 @@ export async function validateMp4Blob(blob: Blob, expected?: { width: number; he
         }
       }
     }
+    return { frameRate: measuredFrameRate };
   } finally {
     input.dispose();
   }
 }
 
-export async function transcodeWebmToMp4(webm: Blob, includeAudio: boolean, onProgress?: (progress: number) => void) {
+export async function transcodeWebmToMp4(webm: Blob, includeAudio: boolean, frameRate = 30, videoBitrate = 16_000_000, onProgress?: (progress: number) => void) {
   const input = new Input({ source: new BlobSource(webm), formats: [WEBM] });
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target });
@@ -352,7 +356,7 @@ export async function transcodeWebmToMp4(webm: Blob, includeAudio: boolean, onPr
       input,
       output,
       tracks: 'primary',
-      video: { codec: 'avc', quality: new Quality('medium'), forceTranscode: true },
+      video: { codec: 'avc', frameRate, quality: new Quality({ bitrate: videoBitrate, bitrateMode: 'variable' }), forceTranscode: true },
       audio: includeAudio ? { codec: 'aac', bitrate: 160_000, forceTranscode: true } : { discard: true },
       showWarnings: false,
     });
