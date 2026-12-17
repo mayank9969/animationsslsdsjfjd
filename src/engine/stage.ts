@@ -116,13 +116,60 @@ export class Actor {
 }
 
 /* ------------------------------------------------------------------ camera */
+/**
+ * Reframe the authored cuts for a more spacious portrait composition.
+ * The camera stays on the same sightline; it pulls back and uses a wider lens,
+ * while individual cuts can still add motivated push-ins for reactions/details.
+ */
+export function widenCameraCuts(cuts: Cut[], distanceScale = 1.12, fovIncrease = 10): Cut[] {
+  const widenPose = (pose: CamPose): CamPose => {
+    const look = new THREE.Vector3(...pose.l);
+    const position = new THREE.Vector3(...pose.p).sub(look).multiplyScalar(distanceScale).add(look);
+    return {
+      ...pose,
+      p: [position.x, position.y, position.z],
+      fov: Math.min(64, pose.fov + fovIncrease),
+    };
+  };
+  return cuts.map((cut) => ({
+    ...cut,
+    from: widenPose(cut.from),
+    to: cut.to ? widenPose(cut.to) : undefined,
+  }));
+}
+
+/** Give selected story beats a visible, quick dolly-in that settles before the cut. */
+export function punchInCameraCuts(cuts: Cut[], ids: string[], distanceScale = 0.78, fovReduction = 8, duration = 0.55): Cut[] {
+  const selected = new Set(ids);
+  return cuts.map((cut) => {
+    if (!selected.has(cut.id)) return cut;
+    const look = new THREE.Vector3(...cut.from.l);
+    const position = new THREE.Vector3(...cut.from.p).sub(look).multiplyScalar(distanceScale).add(look);
+    const total = cut.end - cut.start;
+    const moveStart = Math.min(0.04, total * 0.05);
+    const moveDuration = Math.min(duration, Math.max(0.12, total - moveStart));
+    return {
+      ...cut,
+      to: {
+        ...cut.from,
+        p: [position.x, position.y, position.z],
+        fov: Math.max(30, cut.from.fov - fovReduction),
+      },
+      moveStart,
+      moveEnd: Math.max(0, total - moveStart - moveDuration),
+      ease: 'out',
+    };
+  });
+}
+
 export function evalCamera(cuts: Cut[], t: number, cam: THREE.PerspectiveCamera) {
   let cut = cuts[0];
   for (const c of cuts) if (t >= c.start) cut = c;
   const to = cut.to ?? cut.from;
   const a = cut.moveStart ?? 0;
   const b = cut.end - cut.start - (cut.moveEnd ?? 0);
-  const k = cut.to ? ease(cut.ease ?? 'io', (t - cut.start - a) / Math.max(0.001, b - a)) : 0;
+  // Slightly snappier camera transitions, with a clean settle before the shot ends.
+  const k = cut.to ? ease(cut.ease ?? 'io', ((t - cut.start - a) / Math.max(0.001, b - a)) * 1.2) : 0;
   const m = (i: number, key: 'p' | 'l') => lerp(cut.from[key][i], to[key][i], k);
   cam.position.set(m(0, 'p'), m(1, 'p'), m(2, 'p'));
   cam.up.set(0, 1, 0);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Avatar, CFG } from './avatar';
-import { Actor, Cut, DialogueCue, Production, SceneSettings, evalCamera } from './stage';
+import { Actor, Cut, DialogueCue, Production, SceneSettings, evalCamera, punchInCameraCuts, widenCameraCuts } from './stage';
 import { buildTrainEnv, buildScenery, buildPlatform, TRAIN } from './trainEnv';
 import { juiceBox, samosaPlate, phone, suitcase, receipt, chartBoard } from './props';
 import { K, seg, Path, V, PI, H, follow, drop, qBasis, makeScene, V3 } from './choreo';
@@ -364,34 +364,34 @@ export function buildHinglish(): Production {
 
   /* ---------------------------------------------------------------- cameras */
   const C = (id: string, shot: number, label: string, start: number, end: number, from: Cut['from'], to?: Cut['from'], extra: Partial<Cut> = {}): Cut => ({ id, shot, label, start, end, from, to, ...extra });
-  const cuts: Cut[] = [
-    C('1A', 1, 'Extreme close-up: sock on pillow → pull-back & tilt', 0, 3.0, { p: [1.95, 0.95, 0.7], l: [0.8, 0.68, -0.5], fov: 34 }, { p: [1.95, 1.5, 2.1], l: [0.2, 0.62, -0.5], fov: 46 }, { moveStart: 0.55, moveEnd: 0.4, ease: 'io' }),
-    C('1B', 1, 'Medium close-up: Leo sips, glances sock → Uncle', 3.0, 6.3, { p: [1.2, 1.5, 1.3], l: [2.2, 1.5, 0.38], fov: 30 }, { p: [1.3, 1.5, 1.25], l: [2.2, 1.5, 0.38], fov: 28 }, { ease: 'lin' }),
-    C('2A', 2, 'Medium two-shot from the aisle', 6.3, 9.7, { p: [0.9, 1.5, 3.7], l: [-0.1, 1.0, -0.2], fov: 46 }),
-    C('2B', 2, 'Insert: Uncle points upward', 9.7, 12.2, { p: [0.2, 0.9, 1.5], l: [-0.5, 1.0, -0.3], fov: 44 }, { p: [0.0, 0.9, 1.5], l: [-0.55, 1.1, -0.3], fov: 44 }, { ease: 'lin' }),
-    C('2C', 2, 'Reaction close-up: Leo', 12.2, 14.2, { p: [-0.35, 1.4, -0.82], l: [-0.75, 1.55, 0.4], fov: 34 }),
-    C('2D', 2, 'Two-shot, lateral slide as Bunty arrives', 14.2, 16.4, { p: [0.2, 1.5, 3.7], l: [-0.1, 1.0, 0.0], fov: 46 }, { p: [1.0, 1.5, 3.7], l: [0.3, 1.0, 0.0], fov: 46 }, { ease: 'io' }),
-    C('3A', 3, 'Medium two-shot: Bunty stops beside Leo', 16.4, 19.2, { p: [0.6, 1.5, 3.8], l: [0.1, 1.1, 0.0], fov: 50 }),
-    C('3B', 3, 'Close reaction: Bunty', 19.2, 20.5, { p: [1.0, 1.45, -0.85], l: [0.7, 1.5, 0.5], fov: 38 }),
-    C('3C', 3, 'Insert: Uncle clutches his knee', 20.5, 23.2, { p: [-0.25, 1.0, 1.9], l: [0.0, 0.8, -0.3], fov: 38 }),
-    C('3D', 3, 'Bunty close: slow look at samosas, eyebrow, plate point', 23.2, 24.5, { p: [1.0, 1.45, -0.85], l: [0.7, 1.5, 0.5], fov: 38 }),
+  const cuts: Cut[] = punchInCameraCuts(widenCameraCuts([
+    C('1A', 1, 'Wide prop opener: sock on pillow → smooth pull-back', 0, 3.0, { p: [1.95, 0.95, 0.7], l: [0.8, 0.68, -0.5], fov: 34 }, { p: [1.95, 1.5, 2.1], l: [0.2, 0.62, -0.5], fov: 46 }, { moveStart: 0.55, moveEnd: 0.4, ease: 'io' }),
+    C('1B', 1, 'Medium shot: Leo sips, glances sock → Uncle', 3.0, 6.3, { p: [1.2, 1.5, 1.3], l: [2.2, 1.5, 0.38], fov: 30 }, { p: [1.3, 1.5, 1.25], l: [2.2, 1.5, 0.38], fov: 28 }, { ease: 'lin' }),
+    C('2A', 2, 'Wide aisle two-shot', 6.3, 9.7, { p: [0.9, 1.5, 3.7], l: [-0.1, 1.0, -0.2], fov: 46 }),
+    C('2B', 2, 'Medium insert: Uncle points upward', 9.7, 12.2, { p: [0.2, 0.9, 1.5], l: [-0.5, 1.0, -0.3], fov: 44 }),
+    C('2C', 2, 'Medium reaction on Leo', 12.2, 14.2, { p: [-0.35, 1.4, -0.82], l: [-0.75, 1.55, 0.4], fov: 34 }),
+    C('2D', 2, 'Wide two-shot, lateral slide as Bunty arrives', 14.2, 16.4, { p: [0.2, 1.5, 3.7], l: [-0.1, 1.0, 0.0], fov: 46 }, { p: [1.0, 1.5, 3.7], l: [0.3, 1.0, 0.0], fov: 46 }, { ease: 'io' }),
+    C('3A', 3, 'Medium-wide two-shot: Bunty stops beside Leo', 16.4, 19.2, { p: [0.6, 1.5, 3.8], l: [0.1, 1.1, 0.0], fov: 50 }),
+    C('3B', 3, 'Medium close reaction: Bunty', 19.2, 20.5, { p: [1.0, 1.45, -0.85], l: [0.7, 1.5, 0.5], fov: 38 }),
+    C('3C', 3, 'Medium detail: Uncle clutches his knee', 20.5, 23.2, { p: [-0.25, 1.0, 1.9], l: [0.0, 0.8, -0.3], fov: 38 }),
+    C('3D', 3, 'Medium close: Bunty, samosa plate and reaction', 23.2, 24.5, { p: [1.0, 1.45, -0.85], l: [0.7, 1.5, 0.5], fov: 38 }),
     C('3E', 3, 'Flashback: Uncle sprints to the samosa stall', MEM0, MEM1, { p: [-1.4, 1.15, -1.45], l: [0.3, 0.95, -3.7], fov: 50 }, { p: [-0.6, 1.15, -1.45], l: [0.9, 0.95, -3.7], fov: 50 }, { ease: 'lin', tag: 'flashback' }),
-    C('3F', 3, 'Return: Uncle embarrassed', MEM1, 27.7, { p: [0.3, 1.4, 2.4], l: [-0.05, 1.3, -0.45], fov: 30 }, { p: [0.25, 1.4, 2.2], l: [-0.05, 1.3, -0.45], fov: 26 }, { ease: 'io' }),
-    C('4A', 4, 'Uncle crosses arms (three-shot)', 27.7, 29.2, { p: [0.4, 1.5, 3.7], l: [-0.1, 1.0, 0.0], fov: 46 }),
-    C('4B', 4, 'Medium close-up: Leo takes out phone', 29.2, 30.7, { p: [-0.35, 1.4, -0.82], l: [-0.75, 1.55, 0.4], fov: 34 }),
-    C('4C', 4, 'Over-the-shoulder phone insert', 30.7, 32.6, { p: [-1.45, 2.05, 2.05], l: [-0.6, 1.1, 0.15], fov: 30 }),
-    C('4D', 4, 'Close-up: thumb presses SUBMIT', 32.6, 33.65, { p: [-1.1, 1.8, 1.55], l: [-0.6, 1.1, 0.15], fov: 20 }),
-    C('4E', 4, 'Reaction: Uncle notices', 33.65, 34.7, { p: [0.3, 1.4, 2.3], l: [-0.05, 1.3, -0.45], fov: 28 }, { p: [0.25, 1.4, 2.1], l: [-0.05, 1.3, -0.45], fov: 24 }, { ease: 'io' }),
-    C('5A', 5, 'Through the window: train stops at Rampur Jn.', 34.7, 36.0, { p: [2.9, 1.2, 0.55], l: [2.9, 1.15, -1.0], fov: 38 }),
-    C('5B', 5, 'Corridor reveal: TTE & police enter', 36.0, 37.6, { p: [-2.1, 1.45, 1.2], l: [3.5, 1.15, 0.5], fov: 38 }),
-    C('5C', 5, 'Medium: TTE checks the berth details', 37.6, 39.0, { p: [0.5, 1.5, 3.7], l: [0.4, 1.0, 0.2], fov: 46 }),
-    C('5D', 5, 'Insert: receipt lands on blanket', 39.0, 39.8, { p: [0.62, 0.95, 0.65], l: [0.42, 0.5, -0.42], fov: 28 }),
-    C('5E', 5, 'Reaction close-up: Uncle', 39.8, 41.3, { p: [0.3, 1.4, 2.3], l: [-0.05, 1.3, -0.45], fov: 26 }),
-    C('5F', 5, 'Side angle: Uncle lifts the suitcase', 41.3, 42.6, { p: [0.3, 1.0, 2.6], l: [1.4, 0.7, 0.2], fov: 42 }),
-    C('6A', 6, 'Low side angle: ladder & Uncle', 42.6, 45.4, { p: [-1.7, 0.7, 1.7], l: [1.3, 1.0, -0.2], fov: 50 }, { p: [-1.3, 0.7, 1.7], l: [1.3, 1.3, -0.2], fov: 50 }, { ease: 'io' }),
+    C('3F', 3, 'Medium return: Uncle embarrassed', MEM1, 27.7, { p: [0.3, 1.4, 2.4], l: [-0.05, 1.3, -0.45], fov: 30 }, { p: [0.25, 1.4, 2.2], l: [-0.05, 1.3, -0.45], fov: 26 }, { ease: 'io' }),
+    C('4A', 4, 'Wide three-shot: Uncle crosses arms', 27.7, 29.2, { p: [0.4, 1.5, 3.7], l: [-0.1, 1.0, 0.0], fov: 46 }),
+    C('4B', 4, 'Medium shot: Leo takes out phone', 29.2, 30.7, { p: [-0.35, 1.4, -0.82], l: [-0.75, 1.55, 0.4], fov: 34 }),
+    C('4C', 4, 'Over-the-shoulder phone shot', 30.7, 32.6, { p: [-1.45, 2.05, 2.05], l: [-0.6, 1.1, 0.15], fov: 30 }),
+    C('4D', 4, 'Phone detail insert: thumb presses SUBMIT', 32.6, 33.65, { p: [-1.1, 1.8, 1.55], l: [-0.6, 1.1, 0.15], fov: 20 }),
+    C('4E', 4, 'Medium reaction on Uncle', 33.65, 34.7, { p: [0.3, 1.4, 2.3], l: [-0.05, 1.3, -0.45], fov: 28 }),
+    C('5A', 5, 'Wide window establishing: train stops at Rampur Jn.', 34.7, 36.0, { p: [2.9, 1.2, 0.55], l: [2.9, 1.15, -1.0], fov: 38 }),
+    C('5B', 5, 'Wide corridor reveal: TTE & police enter', 36.0, 37.6, { p: [-2.1, 1.45, 1.2], l: [3.5, 1.15, 0.5], fov: 38 }),
+    C('5C', 5, 'Medium-wide: TTE checks the berth details', 37.6, 39.0, { p: [0.5, 1.5, 3.7], l: [0.4, 1.0, 0.2], fov: 46 }),
+    C('5D', 5, 'Detail insert: receipt lands on blanket', 39.0, 39.8, { p: [0.62, 0.95, 0.65], l: [0.42, 0.5, -0.42], fov: 28 }),
+    C('5E', 5, 'Medium reaction on Uncle', 39.8, 41.3, { p: [0.3, 1.4, 2.3], l: [-0.05, 1.3, -0.45], fov: 26 }),
+    C('5F', 5, 'Side medium-wide: Uncle lifts the suitcase', 41.3, 42.6, { p: [0.3, 1.0, 2.6], l: [1.4, 0.7, 0.2], fov: 42 }),
+    C('6A', 6, 'Low medium-wide: ladder and Uncle', 42.6, 45.4, { p: [-1.7, 0.7, 1.7], l: [1.3, 1.0, -0.2], fov: 50 }, { p: [-1.3, 0.7, 1.7], l: [1.3, 1.3, -0.2], fov: 50 }, { ease: 'io' }),
     C('6B', 6, 'Medium: Leo comfortable by the window', 45.4, 46.6, { p: [-0.2, 1.2, 2.6], l: [-0.3, 1.0, -0.4], fov: 36 }),
-    C('6C', 6, 'Final composition: Uncle struggles above, Leo relaxed below', 46.6, 48, { p: [0.4, 1.2, 3.9], l: [0.4, 1.25, -0.3], fov: 56 }),
-  ];
+    C('6C', 6, 'Wide final two-level composition, quick motivated push-in', 46.6, 48, { p: [0.4, 1.2, 3.9], l: [0.4, 1.25, -0.3], fov: 56 }),
+  ]), ['2B', '2C', '3B', '4E', '5E', '6C']);
 
   /* ---------------------------------------------------------------- update */
   const BERTH_FEET_L = new V(0.78, 0.65, -0.58 - 0.145);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Avatar, CFG, box, canvasTex, mat } from './avatar';
-import { Actor, Cut, DialogueCue, Production, SceneSettings, evalCamera } from './stage';
+import { Actor, Cut, DialogueCue, Production, SceneSettings, evalCamera, widenCameraCuts } from './stage';
 import { juiceBox, icedCoffee, pillow, boardingPass, backpack, neckPillow, sneakers } from './props';
 import { K, seg, Path, V, PI, H, follow, drop, makeScene, V3 } from './choreo';
 import { PoseKey } from './anim';
@@ -273,25 +273,28 @@ export function buildEnglish(): Production {
 
   /* ---- cameras */
   const C = (id: string, shot: number, label: string, start: number, end: number, from: Cut['from'], to?: Cut['from'], extra: Partial<Cut> = {}): Cut => ({ id, shot, label, start, end, from, to, ...extra });
-  const cuts: Cut[] = [
-    C('1A', 1, 'Extreme close-up: bare foot on fresh pillow → pull-back', 0, 3.4, { p: [0.75, 1.0, 0.95], l: [0.0, 0.66, -0.78], fov: 36 }, { p: [1.8, 1.55, 3.6], l: [0.1, 0.8, -0.2], fov: 46 }, { moveStart: 0.6, moveEnd: 0.4 }),
-    C('1B', 1, 'Medium close-up: Leo sips, glances at the foot', 3.4, 7.8, { p: [1.9, 1.6, 3.3], l: [0.7, 1.5, 0.85], fov: 38 }),
-    C('2A', 2, 'Medium two-shot from the aisle', 7.8, 10.2, { p: [1.0, 1.5, 3.9], l: [0.2, 0.95, 0.2], fov: 46 }),
-    C('2B', 2, 'Insert: man points to the back', 10.2, 13.2, { p: [0.9, 1.2, 2.8], l: [-0.5, 0.85, 0.3], fov: 46 }),
-    C('2C', 2, 'Reaction: Leo', 13.2, 15.4, { p: [1.5, 1.6, 3.3], l: [0.8, 1.5, 0.9], fov: 36 }),
-    C('2D', 2, 'Wide, slide as Bunty approaches', 15.4, 17.4, { p: [0.0, 1.5, 3.9], l: [0.0, 1.0, 0.2], fov: 46 }, { p: [0.5, 1.5, 3.9], l: [0.0, 1.0, 0.2], fov: 46 }),
-    C('3A', 3, 'Bunty leans into the aisle', 17.4, 19.1, { p: [0.1, 1.5, 3.9], l: [-0.1, 1.05, 0.3], fov: 48 }),
-    C('3B', 3, 'Close: Bunty deadpan roast', 19.1, 22.9, { p: [1.4, 1.6, 3.0], l: [-0.7, 1.45, 0.98], fov: 34 }),
-    C('3C', 3, 'Man clutches lower back', 22.9, 24.2, { p: [1.2, 1.4, 3.5], l: [0.0, 1.1, -0.3], fov: 36 }),
-    C('4A', 4, 'Man crosses arms', 24.2, 26.4, { p: [0.4, 1.5, 3.9], l: [0.1, 1.0, 0.2], fov: 46 }),
-    C('4B', 4, 'Leo shows boarding pass', 26.4, 29.0, { p: [1.9, 1.55, 3.6], l: [1.0, 1.4, 0.9], fov: 40 }),
-    C('4C', 4, 'Attendant checks the seat assignment', 29.0, 31.0, { p: [1.6, 1.5, 3.2], l: [1.0, 1.3, 0.9], fov: 36 }),
-    C('5A', 5, 'Attendant points to the rear seat', 31.0, 34.4, { p: [0.6, 1.5, 3.9], l: [0.0, 1.2, 0.5], fov: 46 }),
-    C('5B', 5, 'Man reluctantly collects belongings', 34.4, 37.2, { p: [0.8, 1.3, 3.2], l: [0.1, 0.9, -0.1], fov: 40 }),
-    C('6A', 6, 'Barefoot walk to the lavatory row', 37.2, 40.6, { p: [2.0, 1.45, 3.6], l: [-1.0, 1.2, 0.9], fov: 48 }, { p: [1.2, 1.45, 3.6], l: [-4.2, 1.2, 0.9], fov: 48 }, { ease: 'io' }),
-    C('6B', 6, 'Leo comfortable at 12A, Bunty sips', 40.6, 43.4, { p: [0.3, 1.3, 3.7], l: [-0.2, 1.0, -0.1], fov: 42 }),
-    C('6C', 6, 'Final reaction + poll', 43.4, 47, { p: [0.1, 1.3, 3.9], l: [-0.2, 1.1, 0.0], fov: 48 }),
-  ];
+  const cuts: Cut[] = widenCameraCuts([
+    C('1A', 1, 'Wide prop opener: bare foot on pillow → smooth pull-back', 0, 3.4, { p: [0.75, 1.0, 0.95], l: [0.0, 0.66, -0.78], fov: 40 }, { p: [1.8, 1.55, 3.6], l: [0.1, 0.8, -0.2], fov: 48 }, { moveStart: 0.6, moveEnd: 0.4, ease: 'io' }),
+    C('1B', 1, 'Medium-wide: Leo sips and glances at the foot', 3.4, 7.8, { p: [1.9, 1.6, 3.3], l: [0.7, 1.5, 0.85], fov: 42 }),
+    C('2A', 2, 'Wide aisle two-shot', 7.8, 10.2, { p: [1.0, 1.5, 3.9], l: [0.2, 0.95, 0.2], fov: 46 }),
+    C('2B', 2, 'Medium-wide: man gestures toward the back', 10.2, 13.2, { p: [1.1, 1.35, 3.3], l: [-0.5, 0.9, 0.3], fov: 42 }),
+    C('2C', 2, 'Medium reaction on Leo', 13.2, 15.4, { p: [1.5, 1.6, 3.3], l: [0.8, 1.5, 0.9], fov: 40 }),
+    C('2D', 2, 'Wide lateral slide as Bunty approaches', 15.4, 17.4, { p: [0.0, 1.5, 3.9], l: [0.0, 1.0, 0.2], fov: 46 }, { p: [0.5, 1.5, 3.9], l: [0.0, 1.0, 0.2], fov: 46 }),
+    C('3A', 3, 'Medium-wide two-shot: Bunty joins Leo', 17.4, 19.1, { p: [0.6, 1.5, 3.9], l: [0.1, 1.1, 0.1], fov: 48 }),
+    C('3B', 3, 'Medium-wide on Bunty during the roast', 19.1, 21.1, { p: [1.4, 1.6, 3.0], l: [-0.7, 1.45, 0.98], fov: 44 }),
+    C('3C', 3, 'Wide reaction two-shot: Bunty and passenger', 21.1, 22.9, { p: [0.5, 1.55, 4.2], l: [-0.1, 1.1, 0.2], fov: 48 }),
+    C('3D', 3, 'Medium-wide reaction: passenger clutches lower back', 22.9, 24.2, { p: [1.2, 1.4, 3.5], l: [0.0, 1.1, -0.3], fov: 42 }),
+    C('4A', 4, 'Wide cabin three-shot: man crosses arms', 24.2, 26.4, { p: [0.4, 1.5, 3.9], l: [0.1, 1.0, 0.2], fov: 46 }),
+    C('4B', 4, 'Medium-wide: Leo shows boarding pass', 26.4, 29.0, { p: [1.9, 1.55, 3.6], l: [1.0, 1.4, 0.9], fov: 44 }),
+    C('4C', 4, 'Medium-wide two-shot: attendant checks the seat assignment', 29.0, 31.0, { p: [1.6, 1.5, 3.2], l: [1.0, 1.3, 0.9], fov: 42 }),
+    C('5A', 5, 'Wide cabin shot: attendant points to the rear seat', 31.0, 33.0, { p: [0.6, 1.5, 3.9], l: [0.0, 1.2, 0.5], fov: 46 }),
+    C('5B', 5, 'Medium-wide two-shot: attendant redirects the passenger', 33.0, 34.4, { p: [1.0, 1.5, 3.6], l: [0.2, 1.1, 0.25], fov: 44 }),
+    C('5C', 5, 'Medium-wide: passenger collects belongings', 34.4, 37.2, { p: [0.8, 1.3, 3.2], l: [0.1, 0.9, -0.1], fov: 42 }),
+    C('6A', 6, 'Wide tracking shot: barefoot walk to lavatory row', 37.2, 40.6, { p: [2.0, 1.45, 3.6], l: [-1.0, 1.2, 0.9], fov: 48 }, { p: [1.2, 1.45, 3.6], l: [-4.2, 1.2, 0.9], fov: 48 }, { ease: 'io' }),
+    C('6B', 6, 'Medium-wide: Leo at 12A, Bunty sips', 40.6, 42.0, { p: [0.3, 1.3, 3.7], l: [-0.2, 1.0, -0.1], fov: 44 }),
+    C('6C', 6, 'Wide reaction on the aisle and 12A', 42.0, 43.4, { p: [0.7, 1.55, 4.2], l: [-0.05, 1.1, 0.15], fov: 48 }),
+    C('6D', 6, 'Wide final reaction + poll', 43.4, 47, { p: [0.1, 1.3, 3.9], l: [-0.2, 1.1, 0.0], fov: 48 }),
+  ]);
 
   function update(t: number, dlg: DialogueCue[]) {
     scene.updateMatrixWorld(true);

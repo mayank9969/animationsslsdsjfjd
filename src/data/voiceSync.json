@@ -1,0 +1,474 @@
+{
+  "sampleRate": 48000,
+  "channels": 1,
+  "sampleWidthBits": 16,
+  "voiceIds": {
+    "leo": "voice-55",
+    "uncle": "voice-56",
+    "bunty": "voice-57"
+  },
+  "versions": {
+    "hinglish": {
+      "sourceDuration": 48.0,
+      "duration": 69.600021,
+      "tracks": {
+        "leo": "voice-stems/hinglish-leo.wav",
+        "uncle": "voice-stems/hinglish-uncle.wav",
+        "bunty": "voice-stems/hinglish-bunty.wav"
+      },
+      "cues": [
+        {
+          "id": "H01",
+          "track": "leo",
+          "sourceStart": 0.45,
+          "sourceEnd": 6.0,
+          "start": 0.45,
+          "end": 8.53,
+          "speechDuration": 8.08,
+          "requestedDuration": 5.55,
+          "overrun": 2.53,
+          "startDelay": 0.0,
+          "sourceAsset": "leo/leo-01.wav"
+        },
+        {
+          "id": "H02",
+          "track": "leo",
+          "sourceStart": 6.6,
+          "sourceEnd": 9.1,
+          "start": 9.13,
+          "end": 14.11,
+          "speechDuration": 4.98,
+          "requestedDuration": 2.5,
+          "overrun": 2.48,
+          "startDelay": 2.53,
+          "sourceAsset": "leo/leo-02.wav"
+        },
+        {
+          "id": "H03",
+          "track": "uncle",
+          "sourceStart": 9.35,
+          "sourceEnd": 11.85,
+          "start": 14.36,
+          "end": 17.67,
+          "speechDuration": 3.31,
+          "requestedDuration": 2.5,
+          "overrun": 0.81,
+          "startDelay": 5.01,
+          "sourceAsset": "uncle/uncle-01.wav"
+        },
+        {
+          "id": "H04",
+          "track": "leo",
+          "sourceStart": 12.1,
+          "sourceEnd": 15.7,
+          "start": 17.92,
+          "end": 22.8,
+          "speechDuration": 4.88,
+          "requestedDuration": 3.6,
+          "overrun": 1.28,
+          "startDelay": 5.82,
+          "sourceAsset": "leo/leo-03.wav"
+        },
+        {
+          "id": "H05",
+          "track": "leo",
+          "sourceStart": 16.5,
+          "sourceEnd": 17.3,
+          "start": 23.6,
+          "end": 24.6,
+          "speechDuration": 1.0,
+          "requestedDuration": 0.8,
+          "overrun": 0.2,
+          "startDelay": 7.1,
+          "sourceAsset": "leo/leo-04.wav"
+        },
+        {
+          "id": "H06",
+          "track": "bunty",
+          "sourceStart": 17.45,
+          "sourceEnd": 19.95,
+          "start": 24.75,
+          "end": 27.56,
+          "speechDuration": 2.81,
+          "requestedDuration": 2.5,
+          "overrun": 0.31,
+          "startDelay": 7.3,
+          "sourceAsset": "bunty/bunty-01.wav"
+        },
+        {
+          "id": "H07",
+          "track": "leo",
+          "sourceStart": 20.15,
+          "sourceEnd": 23.0,
+          "start": 27.76,
+          "end": 32.33,
+          "speechDuration": 4.57,
+          "requestedDuration": 2.85,
+          "overrun": 1.72,
+          "startDelay": 7.61,
+          "sourceAsset": "leo/leo-05.wav"
+        },
+        {
+          "id": "H08",
+          "track": "bunty",
+          "sourceStart": 23.2,
+          "sourceEnd": 27.0,
+          "start": 32.53,
+          "end": 37.65,
+          "speechDuration": 5.12,
+          "requestedDuration": 3.8,
+          "overrun": 1.32,
+          "startDelay": 9.33,
+          "sourceAsset": "bunty/bunty-02.wav"
+        },
+        {
+          "id": "H09",
+          "track": "leo",
+          "sourceStart": 28.1,
+          "sourceEnd": 34.5,
+          "start": 38.75,
+          "end": 50.03,
+          "speechDuration": 11.28,
+          "requestedDuration": 6.4,
+          "overrun": 4.88,
+          "startDelay": 10.65,
+          "sourceAsset": "leo/leo-06.wav"
+        },
+        {
+          "id": "H10",
+          "track": "leo",
+          "sourceStart": 35.0,
+          "sourceEnd": 41.0,
+          "start": 50.53,
+          "end": 60.13,
+          "speechDuration": 9.6,
+          "requestedDuration": 6.0,
+          "overrun": 3.6,
+          "startDelay": 15.53,
+          "sourceAsset": "leo/leo-07.wav"
+        },
+        {
+          "id": "H11",
+          "track": "bunty",
+          "sourceStart": 43.0,
+          "sourceEnd": 44.6,
+          "start": 62.13,
+          "end": 64.68,
+          "speechDuration": 2.55,
+          "requestedDuration": 1.6,
+          "overrun": 0.95,
+          "startDelay": 19.13,
+          "sourceAsset": "bunty/bunty-03.wav"
+        },
+        {
+          "id": "H12",
+          "track": "leo",
+          "sourceStart": 44.9,
+          "sourceEnd": 47.5,
+          "start": 64.98,
+          "end": 69.1,
+          "speechDuration": 4.12,
+          "requestedDuration": 2.6,
+          "overrun": 1.52,
+          "startDelay": 20.08,
+          "sourceAsset": "leo/leo-08.wav"
+        }
+      ],
+      "timeMap": [
+        {
+          "source": 0.0,
+          "playback": 0.0
+        },
+        {
+          "source": 0.45,
+          "playback": 0.45
+        },
+        {
+          "source": 6.0,
+          "playback": 8.53
+        },
+        {
+          "source": 6.6,
+          "playback": 9.13
+        },
+        {
+          "source": 9.1,
+          "playback": 14.11
+        },
+        {
+          "source": 9.35,
+          "playback": 14.36
+        },
+        {
+          "source": 11.85,
+          "playback": 17.67
+        },
+        {
+          "source": 12.1,
+          "playback": 17.92
+        },
+        {
+          "source": 15.7,
+          "playback": 22.8
+        },
+        {
+          "source": 16.5,
+          "playback": 23.6
+        },
+        {
+          "source": 17.3,
+          "playback": 24.6
+        },
+        {
+          "source": 17.45,
+          "playback": 24.75
+        },
+        {
+          "source": 19.95,
+          "playback": 27.56
+        },
+        {
+          "source": 20.15,
+          "playback": 27.76
+        },
+        {
+          "source": 23.0,
+          "playback": 32.33
+        },
+        {
+          "source": 23.2,
+          "playback": 32.53
+        },
+        {
+          "source": 27.0,
+          "playback": 37.65
+        },
+        {
+          "source": 28.1,
+          "playback": 38.75
+        },
+        {
+          "source": 34.5,
+          "playback": 50.03
+        },
+        {
+          "source": 35.0,
+          "playback": 50.53
+        },
+        {
+          "source": 41.0,
+          "playback": 60.13
+        },
+        {
+          "source": 43.0,
+          "playback": 62.13
+        },
+        {
+          "source": 44.6,
+          "playback": 64.68
+        },
+        {
+          "source": 44.9,
+          "playback": 64.98
+        },
+        {
+          "source": 47.5,
+          "playback": 69.1
+        },
+        {
+          "source": 48.0,
+          "playback": 69.600021
+        }
+      ]
+    },
+    "english": {
+      "sourceDuration": 47.0,
+      "duration": 54.370021,
+      "tracks": {
+        "leo": "voice-stems/english-leo.wav",
+        "uncle": "voice-stems/english-uncle.wav",
+        "bunty": "voice-stems/english-bunty.wav"
+      },
+      "cues": [
+        {
+          "id": "E01",
+          "track": "leo",
+          "sourceStart": 0.4,
+          "sourceEnd": 7.2,
+          "start": 0.4,
+          "end": 8.62,
+          "speechDuration": 8.22,
+          "requestedDuration": 6.8,
+          "overrun": 1.42,
+          "startDelay": 0.0,
+          "sourceAsset": "leo/leo-01.wav"
+        },
+        {
+          "id": "E02",
+          "track": "uncle",
+          "sourceStart": 9.6,
+          "sourceEnd": 13.0,
+          "start": 11.02,
+          "end": 14.28,
+          "speechDuration": 3.26,
+          "requestedDuration": 3.4,
+          "overrun": 0.0,
+          "startDelay": 1.42,
+          "sourceAsset": "man/man-01.wav"
+        },
+        {
+          "id": "E03",
+          "track": "leo",
+          "sourceStart": 13.3,
+          "sourceEnd": 16.9,
+          "start": 14.58,
+          "end": 18.25,
+          "speechDuration": 3.67,
+          "requestedDuration": 3.6,
+          "overrun": 0.07,
+          "startDelay": 1.28,
+          "sourceAsset": "leo/leo-02.wav"
+        },
+        {
+          "id": "E04",
+          "track": "bunty",
+          "sourceStart": 19.1,
+          "sourceEnd": 22.9,
+          "start": 20.45,
+          "end": 27.2,
+          "speechDuration": 6.75,
+          "requestedDuration": 3.8,
+          "overrun": 2.95,
+          "startDelay": 1.35,
+          "sourceAsset": "bunty/bunty-01.wav"
+        },
+        {
+          "id": "E05",
+          "track": "leo",
+          "sourceStart": 24.5,
+          "sourceEnd": 30.5,
+          "start": 28.8,
+          "end": 35.94,
+          "speechDuration": 7.14,
+          "requestedDuration": 6.0,
+          "overrun": 1.14,
+          "startDelay": 4.3,
+          "sourceAsset": "leo/leo-03.wav"
+        },
+        {
+          "id": "E06",
+          "track": "leo",
+          "sourceStart": 31.4,
+          "sourceEnd": 36.2,
+          "start": 36.84,
+          "end": 42.29,
+          "speechDuration": 5.45,
+          "requestedDuration": 4.8,
+          "overrun": 0.65,
+          "startDelay": 5.44,
+          "sourceAsset": "leo/leo-04.wav"
+        },
+        {
+          "id": "E07",
+          "track": "bunty",
+          "sourceStart": 40.2,
+          "sourceEnd": 42.6,
+          "start": 46.29,
+          "end": 48.89,
+          "speechDuration": 2.6,
+          "requestedDuration": 2.4,
+          "overrun": 0.2,
+          "startDelay": 6.09,
+          "sourceAsset": "bunty/bunty-02.wav"
+        },
+        {
+          "id": "E08",
+          "track": "leo",
+          "sourceStart": 43.0,
+          "sourceEnd": 46.4,
+          "start": 49.29,
+          "end": 53.77,
+          "speechDuration": 4.48,
+          "requestedDuration": 3.4,
+          "overrun": 1.08,
+          "startDelay": 6.29,
+          "sourceAsset": "leo/leo-05.wav"
+        }
+      ],
+      "timeMap": [
+        {
+          "source": 0.0,
+          "playback": 0.0
+        },
+        {
+          "source": 0.4,
+          "playback": 0.4
+        },
+        {
+          "source": 7.2,
+          "playback": 8.62
+        },
+        {
+          "source": 9.6,
+          "playback": 11.02
+        },
+        {
+          "source": 13.0,
+          "playback": 14.28
+        },
+        {
+          "source": 13.3,
+          "playback": 14.58
+        },
+        {
+          "source": 16.9,
+          "playback": 18.25
+        },
+        {
+          "source": 19.1,
+          "playback": 20.45
+        },
+        {
+          "source": 22.9,
+          "playback": 27.2
+        },
+        {
+          "source": 24.5,
+          "playback": 28.8
+        },
+        {
+          "source": 30.5,
+          "playback": 35.94
+        },
+        {
+          "source": 31.4,
+          "playback": 36.84
+        },
+        {
+          "source": 36.2,
+          "playback": 42.29
+        },
+        {
+          "source": 40.2,
+          "playback": 46.29
+        },
+        {
+          "source": 42.6,
+          "playback": 48.89
+        },
+        {
+          "source": 43.0,
+          "playback": 49.29
+        },
+        {
+          "source": 46.4,
+          "playback": 53.77
+        },
+        {
+          "source": 47.0,
+          "playback": 54.370021
+        }
+      ]
+    }
+  }
+}

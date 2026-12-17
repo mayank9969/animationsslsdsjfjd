@@ -18,7 +18,7 @@ export const hinglishSettings: SceneSettings = {
   keyLight: { color: 0xffe2b8, intensity: 95 },
   fillLight: { color: 0xcfe3ff, intensity: 0.65 },
   seatLabel: 'COACH B3 · BERTH 24',
-  poll: { title: 'SEAT SQUATTER KA FINE', a: 'A — 100% VALID', b: 'B — BRUTAL', start: 42.4 },
+  poll: { title: 'SEAT PE KABZA? FINE!', a: 'A — 100% VALID', b: 'B — BRUTAL', start: 42.4 },
   notes: [
     'Dialogue lengths were read aloud at a natural Hinglish pace (about 4.4 words/s for narration) and the shots were stretched to fit: total 48.0 s.',
     'Fine amount ₹1,000 is fictional story logic, not a verified railway rule.',
@@ -47,7 +47,7 @@ export const hinglishDialogue: DialogueCue[] = [
   { id: 'H09', track: 'leo', speaker: 'LEO VO', shot: 4, start: 28.1, end: 34.5, text: "Uncle ne bola 'main nahi hilunga, jo karna hai kar lo.' Toh maine behes nahi ki. Phone nikaala, RailMadad app kholi, aur bina ticket lower berth squatting ki complaint daal di." },
   { id: 'H10', track: 'leo', speaker: 'LEO VO', shot: 5, start: 35.0, end: 41.0, text: 'Agle station pe TTE do police walo ke sath coach mein ghus gaya. Hazaar rupaye ka fine lagaya aur uncle ko apna pachaas kilo ka bag leke upar chadha diya.' },
   { id: 'H11', track: 'bunty', speaker: 'BUNTY', shot: 6, start: 43.0, end: 44.6, text: 'Ghutne sambhal ke Usain Bolt uncle!', note: 'looking up at Uncle' },
-  { id: 'H12', track: 'leo', speaker: 'LEO VO', shot: 6, start: 44.9, end: 47.5, text: 'Seat squatter ko train mein expose karna valid tha ya brutal?', note: 'poll question' },
+  { id: 'H12', track: 'leo', speaker: 'LEO VO', shot: 6, start: 44.9, end: 47.5, text: 'Seat pe kabza karke baithe uncle ki complaint karna sahi tha ya kuch zyada ho gaya?', note: 'poll question' },
   { id: 'H13', track: 'official', speaker: 'TTE', shot: 5, start: 38.2, end: 39.4, enabled: false, text: 'Coach B3, berth chaubees. Yeh seat inki hai.', note: 'OPTIONAL diegetic line — disabled because it overlaps Leo VO H10' },
 ];
 

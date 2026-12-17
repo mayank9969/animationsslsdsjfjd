@@ -1,5 +1,10 @@
 import JSZip from 'jszip';
+import { BlobSource, BufferTarget, Conversion, Input, MP4, Mp4OutputFormat, Output, Quality, WEBM, canEncodeAudio, canEncodeVideo } from 'mediabunny';
 import { DialogueCue, SceneSettings, SfxCue, ShotMarker, Cut } from './stage';
+import rawVoiceSync from '../data/voiceSync.json';
+import type { CharacterTrack, VoiceSyncManifest, VoiceVersion } from './voiceSync';
+
+const syncedVoiceData = rawVoiceSync as VoiceSyncManifest;
 
 /* ------------------------------------------------------------------ subtitles / cue sheets */
 const ts = (t: number, comma: boolean) => {
@@ -18,13 +23,13 @@ export const markersCSV = (shots: ShotMarker[], cuts: Cut[]) =>
   shots.map((s) => ['shot', s.shot, s.shot, JSON.stringify(s.title), s.start, s.end, Math.round(s.start * 30), Math.round(s.end * 30)].join(',')).join('\n') + '\n' +
   cuts.map((c) => ['cut', c.id, c.shot, JSON.stringify(c.label), c.start, c.end, Math.round(c.start * 30), Math.round(c.end * 30)].join(',')).join('\n');
 
-export function download(name: string, data: Blob | string, type = 'text/plain') {
+export function download(name: string, data: Blob | string, type = 'text/plain', revokeAfterMs = 4000) {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setTimeout(() => URL.revokeObjectURL(a.href), revokeAfterMs);
 }
 export const canvasBlob = (c: HTMLCanvasElement) => new Promise<Blob>((res) => c.toBlob((b) => res(b!), 'image/png'));
 
@@ -48,13 +53,27 @@ export function addVersionFiles(zip: JSZip, folder: string, b: VersionBundle) {
   f.file('shot_markers.json', JSON.stringify({ shots: b.shots, cuts: b.cuts }, null, 2));
 }
 
+/** Add the six clean, pre-synced mono voice WAVs to an audio/source handoff ZIP. */
+export async function addSyncedVoiceFiles(zip: JSZip, destination = 'voice-stems') {
+  for (const version of ['hinglish', 'english'] as const) {
+    for (const [track, asset] of Object.entries(syncedVoiceData.versions[version].tracks)) {
+      const url = new URL(`${import.meta.env.BASE_URL}${asset}`, window.location.href);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Could not add voice stem to ZIP (${response.status}): ${asset}`);
+      zip.file(`${destination}/${version}-${track}.wav`, await response.arrayBuffer());
+    }
+  }
+  zip.file(`${destination}/voice_sync.json`, JSON.stringify(syncedVoiceData, null, 2));
+}
+
 /** Zip of the complete editable source + data handoff files */
 export async function sourceZip(bundles: Record<string, VersionBundle>) {
   const zip = new JSZip();
-  const files = import.meta.glob(['/src/**/*.{ts,tsx,css}', '/index.html', '/package.json', '/vite.config.ts', '/tsconfig.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  const files = import.meta.glob(['/src/**/*.{ts,tsx,css,json}', '/index.html', '/package.json', '/vite.config.ts', '/tsconfig.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
   for (const [path, txt] of Object.entries(files)) zip.file(path.replace(/^\//, ''), txt);
   for (const [k, b] of Object.entries(bundles)) addVersionFiles(zip, `handoff/${k}`, b);
-  zip.file('README.md', `# Roblox-style Train/Plane Short — editable source\n\nnpm install && npm run dev\n\n- src/engine: avatar rig, props, environments, choreography (hinglishScene.ts / englishScene.ts)\n- src/data: dialogue, SFX, shot markers and scene settings per version\n- handoff/: subtitles (SRT/VTT), dialogue + SFX timing (CSV/JSON), shot markers\n- Time is deterministic: pose = f(frame / 30). Use the Export tab for stills, PNG sequences and WebM.\n`);
+  await addSyncedVoiceFiles(zip, 'public/voice-stems');
+  zip.file('README.md', `# Roblox-style Train/Plane Short — editable source\n\nnpm install && npm run dev\n\n- src/engine: avatar rig, props, environments, choreography (hinglishScene.ts / englishScene.ts)\n- src/data: dialogue, SFX, shot markers, scene settings and the voice timing map\n- public/voice-stems: six clean 48 kHz mono character WAVs used by the preview\n- handoff/: subtitles (SRT/VTT), dialogue + SFX timing (CSV/JSON), shot markers\n- Dialogue is never time-stretched: the animation follows the piecewise voice sync map.\n- Time is deterministic: pose = f(frame / 30). Use the persistent MP4 download controls for separate language renders, and the Export tab for stills and PNG sequences.\n`);
   return zip.generateAsync({ type: 'blob' });
 }
 
@@ -69,6 +88,7 @@ export class AudioEngine {
   vol: Record<string, number> = { leo: 1, uncle: 1, bunty: 1, official: 1, ambience: 0.8, sfx: 0.9, music: 0.8 };
   mute: Record<string, boolean> = { ambience: false, sfx: false, music: false, leo: false, uncle: false, bunty: false, official: false };
   voices = new Map<string, AudioBuffer>();
+  syncedVoices = new Map<string, AudioBuffer>();
   live: AudioScheduledSourceNode[] = [];
   noise!: AudioBuffer;
   ensure() {
@@ -88,6 +108,28 @@ export class AudioEngine {
   async loadVoice(id: string, file: File) {
     const c = this.ensure();
     this.voices.set(id, await c.decodeAudioData(await file.arrayBuffer()));
+  }
+  async loadSyncedVoice(version: VoiceVersion, track: CharacterTrack, url: string) {
+    const key = `${version}:${track}`;
+    if (this.syncedVoices.has(key)) return;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Could not load voice stem (${response.status}): ${url}`);
+    const c = this.ensure();
+    this.syncedVoices.set(key, await c.decodeAudioData(await response.arrayBuffer()));
+  }
+  createRecordingAudio() {
+    const destination = this.ensure().createMediaStreamDestination();
+    this.master.connect(destination);
+    let connected = true;
+    return {
+      stream: destination.stream,
+      disconnect: () => {
+        if (!connected) return;
+        connected = false;
+        this.master.disconnect(destination);
+        destination.stream.getTracks().forEach((track) => track.stop());
+      },
+    };
   }
   stop() { this.live.forEach((n) => { try { n.stop(); } catch { /* already stopped */ } }); this.live = []; }
   private n(src: AudioScheduledSourceNode) { this.live.push(src); return src; }
@@ -147,7 +189,7 @@ export class AudioEngine {
     }
   }
   /** start playback from t0 seconds */
-  play(t0: number, dur: number, bpm: number, sfx: SfxCue[], dlg: DialogueCue[]) {
+  play(t0: number, dur: number, bpm: number, sfx: SfxCue[], dlg: DialogueCue[], syncedVersion?: VoiceVersion) {
     const c = this.ensure();
     if (c.state === 'suspended') c.resume();
     this.stop();
@@ -171,7 +213,19 @@ export class AudioEngine {
         this.noiseBurst(g, at(t + step / 2), 0.05, bt.vol * 0.25, 7000, 1, 'highpass');
       }
     }
+    if (syncedVersion) {
+      for (const track of ['leo', 'uncle', 'bunty'] as const) {
+        const buf = this.syncedVoices.get(`${syncedVersion}:${track}`);
+        const remaining = buf ? Math.min(buf.duration - t0, dur - t0) : 0;
+        if (!buf || remaining <= 0) continue;
+        const source = this.n(c.createBufferSource()) as AudioBufferSourceNode;
+        source.buffer = buf;
+        source.connect(this.gains[track]!);
+        source.start(at(t0), t0, remaining);
+      }
+    }
     for (const d of dlg) {
+      if (syncedVersion && this.syncedVoices.has(`${syncedVersion}:${d.track}`)) continue;
       const buf = this.voices.get(d.id);
       if (!buf || d.enabled === false || d.start + buf.duration < t0) continue;
       const s = this.n(c.createBufferSource()) as AudioBufferSourceNode;
@@ -182,13 +236,135 @@ export class AudioEngine {
   }
 }
 
-/* ------------------------------------------------------------------ real-time WebM recording (manual) */
-export function recordCanvas(canvas: HTMLCanvasElement, fps = 30, bitrate = 16_000_000) {
+/* ------------------------------------------------------------------ real-time video recording + MP4 packaging */
+const webmMimeTypes = (includeAudio: boolean) => includeAudio
+  ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+  : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+
+export function nativeMp4MimeType(includeAudio: boolean) {
+  if (typeof MediaRecorder === 'undefined') return null;
+  const candidates = includeAudio
+    ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4']
+    : ['video/mp4;codecs=avc1', 'video/mp4'];
+  return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? null;
+}
+
+export async function assertMp4ExportSupport(width: number, height: number, includeAudio: boolean) {
+  if (typeof MediaRecorder === 'undefined' || typeof HTMLCanvasElement === 'undefined' || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
+    throw new Error('This browser does not support canvas video recording');
+  }
+  const nativeMimeType = nativeMp4MimeType(includeAudio);
+  if (nativeMimeType) return { nativeMimeType };
+
+  if (!webmMimeTypes(includeAudio).some((type) => MediaRecorder.isTypeSupported(type))) {
+    throw new Error('This browser cannot record a temporary video for MP4 export');
+  }
+  const videoSupported = await canEncodeVideo('avc', { width, height, frameRate: 30, quality: new Quality('medium') });
+  if (!videoSupported) {
+    throw new Error(`This browser/device cannot encode H.264 MP4 at ${width}×${height}. Choose a smaller export size or use a browser with WebCodecs support.`);
+  }
+  if (includeAudio) {
+    const audioSupported = await canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48_000, bitrate: 160_000 });
+    if (!audioSupported) throw new Error('This browser/device cannot encode AAC audio for MP4. Turn off sound preview for a silent MP4.');
+  }
+  return { nativeMimeType: null };
+}
+
+export function recordCanvas(canvas: HTMLCanvasElement, fps = 30, bitrate = 16_000_000, audioStream?: MediaStream, preferredMimeType?: string | null) {
+  if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+    throw new Error('Canvas video recording is not supported in this browser');
+  }
   const stream = canvas.captureStream(fps);
-  const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm', videoBitsPerSecond: bitrate });
+  audioStream?.getAudioTracks().forEach((track) => stream.addTrack(track));
+  const mimeType = [preferredMimeType, ...webmMimeTypes(!!audioStream)].find((type) => type && MediaRecorder.isTypeSupported(type));
+  if (!mimeType) {
+    stream.getTracks().forEach((track) => track.stop());
+    throw new Error('This browser cannot record MP4 or a temporary WebM for MP4 export');
+  }
+  let rec: MediaRecorder;
+  try {
+    rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate, ...(audioStream ? { audioBitsPerSecond: 160_000 } : {}) });
+  } catch (error) {
+    stream.getTracks().forEach((track) => track.stop());
+    throw error;
+  }
+  const actualMimeType = rec.mimeType || mimeType;
   const chunks: BlobPart[] = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  const done = new Promise<Blob>((res) => (rec.onstop = () => res(new Blob(chunks, { type: 'video/webm' }))));
+  const done = new Promise<Blob>((res, rej) => {
+    rec.onstop = () => {
+      const blob = new Blob(chunks, { type: actualMimeType });
+      stream.getTracks().forEach((track) => track.stop());
+      res(blob);
+    };
+    rec.onerror = () => rej(new Error('The browser failed to record the video'));
+  });
   rec.start();
-  return { stop: () => rec.stop(), done };
+  return { mimeType: actualMimeType, stop: () => { if (rec.state !== 'inactive') rec.stop(); }, done };
+}
+
+export async function validateMp4Blob(blob: Blob, expected?: { width: number; height: number; duration: number; includeAudio: boolean }) {
+  const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+  const boxType = String.fromCharCode(...header.subarray(4, 8));
+  if (!blob.type.toLowerCase().startsWith('video/mp4') || boxType !== 'ftyp') {
+    throw new Error('The encoder output did not pass MP4 format verification; no file was downloaded');
+  }
+
+  const input = new Input({ source: new BlobSource(blob), formats: [MP4] });
+  try {
+    const format = await input.getFormat();
+    const [videoTracks, audioTracks] = await Promise.all([input.getVideoTracks(), input.getAudioTracks()]);
+    const video = videoTracks[0];
+    if (format.mimeType !== 'video/mp4' || !video) throw new Error('The MP4 file has no readable video track');
+    if (expected) {
+      const [width, height, duration] = await Promise.all([
+        video.getCodedWidth(),
+        video.getCodedHeight(),
+        video.computeDuration(),
+      ]);
+      if (width !== expected.width || height !== expected.height) {
+        throw new Error(`MP4 size verification failed (${width}×${height}, expected ${expected.width}×${expected.height})`);
+      }
+      const durationTolerance = Math.max(2, expected.duration * 0.08);
+      if (duration < expected.duration - durationTolerance) {
+        throw new Error(`MP4 duration verification failed (${duration.toFixed(1)}s, expected about ${expected.duration.toFixed(1)}s)`);
+      }
+      if (expected.includeAudio) {
+        const audio = audioTracks[0];
+        if (!audio) throw new Error('The MP4 file has no audio track although mixer audio was enabled');
+        const audioDuration = await audio.computeDuration();
+        if (audioDuration < expected.duration * 0.85) {
+          throw new Error(`MP4 audio verification failed (${audioDuration.toFixed(1)}s, expected about ${expected.duration.toFixed(1)}s)`);
+        }
+      }
+    }
+  } finally {
+    input.dispose();
+  }
+}
+
+export async function transcodeWebmToMp4(webm: Blob, includeAudio: boolean, onProgress?: (progress: number) => void) {
+  const input = new Input({ source: new BlobSource(webm), formats: [WEBM] });
+  const target = new BufferTarget();
+  const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target });
+  try {
+    const conversion = await Conversion.init({
+      input,
+      output,
+      tracks: 'primary',
+      video: { codec: 'avc', quality: new Quality('medium'), forceTranscode: true },
+      audio: includeAudio ? { codec: 'aac', bitrate: 160_000, forceTranscode: true } : { discard: true },
+      showWarnings: false,
+    });
+    if (!conversion.isValid) {
+      const reasons = conversion.discardedTracks.map(({ reason }) => reason).join(', ');
+      throw new Error(`Could not prepare the MP4 tracks${reasons ? ` (${reasons})` : ''}`);
+    }
+    conversion.onProgress = (progress) => onProgress?.(progress);
+    await conversion.execute();
+    if (!target.buffer) throw new Error('The MP4 encoder returned no data');
+    return new Blob([target.buffer], { type: 'video/mp4' });
+  } finally {
+    input.dispose();
+  }
 }
