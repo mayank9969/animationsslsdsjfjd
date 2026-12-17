@@ -177,15 +177,15 @@ export default function App() {
     download(`${version}_frames_${a}-${b}_${w}x${h}.zip`, await zip.generateAsync({ type: 'blob', compression: 'STORE' }));
     setStatus('PNG sequence saved. Encode: ffmpeg -framerate 30 -i frame_%04d.png -c:v libx264 -pix_fmt yuv420p out.mp4'); draw();
   };
-  const exportVersionVideo = async (targetVersion: Version) => {
+  const exportVersionVideo = async (targetVersion: Version, targetFps: (typeof EXPORT_FPS_OPTIONS)[number] = exportFps) => {
     if (renderingVersion) return;
     const label = targetVersion === 'hinglish' ? 'Hinglish · Train' : 'English · Airplane';
     const targetData = data[targetVersion];
     const targetTiming = voiceSync.versions[targetVersion];
     const targetScene = mapSceneToPlayback(targetVersion, targetData);
-    const frameCount = Math.round(targetTiming.duration * exportFps);
+    const frameCount = Math.round(targetTiming.duration * targetFps);
     const pixelRatio = (w * h) / (1440 * 2560);
-    const videoBitrate = Math.max(5_000_000, Math.min(48_000_000, Math.round(36_000_000 * pixelRatio * (exportFps / 60))));
+    const videoBitrate = Math.max(5_000_000, Math.min(48_000_000, Math.round(36_000_000 * pixelRatio * (targetFps / 60))));
     let recorder: ReturnType<typeof recordCanvas> | null = null;
     let preflightRecorder: ReturnType<typeof recordCanvas> | null = null;
     let recordingAudio: { stream: MediaStream; disconnect: () => void } | null = null;
@@ -196,10 +196,10 @@ export default function App() {
     setRenderingVersion(targetVersion);
     setPlaying(false);
     audio.current.stop();
-    setStatus(`Checking ${label} MP4 export support for ${w}×${h} at ${exportFps} fps…`);
+    setStatus(`Checking ${label} MP4 export support for ${w}×${h} at ${targetFps} fps…`);
 
     try {
-      const { nativeMimeType } = await assertMp4ExportSupport(w, h, sound, exportFps);
+      const { nativeMimeType } = await assertMp4ExportSupport(w, h, sound, targetFps);
       if (sound) {
         const context = audio.current.ensure();
         if (context.state === 'suspended') await context.resume();
@@ -219,15 +219,15 @@ export default function App() {
       const exportOverlay = { captions, poll, flashback: false };
       renderPlayer.size(w, h);
       const renderFrame = (frameIndex: number) => {
-        const authoredTime = playbackToSource(targetVersion, frameIndex / exportFps);
+        const authoredTime = playbackToSource(targetVersion, frameIndex / targetFps);
         renderPlayer!.compositeInto(
           targetVersion, authoredTime, targetData.dlg, targetData.settings, w, h,
           exportOverlay, videoContext, overlayContext,
         );
       };
       renderFrame(0);
-      setStatus(`Testing ${label} capture at ${w}×${h} and ${exportFps} fps…`);
-      preflightRecorder = recordCanvas(videoCanvas, exportFps, videoBitrate, undefined, nativeMimeType);
+      setStatus(`Testing ${label} capture at ${w}×${h} and ${targetFps} fps…`);
+      preflightRecorder = recordCanvas(videoCanvas, targetFps, videoBitrate, undefined, nativeMimeType);
       void preflightRecorder.done.catch(() => undefined);
       const preflightDuration = 2;
       const preflightStartedAt = performance.now();
@@ -236,7 +236,7 @@ export default function App() {
         const renderProbeFrame = () => {
           const elapsed = (performance.now() - preflightStartedAt) / 1000;
           if (elapsed >= preflightDuration) { resolve(); return; }
-          const frameIndex = Math.min(frameCount - 1, Math.floor(elapsed * exportFps));
+          const frameIndex = Math.min(frameCount - 1, Math.floor(elapsed * targetFps));
           if (frameIndex !== lastProbeFrame) {
             lastProbeFrame = frameIndex;
             try {
@@ -254,19 +254,19 @@ export default function App() {
       const capturedPreflight = await preflightRecorder.done;
       const preflightMp4 = preflightRecorder.mimeType.toLowerCase().startsWith('video/mp4')
         ? capturedPreflight
-        : await transcodeWebmToMp4(capturedPreflight, false, exportFps, videoBitrate);
+        : await transcodeWebmToMp4(capturedPreflight, false, targetFps, videoBitrate);
       preflightRecorder = null;
       try {
         await validateMp4Blob(preflightMp4, {
-          width: w, height: h, duration: preflightDuration, frameRate: exportFps, includeAudio: false,
+          width: w, height: h, duration: preflightDuration, frameRate: targetFps, includeAudio: false,
         });
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
-        throw new Error(`The 2-second ${exportFps} fps capture test failed (${reason}); the full MP4 render was cancelled. Try 1080 × 1920 or 30 fps, or use a faster GPU`);
+        throw new Error(`The 2-second ${targetFps} fps capture test failed (${reason}); the full MP4 render was cancelled. Try 1080 × 1920 or 30 fps, or use a faster GPU`);
       }
-      setStatus(`Capture test passed at ${exportFps} fps. Rendering full ${label} MP4…`);
+      setStatus(`Capture test passed at ${targetFps} fps. Rendering full ${label} MP4…`);
       renderFrame(0);
-      recorder = recordCanvas(videoCanvas, exportFps, videoBitrate, recordingAudio?.stream, nativeMimeType);
+      recorder = recordCanvas(videoCanvas, targetFps, videoBitrate, recordingAudio?.stream, nativeMimeType);
       void recorder.done.catch(() => undefined);
       const startedAt = performance.now();
       if (sound) audio.current.play(0, targetTiming.duration, targetData.settings.bpm, targetScene.sfx, targetData.dlg, targetVersion);
@@ -274,13 +274,13 @@ export default function App() {
       await new Promise<void>((resolve, reject) => {
         let lastFrame = -1;
         const renderNextFrame = () => {
-          const frameIndex = Math.floor(((performance.now() - startedAt) / 1000) * exportFps);
+          const frameIndex = Math.floor(((performance.now() - startedAt) / 1000) * targetFps);
           if (frameIndex >= frameCount) { resolve(); return; }
           if (frameIndex !== lastFrame) {
             lastFrame = frameIndex;
             try {
               renderFrame(frameIndex);
-              if (frameIndex % exportFps === 0) setStatus(`Recording ${label} MP4: ${frameIndex + 1}/${frameCount} frames at ${exportFps} fps…`);
+              if (frameIndex % targetFps === 0) setStatus(`Recording ${label} MP4: ${frameIndex + 1}/${frameCount} frames at ${targetFps} fps…`);
             } catch (error) {
               reject(error);
               return;
@@ -296,15 +296,15 @@ export default function App() {
       const capturedVideo = await recorder.done;
       const mp4 = recorder.mimeType.toLowerCase().startsWith('video/mp4')
         ? capturedVideo
-        : await transcodeWebmToMp4(capturedVideo, sound, exportFps, videoBitrate, (progress) => {
-          setStatus(`Converting ${label} to ${exportFps} fps MP4: ${Math.round(progress * 100)}%…`);
+        : await transcodeWebmToMp4(capturedVideo, sound, targetFps, videoBitrate, (progress) => {
+          setStatus(`Converting ${label} to ${targetFps} fps MP4: ${Math.round(progress * 100)}%…`);
         });
       setStatus(`Verifying ${label} MP4 size, duration, frame rate and audio…`);
       const verified = await validateMp4Blob(mp4, {
-        width: w, height: h, duration: targetTiming.duration, frameRate: exportFps, includeAudio: sound,
+        width: w, height: h, duration: targetTiming.duration, frameRate: targetFps, includeAudio: sound,
       });
-      download(`${targetVersion}_${w}x${h}_${exportFps}fps.mp4`, mp4, 'video/mp4', 60_000);
-      const frameRateNote = `measured ${verified.frameRate.toFixed(1)} fps (target ${exportFps} fps)`;
+      download(`${targetVersion}_${w}x${h}_${targetFps}fps.mp4`, mp4, 'video/mp4', 60_000);
+      const frameRateNote = `measured ${verified.frameRate.toFixed(1)} fps (target ${targetFps} fps)`;
       const audioNote = sound
         ? ` Mixer audio track included (${verified.audioDuration?.toFixed(1)}s).`
         : ' Silent export.';
@@ -389,15 +389,25 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-sm font-semibold text-zinc-100">Rendered MP4 downloads</h2>
-            <p className="text-xs text-zinc-400">Separate Hinglish and English files · {size === '1440x2560' ? '2K portrait · ' : ''}{w} × {h} · {exportFps} fps target · {sound ? 'mixer audio on' : 'silent export'}</p>
+            <p className="text-xs text-zinc-400">Separate Hinglish and English files · {size === '1440x2560' ? '2K portrait · ' : ''}{w} × {h} · 30/60 fps options · {sound ? 'mixer audio on' : 'silent export'}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className={`${btnOn} px-4 py-2`} aria-label="Render and download Hinglish as a separate MP4" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish')}>
-              {renderingVersion === 'hinglish' ? 'Rendering Hinglish MP4…' : '⬇ Hinglish MP4'}
+            <button className={`${btnOn} px-4 py-2`} aria-label={`Render and download Hinglish MP4 at ${exportFps} fps`} disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish')}>
+              {renderingVersion === 'hinglish' ? 'Rendering Hinglish MP4…' : `⬇ Hinglish MP4 · ${exportFps} fps`}
             </button>
-            <button className={`${btnOn} px-4 py-2`} aria-label="Render and download English as a separate MP4" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('english')}>
-              {renderingVersion === 'english' ? 'Rendering English MP4…' : '⬇ English MP4'}
+            <button className={`${btnOn} px-4 py-2`} aria-label={`Render and download English MP4 at ${exportFps} fps`} disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('english')}>
+              {renderingVersion === 'english' ? 'Rendering English MP4…' : `⬇ English MP4 · ${exportFps} fps`}
             </button>
+            {exportFps !== 30 && (
+              <>
+                <button className={`${btn} px-4 py-2`} aria-label="Render and download Hinglish MP4 at 30 fps" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('hinglish', 30)}>
+                  {renderingVersion === 'hinglish' ? 'Rendering Hinglish MP4…' : '⬇ Hinglish MP4 · 30 fps'}
+                </button>
+                <button className={`${btn} px-4 py-2`} aria-label="Render and download English MP4 at 30 fps" disabled={!ready || renderingVersion !== null} onClick={() => void exportVersionVideo('english', 30)}>
+                  {renderingVersion === 'english' ? 'Rendering English MP4…' : '⬇ English MP4 · 30 fps'}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -547,7 +557,7 @@ export default function App() {
                   <button className={btn} disabled={renderingVersion !== null} onClick={exportSeq}>Export PNG sequence (ZIP)</button>
                 </div>
                 <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-zinc-300">
-                  The separate MP4 buttons stay visible above the editor. Default is 2K portrait (1440 × 2560) at 60 fps with mixer audio when Sound preview is on. Reused canvases reduce render overhead. A two-second capture test checks whether this device can sustain the selected frame rate before the full render; the final MP4 is then checked for dimensions, duration, audio and measured fps. Exports below 85% of the fps target are rejected instead of downloaded. If a test fails, try 1080 × 1920 or 30 fps. Unsupported devices report an error rather than downloading WebM.
+                  The separate MP4 buttons stay visible above the editor. Default is 2K portrait (1440 × 2560) at 60 fps with mixer audio when Sound preview is on. With 60 fps selected, dedicated 30 fps download buttons are shown for both languages; choose 30 fps in the Export tab to make the main buttons 30 fps instead. Reused canvases reduce render overhead. A two-second capture test checks whether this device can sustain the selected frame rate before the full render; the final MP4 is then checked for dimensions, duration, audio and measured fps. Exports below 85% of the fps target are rejected instead of downloaded. If a test fails, try 1080 × 1920 or 30 fps. Unsupported devices report an error rather than downloading WebM.
                 </div>
                 <div className="flex flex-wrap gap-2 border-t border-zinc-800 pt-3">
                   <button className={btn} onClick={() => download(`${version}.srt`, toSRT(view.dlg))}>Subtitles .srt</button>
