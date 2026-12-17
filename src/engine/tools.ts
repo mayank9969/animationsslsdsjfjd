@@ -317,31 +317,42 @@ export async function validateMp4Blob(blob: Blob, expected?: { width: number; he
     const video = videoTracks[0];
     if (format.mimeType !== 'video/mp4' || !video) throw new Error('The MP4 file has no readable video track');
     let measuredFrameRate = 0;
+    let width = 0;
+    let height = 0;
+    let duration = 0;
+    let audioDuration: number | undefined;
     if (expected) {
-      const [width, height, duration, packetStats] = await Promise.all([
+      const [codedWidth, codedHeight, videoDuration, packetStats] = await Promise.all([
         video.getCodedWidth(),
         video.getCodedHeight(),
         video.computeDuration(),
         video.computePacketStats(),
       ]);
-      if (width !== expected.width || height !== expected.height) {
-        throw new Error(`MP4 size verification failed (${width}×${height}, expected ${expected.width}×${expected.height})`);
-      }
-      const durationTolerance = Math.max(2, expected.duration * 0.08);
-      if (duration < expected.duration - durationTolerance) {
-        throw new Error(`MP4 duration verification failed (${duration.toFixed(1)}s, expected about ${expected.duration.toFixed(1)}s)`);
-      }
+      width = codedWidth;
+      height = codedHeight;
+      duration = videoDuration;
       measuredFrameRate = Number.isFinite(packetStats.averagePacketRate) ? packetStats.averagePacketRate : 0;
+      if (width !== expected.width || height !== expected.height) {
+        throw new Error(`MP4 size verification failed (${width}×${height}, expected ${expected.width}×${expected.height}); no file was downloaded`);
+      }
+      if (expected.frameRate && measuredFrameRate < expected.frameRate * 0.85) {
+        const minimumFrameRate = (expected.frameRate * 0.85).toFixed(1);
+        throw new Error(`MP4 frame-rate verification failed (${measuredFrameRate.toFixed(1)} fps; expected at least ${minimumFrameRate} fps for the ${expected.frameRate} fps target). No file was downloaded. Try a lower resolution or 30 fps, or use a faster GPU`);
+      }
+      const durationTolerance = Math.max(0.5, expected.duration * 0.08);
+      if (duration < expected.duration - durationTolerance) {
+        throw new Error(`MP4 duration verification failed (${duration.toFixed(1)}s, expected about ${expected.duration.toFixed(1)}s); no file was downloaded`);
+      }
       if (expected.includeAudio) {
         const audio = audioTracks[0];
-        if (!audio) throw new Error('The MP4 file has no audio track although mixer audio was enabled');
-        const audioDuration = await audio.computeDuration();
+        if (!audio) throw new Error('The MP4 file has no audio track although mixer audio was enabled; no file was downloaded');
+        audioDuration = await audio.computeDuration();
         if (audioDuration < expected.duration * 0.85) {
-          throw new Error(`MP4 audio verification failed (${audioDuration.toFixed(1)}s, expected about ${expected.duration.toFixed(1)}s)`);
+          throw new Error(`MP4 audio verification failed (${audioDuration.toFixed(1)}s, expected about ${expected.duration.toFixed(1)}s); no file was downloaded`);
         }
       }
     }
-    return { frameRate: measuredFrameRate };
+    return { width, height, duration, frameRate: measuredFrameRate, audioDuration };
   } finally {
     input.dispose();
   }

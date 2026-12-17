@@ -187,9 +187,11 @@ export default function App() {
     const pixelRatio = (w * h) / (1440 * 2560);
     const videoBitrate = Math.max(5_000_000, Math.min(48_000_000, Math.round(36_000_000 * pixelRatio * (exportFps / 60))));
     let recorder: ReturnType<typeof recordCanvas> | null = null;
+    let preflightRecorder: ReturnType<typeof recordCanvas> | null = null;
     let recordingAudio: { stream: MediaStream; disconnect: () => void } | null = null;
     let renderPlayer: Player | null = null;
     let rafId = 0;
+    let preflightRafId = 0;
 
     setRenderingVersion(targetVersion);
     setPlaying(false);
@@ -223,6 +225,46 @@ export default function App() {
           exportOverlay, videoContext, overlayContext,
         );
       };
+      renderFrame(0);
+      setStatus(`Testing ${label} capture at ${w}×${h} and ${exportFps} fps…`);
+      preflightRecorder = recordCanvas(videoCanvas, exportFps, videoBitrate, undefined, nativeMimeType);
+      void preflightRecorder.done.catch(() => undefined);
+      const preflightDuration = 2;
+      const preflightStartedAt = performance.now();
+      await new Promise<void>((resolve, reject) => {
+        let lastProbeFrame = -1;
+        const renderProbeFrame = () => {
+          const elapsed = (performance.now() - preflightStartedAt) / 1000;
+          if (elapsed >= preflightDuration) { resolve(); return; }
+          const frameIndex = Math.min(frameCount - 1, Math.floor(elapsed * exportFps));
+          if (frameIndex !== lastProbeFrame) {
+            lastProbeFrame = frameIndex;
+            try {
+              renderFrame(frameIndex);
+            } catch (error) {
+              reject(error);
+              return;
+            }
+          }
+          preflightRafId = requestAnimationFrame(renderProbeFrame);
+        };
+        renderProbeFrame();
+      });
+      preflightRecorder.stop();
+      const capturedPreflight = await preflightRecorder.done;
+      const preflightMp4 = preflightRecorder.mimeType.toLowerCase().startsWith('video/mp4')
+        ? capturedPreflight
+        : await transcodeWebmToMp4(capturedPreflight, false, exportFps, videoBitrate);
+      preflightRecorder = null;
+      try {
+        await validateMp4Blob(preflightMp4, {
+          width: w, height: h, duration: preflightDuration, frameRate: exportFps, includeAudio: false,
+        });
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        throw new Error(`The 2-second ${exportFps} fps capture test failed (${reason}); the full MP4 render was cancelled. Try 1080 × 1920 or 30 fps, or use a faster GPU`);
+      }
+      setStatus(`Capture test passed at ${exportFps} fps. Rendering full ${label} MP4…`);
       renderFrame(0);
       recorder = recordCanvas(videoCanvas, exportFps, videoBitrate, recordingAudio?.stream, nativeMimeType);
       void recorder.done.catch(() => undefined);
@@ -262,13 +304,16 @@ export default function App() {
         width: w, height: h, duration: targetTiming.duration, frameRate: exportFps, includeAudio: sound,
       });
       download(`${targetVersion}_${w}x${h}_${exportFps}fps.mp4`, mp4, 'video/mp4', 60_000);
-      const frameRateNote = verified.frameRate < exportFps * 0.85
-        ? `Captured about ${verified.frameRate.toFixed(1)} fps, below the ${exportFps} fps target; try a lower resolution or faster GPU.`
-        : `Verified about ${Math.round(verified.frameRate)} fps.`;
-      setStatus(`${label} MP4 downloaded at ${w}×${h}. ${frameRateNote}${sound ? ' Mixer audio track included.' : ' Silent export.'}`);
+      const frameRateNote = `measured ${verified.frameRate.toFixed(1)} fps (target ${exportFps} fps)`;
+      const audioNote = sound
+        ? ` Mixer audio track included (${verified.audioDuration?.toFixed(1)}s).`
+        : ' Silent export.';
+      setStatus(`${label} MP4 downloaded and verified: ${verified.width}×${verified.height}, ${verified.duration.toFixed(1)}s, ${frameRateNote}.${audioNote}`);
     } catch (error) {
       if (rafId) cancelAnimationFrame(rafId);
+      if (preflightRafId) cancelAnimationFrame(preflightRafId);
       audio.current.stop();
+      preflightRecorder?.stop();
       recorder?.stop();
       const message = error instanceof Error ? error.message : String(error);
       setStatus(`${label} MP4 export failed: ${message}`);
@@ -502,7 +547,7 @@ export default function App() {
                   <button className={btn} disabled={renderingVersion !== null} onClick={exportSeq}>Export PNG sequence (ZIP)</button>
                 </div>
                 <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-zinc-300">
-                  The separate MP4 buttons stay visible above the editor. Default is 2K portrait (1440 × 2560) at 60 fps with mixer audio when Sound preview is on. Reused canvases reduce render overhead and the MP4 check reports the measured frame rate. Real-time capture still depends on your GPU; if the measured rate is below target, try 1080 × 1920 or 30 fps. Unsupported devices report an error rather than downloading WebM.
+                  The separate MP4 buttons stay visible above the editor. Default is 2K portrait (1440 × 2560) at 60 fps with mixer audio when Sound preview is on. Reused canvases reduce render overhead. A two-second capture test checks whether this device can sustain the selected frame rate before the full render; the final MP4 is then checked for dimensions, duration, audio and measured fps. Exports below 85% of the fps target are rejected instead of downloaded. If a test fails, try 1080 × 1920 or 30 fps. Unsupported devices report an error rather than downloading WebM.
                 </div>
                 <div className="flex flex-wrap gap-2 border-t border-zinc-800 pt-3">
                   <button className={btn} onClick={() => download(`${version}.srt`, toSRT(view.dlg))}>Subtitles .srt</button>
