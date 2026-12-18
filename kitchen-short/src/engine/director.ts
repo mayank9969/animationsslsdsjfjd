@@ -20,6 +20,17 @@ export class Director {
   private lastMode: Mode | "" = "";
   private lastDressed: boolean | null = null;
   private photo: HTMLCanvasElement | null = null;
+  private exportOverlayScene = new THREE.Scene();
+  private exportOverlayCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  private exportOverlayTexture: THREE.CanvasTexture | null = null;
+  private exportOverlayMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  private exportOverlayMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.exportOverlayMaterial);
   shotName = "";
 
   constructor(public canvas: HTMLCanvasElement) {
@@ -31,6 +42,9 @@ export class Director {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.0;
+    this.exportOverlayCamera.position.z = 1;
+    this.exportOverlayScene.add(this.exportOverlayMesh);
+    this.exportOverlayMesh.visible = false;
 
     const specs = { leo: LEO, bunty: BUNTY, gupta: GUPTA, tenant: TENANT };
     for (const k of WHO) {
@@ -102,7 +116,7 @@ export class Director {
     return new THREE.Vector3(pt[0] as number, pt[1] as number, pt[2] as number);
   }
 
-  render(t: number) {
+  render(t: number, overlay?: HTMLCanvasElement) {
     const { world: w, av, story } = this;
     t = clamp(t, 0, T.end + 0.5);
     const mode: Mode = t < T.s4 ? "evening" : "morning";
@@ -175,6 +189,27 @@ export class Director {
     w.fill.target.position.copy(look);
     w.setOpenBack(!!shot.open);
     this.renderer.render(w.scene, this.camera);
+    if (overlay) this.renderCanvasOverlay(overlay);
+    else this.exportOverlayMesh.visible = false;
+  }
+
+  private renderCanvasOverlay(canvas: HTMLCanvasElement) {
+    if (this.exportOverlayTexture?.image !== canvas) {
+      this.exportOverlayTexture?.dispose();
+      this.exportOverlayTexture = new THREE.CanvasTexture(canvas);
+      this.exportOverlayTexture.colorSpace = THREE.SRGBColorSpace;
+      this.exportOverlayMaterial.map = this.exportOverlayTexture;
+      this.exportOverlayMaterial.needsUpdate = true;
+    }
+    this.exportOverlayMesh.visible = true;
+    const autoClear = this.renderer.autoClear;
+    this.renderer.autoClear = false;
+    try {
+      this.renderer.clearDepth();
+      this.renderer.render(this.exportOverlayScene, this.exportOverlayCamera);
+    } finally {
+      this.renderer.autoClear = autoClear;
+    }
   }
 
   private makeCtx(t: number, P: Record<string, Pose>): Ctx {
@@ -205,7 +240,13 @@ export class Director {
   }
 
   /** real-time capture of the clean silent master (canvas only: no UI, captions or end card) */
-  async record(onProgress: (t: number) => void, signal: { stop: boolean }): Promise<Blob> {
+  async record(
+    onProgress: (t: number) => void,
+    signal: { stop: boolean },
+    options: { duration?: number; mapTime?: (time: number) => number } = {}
+  ): Promise<Blob> {
+    const duration = options.duration ?? T.end + 0.4;
+    const mapTime = options.mapTime ?? ((time: number) => Math.min(time, T.end));
     const stream = this.canvas.captureStream(30);
     const types = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
     const mime = types.find((m) => MediaRecorder.isTypeSupported(m)) ?? "video/webm";
@@ -218,9 +259,9 @@ export class Director {
     await new Promise<void>((resolve) => {
       const step = () => {
         const t = (performance.now() - t0) / 1000;
-        this.render(Math.min(t, T.end));
+        this.render(Math.min(mapTime(t), T.end));
         onProgress(t);
-        if (t < T.end + 0.4 && !signal.stop) requestAnimationFrame(step);
+        if (t < duration && !signal.stop) requestAnimationFrame(step);
         else resolve();
       };
       step();

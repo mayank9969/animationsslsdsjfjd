@@ -830,8 +830,8 @@ export class World {
     mk(0.32, 0.5, 0.05, "#d0342c", this.key, 0, 0.7, 0);
     s.add(this.key);
     // phone
-    mk(1.1, 2.2, 0.14, "#15151a", this.phone, 0, 0, 0);
-    this.phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 2.04), new THREE.MeshBasicMaterial({ color: "#fff" }));
+    mk(0.66, 1.32, 0.14, "#15151a", this.phone, 0, 0, 0);
+    this.phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 1.22), new THREE.MeshBasicMaterial({ color: "#fff" }));
     this.phoneScreen.position.z = 0.075;
     this.phone.add(this.phoneScreen);
     s.add(this.phone);
