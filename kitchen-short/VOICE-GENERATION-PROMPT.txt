@@ -8,7 +8,7 @@ Bunty — young adult male, mid-pitched, quicker and more animated than Leo, sha
 Gupta Ji / Henderson — middle-aged male, lower-mid pitch, self-important and dismissive, smooth sales pitch turning to genuine surprise. Keep the same character identity across languages.
 New tenant — adult male, mid-low pitch, measured and matter-of-fact, pleased at first then confused and irritated.
 
-Use natural independent performances for each language. Roman Hindi should sound like everyday Hinglish. English should sound like friends talking, with natural contractions. These are the source animation's exact cues, so flag any awkward wording for a separate approved rewrite instead of changing it silently.
+Use natural independent performances for each language. Roman Hindi should sound like everyday Hinglish. English should sound like friends talking, with natural contractions. Perform the lines conversationally. Henderson is smug and salesy, Bunty calls him out with dry sarcasm, and Leo stays calm. Keep insults specific to what just happened.
 
 
 
@@ -55,42 +55,41 @@ Fraud aadmi! Police complaint karunga tumhari!
 
 
 ENGLISH
-
-1a | GUPTA | 2.6–8.0s
-I need the keys by eight AM tomorrow. Corporate tenant just offered triple your rent on the spot!
+1a | HENDERSON | 2.6–8.0s
+Keys on the counter by eight tomorrow. I've got someone offering three times your rent.
 
 1b | LEO | 8.9–15.0s
-Henderson, our lease has a six-month guarantee. We spent three straight weeks turning this mold-infested basement into an actual home.
+We signed for six months, Henderson. We spent three weeks getting rid of the mold in this place.
 
 2a | BUNTY | 18.2–28.6s
-Forget the lease, Leo! Last winter when the sewer line backed up into the hallway, Henderson sent our calls straight to voicemail for two months! Now he sees modern marble and thinks he's a Beverly Hills broker?!
+Funny how you never showed up when the bathroom flooded. We called you for two months. Now you're giving tours like you built the place?
 
-2b | GUPTA | 29.2–38.6s
-Cry about it to the judge, kid! Check clause nine—any fixture installed inside this unit legally belongs to the landlord! Pull out a single drywall screw and I keep your entire deposit!
+2b | HENDERSON | 29.2–38.6s
+You wanna be smart? Read clause nine. Anything bolted down stays here. Pull out one screw and I'm keeping your deposit.
 
 3a | LEO | 46.6–52.8s
-Keep your deposit, Henderson. We won't touch a single screw. Bring your new tenant tomorrow morning at eight sharp.
+Relax, Henderson. We won't touch a screw. Bring them by at eight. You'll get the place just as you found it.
 
-3b | GUPTA | 53.2–56.7s
-Smart boy. Make sure the counters are wiped clean!
+3b | HENDERSON | 53.2–56.7s
+That's better. And wipe down those counters before you go.
 
-4a | GUPTA | 58.0–65.4s
-Wait until you see the finish, sir! Imported quartz island, European plug-in ambient lighting, open chef's concept! You saw the viral photos on the listing, right?
+4a | HENDERSON | 58.0–65.4s
+Now, take a look at this kitchen. Quartz island, custom cabinets, lighting all the way around. Just like the photos, right?
 
 4b | TENANT | 66.0–70.4s
-Yeah, the kitchen layout was the only reason I agreed to pay three thousand upfront.
+Yeah, the kitchen sold me. I've got the three grand ready.
 
-5a | GUPTA | 79.0–80.6s
-W-Where... what is this?!
+5a | HENDERSON | 79.0–80.6s
+What the... where'd everything go?
 
 5b | TENANT | 80.9–83.4s
 Where's the kitchen from the photos?
 
 6a | BUNTY | 84.5–86.2s
-It's moving out too!
+Kitchen's moving out too!
 
 6b | LEO | 89.0–96.4s
-Island was on heavy-duty wheels. Lights were plug-in. Cabinets were freestanding. We didn't touch a single screw. Enjoy your historic property, Henderson.
+The island's on wheels. The lights plug in, and the cabinets stand on their own. We didn't touch a screw. Enjoy the place, Henderson.
 
 6c | TENANT | 97.8–100.7s
-You scammer! I'm reporting your broker license!
+You wasted my time, Henderson!
