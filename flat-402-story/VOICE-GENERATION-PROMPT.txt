@@ -1,0 +1,75 @@
+FLAT 402 — VOICE GENERATION PROMPT
+
+Generate two separate dialogue sets, Hinglish and English, using the exact lines below. Use one consistent distinct voice per character across all lines and both languages. Speak like friends in a real conversation. Hinglish should use natural everyday Indian pronunciation and rhythm. English should sound natural and conversational, with no forced accent or formal delivery. No extra words, music, effects or narration.
+
+Export one clean WAV per line and language, 48 kHz mono if available. Name files <language>_<line-id>_<character>.wav. Place each line at its listed start time on the timeline. Preserve pauses and the brief interruption at 30.3 seconds. If a line cannot fit naturally, flag it rather than speeding it up excessively.
+
+VOICE DIRECTION
+LEO — Young adult male, warm medium-low register, steady and dry. Calm even when annoyed, clear consonants, short restrained pauses. Let the disbelief land without shouting.
+KABIR — Young adult male, medium register, initially nervous with a light stammer and quick breaths. Shift to smooth, confident and slightly smug after the reveal at 75.2 seconds.
+BUNTY — Young adult male, brighter mid-to-high register, quick, animated and teasing. Sound like a close friend calling someone out. Keep the punch lines crisp.
+RIYA — Young adult female, clear mid register, casual and defensive, then cool and decisive. Keep it conversational and cut off the first line as Bunty interrupts.
+GUARD — Adult male, lower register, firm and matter-of-fact, measured pace, professional security guard delivery without theatrical growling.
+SPEAKER — Adult front-desk operator, clear mid register, polite and efficient, subtle telephone coloration. Distinct from the guard.
+
+EXACT TIMED DIALOGUE
+
+leo1 | LEO | 5.4–11.8 s
+Hinglish: Meri jacket, meri girlfriend, aur mera sofa. Kabir, koi aur cheez bachi hai chori karne ke liye?
+English: My jacket, my couch, and my girlfriend. Kabir, was there anything left in this apartment to steal?
+
+kab1 | KABIR | 12.3–18.4 s
+Hinglish: L-Leo bhai... sun toh le pehle... hum bas college ke notes discuss kar rahe the kasam se!
+English: L-Leo, bro... wait... put the food down, we were literally just studying for finals, I swear!
+
+bun1 | BUNTY | 21.8–27.6 s
+Hinglish: Notes?! Andhere kamre mein AC 16 pe karke konsi revision chal rahi thi be rat?!
+English: Studying?! With the lights off and the AC on sixty degrees?! What chapter was that, unc?!
+
+riya1 | RIYA | 28.0–30.4 s
+Hinglish: Bunty drama band karo, it's not a big deal—
+English: Bunty, shut up, don't make this weird—
+
+bun2 | BUNTY | 30.3–35.6 s
+Hinglish: Tu toh chup hi reh! Tera syllabus hi alag chal raha hai!
+English: You don't get to speak! You’re studying an entirely different major right now!
+
+kab2 | KABIR | 37.0–43.9 s
+Hinglish: Leo bhai char saal ki dosti hai apni yaar! Police ya society ko mat bol, career khatam ho jayega mera!
+English: Leo, please, we’ve been boys for four years! Don't call building management, you'll ruin my college record!
+
+leo2 | LEO | 44.4–51.8 s
+Hinglish: Dosti? Pichle aath mahine se is flat ka chaalis hazaar rent mere account se jaa raha hai. Bunty, darwaaza khol.
+English: Boys? I paid twenty-five hundred dollars in rent out of my checking account every single month. Bunty, open the door.
+
+bun3 | BUNTY | 56.2–59.6 s
+Hinglish: Rickshaw stand niche hi hai unc, paidal nikal!
+English: Bus stop is across the street, champ. Start walking!
+
+leo3 | LEO | 63.0–68.6 s
+Hinglish: Tower A security? Flat 402 mein ek trespasser hai, immediate escort out—
+English: Front desk? Yeah, Flat 402. I have an unauthorized squatter refusing to leave the unit—
+
+sec1 | SPEAKER | 69.0–71.0 s
+Hinglish: Flat 402? Ek minute sir...
+English: Flat 402? One moment, sir...
+
+kab3 | KABIR | 77.4–80.6 s
+Hinglish: Speaker pe hi rehne de Leo. Mujhe bhi sunna hai.
+English: Keep it on speaker, Leo. I want to hear this too.
+
+leo4 | LEO | 81.0–82.8 s
+Hinglish: Awaaz kaise badal gayi teri?
+English: Where did your stutter go?
+
+kab4 | KABIR | 83.2–85.6 s
+Hinglish: Sun na... guard kya bol raha hai.
+English: Listen to the guard, hero.
+
+guard | GUARD | 90.2–101.0 s
+Hinglish: Mr. Leo? Riya ma'am ne subah aapka guest access remove kar diya tha. Flat ka naya lease Kabir sir ke naam pe transfer ho chuka hai. Please keycard chhod ke vacate kijiye.
+English: Mr. Leo? Miss Riya removed your guest extension this morning. The master lease transferred to Mr. Kabir Sharma at noon. Please leave your keycard and vacate the premises.
+
+riya2 | RIYA | 102.6–105.4 s
+Hinglish: Jacket waise Kabir pe zyada achhi lagti hai.
+English: The jacket looks better on him anyway.
