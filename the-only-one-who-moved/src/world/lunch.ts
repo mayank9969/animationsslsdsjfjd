@@ -3,7 +3,7 @@ import { Actor, ak, fk, type ActorSpec } from "../engine/actor";
 import { Character } from "../engine/character";
 import { clamp, lerp, seg, smooth, worldTime, type Key } from "../engine/math";
 import * as T from "./textures";
-import { box, cyl, makeBunty, makeLeo, plane, stdMat } from "./util";
+import { box, cyl, makeBen, makeLeo, plane, stdMat } from "./util";
 import type { StageScene } from "./types";
 
 export const LUNCH_FREEZE: [number, number] = [1.0, 8.1];
@@ -28,7 +28,7 @@ export class LunchScene implements StageScene {
   exposure = 1.0;
   actors: Actor[] = [];
   leo: Actor;
-  bunty: Actor;
+  ben: Actor;
   lt = 0;
   wt = 0;
   marker = new THREE.Group();
@@ -169,7 +169,7 @@ export class LunchScene implements StageScene {
     this.buildCarton(this.spare, "#4aa0d8", "APPLE");
     this.spare.position.set(0.5, TABLE_Y + 0.05, 0.12);
     G.add(this.spare);
-    // Bunty's carton
+    // Ben's carton
     this.buildCarton(this.carton, "#f0932b", "ORANGE", true);
     G.add(this.carton);
     // marker
@@ -298,7 +298,7 @@ export class LunchScene implements StageScene {
       [9.3, -0.15, 1.1, -0.3],
       [11, -0.15, 1.1, -0.3],
     ];
-    const buntySpec: ActorSpec = {
+    const benSpec: ActorSpec = {
       start: BUN_SEAT,
       yaw: [[0, Math.PI]],
       sit: [[0, 1]],
@@ -350,14 +350,14 @@ export class LunchScene implements StageScene {
       },
     };
     this.leo = new Actor("leoKid", makeLeo(true), leoSpec);
-    this.bunty = new Actor("buntyKid", makeBunty(true), buntySpec);
+    this.ben = new Actor("benKid", makeBen(true), benSpec);
     // set kid scale slightly bigger for arm reach
     this.leo.char.scale = 0.7;
     this.leo.char.body.scale.setScalar(0.7);
-    this.bunty.char.scale = 0.7;
-    this.bunty.char.body.scale.setScalar(0.7);
-    this.actors.push(this.leo, this.bunty);
-    G.add(this.leo.char.root, this.bunty.char.root);
+    this.ben.char.scale = 0.7;
+    this.ben.char.body.scale.setScalar(0.7);
+    this.actors.push(this.leo, this.ben);
+    G.add(this.leo.char.root, this.ben.char.root);
   }
 
   private makeTable(parent: THREE.Object3D, w: number, d: number, h: number, x: number, z: number, _r: number) {
@@ -456,9 +456,9 @@ export class LunchScene implements StageScene {
     const wt = worldTime(lt, [LUNCH_FREEZE]);
     this.wt = wt;
     const L = this.leo,
-      B = this.bunty;
+      B = this.ben;
 
-    // --- Bunty (world clock) ---
+    // --- Ben (world clock) ---
     B.sample(wt, lt);
     // carton is an animated prop on the world clock; both hands follow it
     this.poseCarton(wt);
@@ -549,7 +549,7 @@ export class LunchScene implements StageScene {
       sp.position.lerp(V(-0.0, 0.76, -0.2), u * 0.0 + 0);
     }
     L.apply(cam);
-    // Bunty's slide: hand pushes carton
+    // Ben's slide: hand pushes carton
     // --- drop (world clock) ---
     const d = this.dropOrigin!;
     const dp = this.dropPos;

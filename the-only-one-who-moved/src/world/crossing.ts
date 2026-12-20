@@ -3,7 +3,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { Actor, ak, fk, type ActorSpec } from "../engine/actor";
 import { smooth, seg, worldTime, type Key } from "../engine/math";
 import * as T from "./textures";
-import { box, cyl, makeBunty, makeLeo, makeStudent, plane, setTexRepeat, stdMat } from "./util";
+import { box, cyl, makeBen, makeLeo, makeStudent, plane, setTexRepeat, stdMat } from "./util";
 import type { StageScene } from "./types";
 
 export const CROSS_FREEZE: [number, number] = [1.5, 8.0];
@@ -25,7 +25,7 @@ export class CrossingScene implements StageScene {
   exposure = 1.0;
   actors: Actor[] = [];
   leo: Actor;
-  bunty: Actor;
+  ben: Actor;
   bus = new THREE.Group();
   wheels: THREE.Group[] = [];
   paper: THREE.Mesh;
@@ -392,7 +392,7 @@ export class CrossingScene implements StageScene {
       [4.0, 7.0, 1.4, 4.5],
       [4.6, 6.6, 1.4, 6.5],
     ];
-    const buntySpec: ActorSpec = {
+    const benSpec: ActorSpec = {
       start: [-0.4, 4.55],
       ground,
       rel: true,
@@ -439,8 +439,8 @@ export class CrossingScene implements StageScene {
       ],
     };
     this.leo = new Actor("leo", makeLeo(), leoSpec);
-    this.bunty = new Actor("bunty", makeBunty(), buntySpec);
-    this.actors.push(this.leo, this.bunty);
+    this.ben = new Actor("ben", makeBen(), benSpec);
+    this.actors.push(this.leo, this.ben);
     // background pedestrians (frozen by the world clock)
     const ped = (seed: number, x0: number, x1: number, z: number, t1: number, yaw: number) => {
       const c = makeStudent(seed);
@@ -455,7 +455,7 @@ export class CrossingScene implements StageScene {
       this.actors.push(e.a);
       G.add(e.a.char.root);
     }
-    G.add(this.leo.char.root, this.bunty.char.root);
+    G.add(this.leo.char.root, this.ben.char.root);
   }
 
   private buildBus() {
@@ -588,13 +588,13 @@ export class CrossingScene implements StageScene {
     this.paper.rotation.set(wt * 2.2 + 0.4, wt * 3.1, wt * 1.7 + 0.3);
     // actors
     this.leo.sample(ct, ct);
-    this.bunty.sample(ct, ct);
+    this.ben.sample(ct, ct);
     // tremor in Leo's raised hand after the second restore
     const tr = seg(ct, 8.9, 9.4);
     if (tr > 0) this.leo.pose.arms[1].tgt.x += Math.sin(ct * 55) * 0.008 * tr;
     this.leo.char.watchPulse = seg(ct, 1.42, 2.2) > 0 && seg(ct, 1.42, 2.2) < 1 ? seg(ct, 1.42, 2.2) : seg(ct, 7.92, 8.7) > 0 && seg(ct, 7.92, 8.7) < 1 ? seg(ct, 7.92, 8.7) : 0;
     this.leo.apply(cam);
-    this.bunty.apply(cam);
+    this.ben.apply(cam);
     for (const e of this.extras) {
       e.a.sample(wt, wt);
       e.a.apply(cam);

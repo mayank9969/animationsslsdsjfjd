@@ -1,4 +1,7 @@
-import { AMBIENCE, DIALOGUE, FROZEN_WINDOWS, SFX_BASE, type SfxCue, type SfxType } from "../story/story";
+import { AMBIENCE, DIALOGUE, dialogueEnd, FROZEN_WINDOWS, SFX_BASE, type SfxCue, type SfxType, type VoiceLanguage } from "../story/story";
+
+const SFX_MIX_GAIN = 0.2;
+const VOICE_MIX_GAIN = 1.15;
 
 const noiseCache = new WeakMap<BaseAudioContext, AudioBuffer>();
 function noiseBuf(ctx: BaseAudioContext) {
@@ -319,17 +322,53 @@ export function ambienceCues(): SfxCue[] {
 export class AudioEngine {
   ctx: AudioContext | null = null;
   master!: GainNode;
+  limiter!: DynamicsCompressorNode;
   sfxBus!: GainNode;
+  voiceBus!: GainNode;
   rec!: MediaStreamAudioDestinationNode;
   cues: SfxCue[] = [];
   sfxOn = true;
-  voiceOn = false;
-  lang: "hinglish" | "english" = "hinglish";
+  voiceOn = true;
+  sfxGain = SFX_MIX_GAIN;
+  voiceGain = VOICE_MIX_GAIN;
+  lang: VoiceLanguage = "english";
+  voiceBuffers = new Map<string, AudioBuffer>();
+  private voiceLoads: Partial<Record<VoiceLanguage, Promise<void>>> = {};
+  private voiceNodes: AudioBufferSourceNode[] = [];
   private live: GainNode | null = null;
-  private spoken = new Set<string>();
+  private timelineAnchor: { audioTime: number; mediaTime: number } | null = null;
+
+  /** Current animation time derived from the same clock that schedules audio. */
+  getTimelineTime(): number | null {
+    if (!this.ctx || !this.timelineAnchor) return null;
+    return this.timelineAnchor.mediaTime + Math.max(0, this.ctx.currentTime - this.timelineAnchor.audioTime);
+  }
 
   setCues(c: SfxCue[]) {
     this.cues = [...c].sort((a, b) => a.t - b.t);
+  }
+
+  async preloadVoices(lang: VoiceLanguage): Promise<void> {
+    this.ensure();
+    if (this.ctx!.state === "suspended") await this.ctx!.resume();
+    const pending = this.voiceLoads[lang];
+    if (pending) return pending;
+    const cues = DIALOGUE.filter((cue) => cue.kind !== "MOUTHED");
+    if (cues.every((cue) => this.voiceBuffers.has(`${lang}:${cue.id}`))) return;
+    const ctx = this.ctx!;
+    const load = Promise.all(cues.map(async (cue) => {
+      const key = `${lang}:${cue.id}`;
+      if (this.voiceBuffers.has(key)) return;
+      const file = `${lang}_${cue.id.toLowerCase()}_${cue.speaker.toLowerCase()}.wav`;
+      const url = new URL(`voices/${lang}/${file}`, document.baseURI).toString();
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Voice audio request failed (${response.status}) for ${file}`);
+      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+      this.voiceBuffers.set(key, buffer);
+    })).then(() => undefined);
+    this.voiceLoads[lang] = load;
+    load.catch(() => { if (this.voiceLoads[lang] === load) delete this.voiceLoads[lang]; });
+    return load;
   }
 
   private ensure() {
@@ -338,22 +377,34 @@ export class AudioEngine {
     this.ctx = new Ctx();
     this.master = this.ctx.createGain();
     this.master.gain.value = 0.9;
-    this.master.connect(this.ctx.destination);
+    this.limiter = this.ctx.createDynamicsCompressor();
+    this.limiter.threshold.value = -1;
+    this.limiter.knee.value = 0;
+    this.limiter.ratio.value = 20;
+    this.limiter.attack.value = 0.003;
+    this.limiter.release.value = 0.08;
+    this.master.connect(this.limiter);
+    this.limiter.connect(this.ctx.destination);
     this.rec = this.ctx.createMediaStreamDestination();
-    this.master.connect(this.rec);
+    this.limiter.connect(this.rec);
+    this.voiceBus = this.ctx.createGain();
+    this.voiceBus.gain.value = this.voiceOn ? this.voiceGain : 0;
+    this.voiceBus.connect(this.master);
   }
 
-  async playFrom(t: number) {
+  async playFrom(t: number, lang: VoiceLanguage = this.lang) {
     this.ensure();
     const ctx = this.ctx!;
+    this.lang = lang;
     if (ctx.state === "suspended") await ctx.resume();
+    if (this.voiceOn) await this.preloadVoices(lang);
     this.stop();
-    this.spoken.clear();
     const bus = ctx.createGain();
-    bus.gain.value = this.sfxOn ? 1 : 0;
+    bus.gain.value = this.sfxOn ? this.sfxGain : 0;
     bus.connect(this.master);
     this.live = bus;
     const now = ctx.currentTime + 0.05;
+    this.timelineAnchor = { audioTime: now, mediaTime: t };
     for (const c of this.cues) {
       const end = c.t + c.dur;
       if (end < t) continue;
@@ -363,48 +414,124 @@ export class AudioEngine {
         renderCue(ctx, bus, { ...c, dur: end - t }, now);
       }
     }
+    if (this.voiceOn) {
+      for (const cue of DIALOGUE) {
+        if (cue.kind === "MOUTHED") continue;
+        const buffer = this.voiceBuffers.get(`${lang}:${cue.id}`);
+        if (!buffer) continue;
+        const startAt = Math.max(t, cue.t0);
+        const endAt = dialogueEnd(cue, lang);
+        const offset = startAt - cue.t0;
+        const duration = Math.min(buffer.duration - offset, endAt - startAt);
+        if (duration <= 0) continue;
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(this.voiceBus);
+        source.start(now + (startAt - t), offset, duration);
+        this.voiceNodes.push(source);
+      }
+    }
+  }
+
+  async renderDialogueWav(lang: VoiceLanguage, duration = 75): Promise<Blob> {
+    await this.preloadVoices(lang);
+    const sampleRate = 48000;
+    const frameCount = Math.floor(sampleRate * duration);
+    const offline = new OfflineAudioContext(1, frameCount, sampleRate);
+    const level = offline.createGain();
+    level.gain.value = this.voiceGain * 0.9;
+    const limiter = offline.createDynamicsCompressor();
+    limiter.threshold.value = -1;
+    limiter.knee.value = 1;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.08;
+    level.connect(limiter).connect(offline.destination);
+
+    for (const cue of DIALOGUE) {
+      if (cue.kind === "MOUTHED") continue;
+      const buffer = this.voiceBuffers.get(`${lang}:${cue.id}`);
+      if (!buffer) continue;
+      const clipDuration = Math.min(buffer.duration, dialogueEnd(cue, lang) - cue.t0);
+      if (clipDuration <= 0 || cue.t0 >= duration) continue;
+      const source = offline.createBufferSource();
+      source.buffer = buffer;
+      source.connect(level);
+      source.start(cue.t0, 0, Math.min(clipDuration, duration - cue.t0));
+    }
+
+    const rendered = await offline.startRendering();
+    const samples = rendered.getChannelData(0);
+    const out = new DataView(new ArrayBuffer(44 + samples.length * 2));
+    const writeText = (offset: number, value: string) => [...value].forEach((char, index) => out.setUint8(offset + index, char.charCodeAt(0)));
+    writeText(0, "RIFF");
+    out.setUint32(4, 36 + samples.length * 2, true);
+    writeText(8, "WAVEfmt ");
+    out.setUint32(16, 16, true);
+    out.setUint16(20, 1, true);
+    out.setUint16(22, 1, true);
+    out.setUint32(24, sampleRate, true);
+    out.setUint32(28, sampleRate * 2, true);
+    out.setUint16(32, 2, true);
+    out.setUint16(34, 16, true);
+    writeText(36, "data");
+    out.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) {
+      const sample = Math.max(-1, Math.min(1, samples[i]));
+      out.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+    }
+    return new Blob([out], { type: "audio/wav" });
   }
 
   stop() {
-    if (this.live) {
+    this.timelineAnchor = null;
+    if (this.live && this.ctx) {
       const l = this.live;
       l.gain.cancelScheduledValues(0);
-      l.gain.setValueAtTime(l.gain.value, this.ctx!.currentTime);
-      l.gain.linearRampToValueAtTime(0, this.ctx!.currentTime + 0.03);
+      l.gain.setValueAtTime(l.gain.value, this.ctx.currentTime);
+      l.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.03);
       setTimeout(() => l.disconnect(), 80);
       this.live = null;
     }
-    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    for (const source of this.voiceNodes) {
+      try { source.stop(); } catch { /* already ended */ }
+    }
+    this.voiceNodes = [];
   }
 
   setSfx(on: boolean) {
     this.sfxOn = on;
-    if (this.live && this.ctx) this.live.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.02);
+    if (this.live && this.ctx) this.live.gain.setTargetAtTime(on ? this.sfxGain : 0, this.ctx.currentTime, 0.02);
   }
 
-  /** optional scratch voice via the browser's speech synthesis (muted by default; real VO is recorded separately) */
-  tickVoice(t: number) {
-    if (!this.voiceOn || typeof speechSynthesis === "undefined") return;
-    for (const c of DIALOGUE) {
-      if (c.kind === "MOUTHED") continue;
-      if (t >= c.t0 && t < c.t0 + 0.25 && !this.spoken.has(c.id)) {
-        this.spoken.add(c.id);
-        const u = new SpeechSynthesisUtterance(this.lang === "hinglish" ? c.hinglish : c.english);
-        u.lang = this.lang === "hinglish" ? "hi-IN" : "en-US";
-        u.pitch = c.speaker === "LEO" ? 1.25 : 0.8;
-        u.rate = 1.05;
-        speechSynthesis.speak(u);
-      }
-    }
+  setVoice(on: boolean) {
+    this.voiceOn = on;
+    if (this.ctx) this.voiceBus.gain.setTargetAtTime(on ? this.voiceGain : 0, this.ctx.currentTime, 0.02);
+  }
+
+  setSfxGain(gain: number) {
+    this.sfxGain = Math.max(0, Math.min(1, gain));
+    if (this.live && this.ctx) this.live.gain.setTargetAtTime(this.sfxOn ? this.sfxGain : 0, this.ctx.currentTime, 0.03);
+  }
+
+  setVoiceGain(gain: number) {
+    this.voiceGain = Math.max(0, Math.min(1.5, gain));
+    if (this.ctx) this.voiceBus.gain.setTargetAtTime(this.voiceOn ? this.voiceGain : 0, this.ctx.currentTime, 0.03);
   }
 }
 
-export async function renderSfxWav(cues: SfxCue[], duration = 75): Promise<Blob> {
+export async function renderSfxWav(cues: SfxCue[], duration = 75, mixGain = SFX_MIX_GAIN): Promise<Blob> {
   const sr = 44100;
   const ctx = new OfflineAudioContext(2, sr * duration, sr);
   const master = ctx.createGain();
-  master.gain.value = 0.9;
-  master.connect(ctx.destination);
+  master.gain.value = 0.9 * Math.max(0, Math.min(1, mixGain));
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -1;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.08;
+  master.connect(limiter).connect(ctx.destination);
   for (const c of cues) renderCue(ctx, master, c, c.t);
   const buf = await ctx.startRendering();
   // encode 16-bit PCM wav

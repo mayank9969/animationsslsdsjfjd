@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { Actor, ak, fk, type ActorSpec } from "../engine/actor";
 import { clamp, lerp, rand, seg, smooth, worldTime, type Key } from "../engine/math";
 import * as T from "./textures";
-import { box, cyl, makeBunty, makeLeo, makeStudent, plane, stdMat } from "./util";
+import { box, cyl, makeBen, makeLeo, makeStudent, plane, stdMat } from "./util";
 import type { StageScene } from "./types";
 
 export const SCHOOL_FREEZES: [number, number][] = [
@@ -26,7 +26,7 @@ export class SchoolScene implements StageScene {
   exposure = 1.0;
   actors: Actor[] = [];
   leo: Actor;
-  bunty: Actor;
+  ben: Actor;
   stuA!: Actor;
   stuB!: Actor;
   stuC!: Actor;
@@ -435,7 +435,7 @@ export class SchoolScene implements StageScene {
         fk(73.5, -0.4, 0.05, 0.4, 0.8, 1),
       ],
     };
-    // ----- BUNTY -----
+    // ----- BEN -----
     const bk: Key[] = [
       [21, -5, 1.4, 13.5],
       [22.4, -1.6, 1.55, 14.0],
@@ -478,7 +478,7 @@ export class SchoolScene implements StageScene {
       [62.2, 0.15, 1.6, 5.75],
       [75, 0.15, 1.6, 5.75],
     ];
-    const buntySpec: ActorSpec = {
+    const benSpec: ActorSpec = {
       start: [-6.0, 13.3],
       rel: true,
       yaw: [
@@ -591,9 +591,9 @@ export class SchoolScene implements StageScene {
       ],
     };
     this.leo = new Actor("leo", makeLeo(), leoSpec);
-    this.bunty = new Actor("bunty", makeBunty(), buntySpec);
-    this.actors.push(this.leo, this.bunty);
-    G.add(this.leo.char.root, this.bunty.char.root);
+    this.ben = new Actor("ben", makeBen(), benSpec);
+    this.actors.push(this.leo, this.ben);
+    G.add(this.leo.char.root, this.ben.char.root);
 
     // ----- students (world clock) -----
     const stage = new THREE.Vector3(0, 1.4, -8);
@@ -659,7 +659,7 @@ export class SchoolScene implements StageScene {
           sd++;
         }
     // featured students
-    // D: sits next to Bunty, turned to look at the door
+    // D: sits next to Ben, turned to look at the door
     addStudent("D", 7, seatedSpec(2.45, ROW_Z(11), 71, { look: [[21, 1.6, 1.3, 9.5]], face: [fk(21, 0.3, 0, 0.5, 0, 1)] }));
     this.stuD = this.students[this.students.length - 1];
     // C: left aisle seat, row 9
@@ -778,12 +778,12 @@ export class SchoolScene implements StageScene {
       s.apply(cam);
     }
     // sync A looking: after freeze at 34 A's head looks toward Leo
-    // Leo & Bunty (real clock)
+    // Leo & Ben (real clock)
     const L = this.leo,
-      B = this.bunty;
+      B = this.ben;
     L.sample(t, t);
     B.sample(t, t);
-    // Leo's gaze goes to Bunty's wrist in shot 18
+    // Leo's gaze goes to Ben's wrist in shot 18
     if (t >= 48.6 && t < 51.3) {
       const wp = B.char.handPos(0);
       const k = smooth(seg(t, 48.8, 49.3)) * (1 - smooth(seg(t, 50.6, 51.2)));
@@ -793,7 +793,7 @@ export class SchoolScene implements StageScene {
         L.pose.look = new THREE.Vector3().copy(L.pose.look ?? cur).lerp(wp, k * 0.7);
       }
     }
-    // Bunty looks at Leo's silver watch (shot 22)
+    // Ben looks at Leo's silver watch (shot 22)
     if (t >= 61.4 && t < 62.4) {
       const wp = L.char.watchPos();
       B.pose.eye = new THREE.Vector3().copy(B.pose.eye ?? B.pose.look!).lerp(wp, smooth(seg(t, 61.4, 61.8)) * (1 - smooth(seg(t, 62.0, 62.4))));
@@ -804,7 +804,7 @@ export class SchoolScene implements StageScene {
     B.char.watchPulse = pulse(67.2, 68.0);
     L.apply(cam);
     B.apply(cam);
-    // hallway carton: Bunty's hand -> Leo's hand -> pocket
+    // hallway carton: Ben's hand -> Leo's hand -> pocket
     const cv = t >= 22.6 && t < 28.1;
     this.hallCarton.visible = cv;
     if (cv) {

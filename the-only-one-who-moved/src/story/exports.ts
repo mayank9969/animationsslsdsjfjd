@@ -1,4 +1,4 @@
-import { DIALOGUE, SHOTS, shotAt, type SfxCue } from "./story";
+import { DIALOGUE, SHOTS, dialogueEnd, shotAt, type SfxCue } from "./story";
 import type { Stage } from "../engine/stage";
 
 export function download(name: string, data: BlobPart, type = "text/plain") {
@@ -22,13 +22,13 @@ const tc = (t: number) => {
 };
 
 export function dialogueSrt(lang: "hinglish" | "english") {
-  return DIALOGUE.map((c, i) => `${i + 1}\n${tc(c.t0)} --> ${tc(c.t1)}\n${c.speaker}${c.kind === "VO" ? " (VO)" : c.kind === "MOUTHED" ? " (mouthed)" : ""}: ${lang === "hinglish" ? c.hinglish : c.english}\n`).join("\n");
+  return DIALOGUE.map((c, i) => `${i + 1}\n${tc(c.t0)} --> ${tc(dialogueEnd(c, lang))}\n${c.speaker}${c.kind === "VO" ? " (VO)" : c.kind === "MOUTHED" ? " (mouthed)" : ""}: ${lang === "hinglish" ? c.hinglish : c.english}\n`).join("\n");
 }
 
 export function dialogueCsv(lang: "hinglish" | "english") {
   const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
   const rows = ["cue,shot,start_s,end_s,speaker,type,text,notes"];
-  for (const c of DIALOGUE) rows.push([c.id, c.shot, c.t0.toFixed(2), c.t1.toFixed(2), c.speaker, c.kind, q(lang === "hinglish" ? c.hinglish : c.english), q(c.note ?? "")].join(","));
+  for (const c of DIALOGUE) rows.push([c.id, c.shot, c.t0.toFixed(2), dialogueEnd(c, lang).toFixed(2), c.speaker, c.kind, q(lang === "hinglish" ? c.hinglish : c.english), q(c.note ?? "")].join(","));
   return rows.join("\n");
 }
 
@@ -49,7 +49,7 @@ export function bakeAnimation(stage: Stage) {
     const cam = shot.cam(t, stage.S);
     cameras.push({ t: +t.toFixed(4), shot: shot.n, p: cam.p.toArray().map((v) => +v.toFixed(4)), target: cam.l.toArray().map((v) => +v.toFixed(4)), fov: +cam.fov.toFixed(2) });
     for (const a of active.actors) {
-      if (!["leo", "bunty", "leoKid", "buntyKid"].includes(a.id)) continue;
+      if (!["leo", "ben", "leoKid", "benKid"].includes(a.id)) continue;
       const arr = (actors[a.id] ??= []);
       arr.push({
         t: +t.toFixed(4),

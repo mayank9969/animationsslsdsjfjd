@@ -68,10 +68,10 @@ export const SHOTS: Shot[] = [
     t1: 7,
     scene: "lunch",
     title: "Match cut — childhood",
-    desc: "Match cut from adult Leo's watch to young Leo's watch. Bunty freezes with a tilted carton and a hanging drop.",
+    desc: "Match cut from adult Leo's watch to young Leo's watch. Ben freezes with a tilted carton and a hanging drop.",
     cam: (t, S) => {
       const W = S.lunch.leo.char.watchPos(new THREE.Vector3());
-      const H = S.lunch.bunty.char.headPos(new THREE.Vector3());
+      const H = S.lunch.ben.char.headPos(new THREE.Vector3());
       const u = sm(t, 4.9, 6.8);
       const a = V(W.x + 0.3, W.y + 0.2, W.z - 0.4);
       const b = V(0.95, 1.3, -1.25);
@@ -84,12 +84,12 @@ export const SHOTS: Shot[] = [
     t0: 7,
     t1: 10,
     scene: "lunch",
-    title: "Over Bunty's shoulder",
+    title: "Over Ben's shoulder",
     desc: "Leo reaches for the marker; camera slides sideways revealing his hand passing the suspended drop.",
     cam: (t, S) => {
       const u = seg(t, 7, 10);
       const mk = S.lunch.marker.position;
-      const H = S.lunch.bunty.char.headPos(new THREE.Vector3());
+      const H = S.lunch.ben.char.headPos(new THREE.Vector3());
       const look = new THREE.Vector3().copy(mk).add(V(0, 0.12, 0)).lerp(V(H.x, 0.95, H.z), 0.32);
       return C(mix(V(1.35, 1.34, 1.5), V(0.9, 1.3, 1.38), smooth(u)), look, 42, 0.2);
     },
@@ -100,10 +100,10 @@ export const SHOTS: Shot[] = [
     t1: 12,
     scene: "lunch",
     title: "Marker contact",
-    desc: "Extreme close-up: the marker tip draws the moustache; Leo's sleeve hides Bunty's far hand.",
+    desc: "Extreme close-up: the marker tip draws the moustache; Leo's sleeve hides Ben's far hand.",
     cam: (t, S) => {
       const u = seg(t, 10, 12);
-      const F = S.lunch.bunty.char.facePoint(128, 172, new THREE.Vector3());
+      const F = S.lunch.ben.char.facePoint(128, 172, new THREE.Vector3());
       return C(mix(V(0.5, 1.07, -0.13), V(0.46, 1.06, -0.18), u), F.add(V(0, 0.0, 0)), 30, 0.05);
     },
   },
@@ -113,7 +113,7 @@ export const SHOTS: Shot[] = [
     t1: 15,
     scene: "lunch",
     title: "Front two-shot",
-    desc: "Leo restores time, the drop falls. Bunty touches his lip, smiles, slides a spare carton; Leo catches it.",
+    desc: "Leo restores time, the drop falls. Ben touches his lip, smiles, slides a spare carton; Leo catches it.",
     cam: (t) => {
       const u = seg(t, 12, 15);
       return C(mix(V(-1.55, 1.38, -0.55), V(-1.35, 1.32, -0.45), u), V(0.02, 0.92, 0.0), 47, 0.2);
@@ -150,7 +150,7 @@ export const SHOTS: Shot[] = [
     t1: 24,
     scene: "school",
     title: "Locker tracking",
-    desc: "Match cut on the shaking hand. Camera tracks beside the lockers as Bunty offers a juice carton.",
+    desc: "Match cut on the shaking hand. Camera tracks beside the lockers as Ben offers a juice carton.",
     cam: (t) => {
       const u = seg(t, 21, 24);
       return C(mix(V(-0.7, 1.7, 12.6), V(-2.2, 1.55, 11.3), smooth(u)), mix(V(-1.3, 1.66, 14.2), V(-2.1, 1.45, 14.0), smooth(u)), lerp(36, 56, smooth(u)), 0.3);
@@ -162,7 +162,7 @@ export const SHOTS: Shot[] = [
     t1: 27,
     scene: "school",
     title: "Leo close-up",
-    desc: "Close-up on Leo; Bunty visible over his shoulder. Leo looks up from the carton.",
+    desc: "Close-up on Leo; Ben visible over his shoulder. Leo looks up from the carton.",
     cam: (t) => {
       const u = seg(t, 24, 27);
       return C(mix(V(-0.4, 1.55, 11.8), V(-0.6, 1.55, 12.0), u), V(-2.05, 1.5, 13.8), 42, 0.2);
@@ -174,7 +174,7 @@ export const SHOTS: Shot[] = [
     t1: 30,
     scene: "school",
     title: "Assembly doors",
-    desc: "Three-quarter angle. Bunty opens the door and glances back; Leo follows the eyeline into the hall.",
+    desc: "Three-quarter angle. Ben opens the door and glances back; Leo follows the eyeline into the hall.",
     cam: (t) => {
       const u = seg(t, 27, 30);
       return C(mix(V(2.9, 1.65, 14.4), V(2.2, 1.65, 14.3), u), V(-0.2, 1.3, 11.4), 62, 0.25);
@@ -186,7 +186,7 @@ export const SHOTS: Shot[] = [
     t1: 33,
     scene: "school",
     title: "Auditorium wide",
-    desc: "High wide angle of the auditorium: centre aisle, students both sides. Leo enters, Bunty stops on the right.",
+    desc: "High wide angle of the auditorium: centre aisle, students both sides. Leo enters, Ben stops on the right.",
     cam: (t) => {
       const u = seg(t, 30, 33);
       return C(mix(V(0.4, 6.6, -9.7), V(-0.2, 5.7, -8.0), u), mix(V(0, 0.3, 5.6), V(0, 0.3, 5.2), u), 58, 0.1);
@@ -198,7 +198,7 @@ export const SHOTS: Shot[] = [
     t1: 36,
     scene: "school",
     title: "Watch insert / frozen hall",
-    desc: "Tight watch insert, then a low tracking camera between the seats. Student, program and Bunty are still; Leo walks on.",
+    desc: "Tight watch insert, then a low tracking camera between the seats. Student, program and Ben are still; Leo walks on.",
     cam: (t, S) => {
       if (t < 34.25) {
         const W = S.school.leo.char.watchPos(new THREE.Vector3());
@@ -228,7 +228,7 @@ export const SHOTS: Shot[] = [
     t1: 42,
     scene: "school",
     title: "Reverse across the aisle",
-    desc: "Leo silently mouths the bluff to another student. No response. Bunty visible behind. Leo turns towards him.",
+    desc: "Leo silently mouths the bluff to another student. No response. Ben visible behind. Leo turns towards him.",
     cam: (t) => {
       const u = seg(t, 39, 42);
       return C(mix(V(-4.6, 2.5, 1.9), V(-4.3, 2.4, 2.5), u), mix(V(-1.2, 1.3, 4.2), V(-0.5, 1.35, 4.9), u), 52, 0.2);
@@ -240,7 +240,7 @@ export const SHOTS: Shot[] = [
     t1: 46,
     scene: "school",
     title: "Over Leo's shoulder",
-    desc: "Moving closer to Bunty with a frozen student in frame: “Come on, Bunty…”",
+    desc: "Moving closer to Ben with a frozen student in frame: “Come on, Ben…”",
     cam: (t, S) => {
       const u = seg(t, 42, 46);
       const L = S.school.leo.pose.pos;
@@ -252,7 +252,7 @@ export const SHOTS: Shot[] = [
     t0: 46,
     t1: 48,
     scene: "school",
-    title: "Bunty turns",
+    title: "Ben turns",
     desc: "Tight close-up: his eyes find Leo, his head turns, and he realises he has given himself away.",
     cam: (t) => {
       const u = seg(t, 46, 48);
@@ -265,7 +265,7 @@ export const SHOTS: Shot[] = [
     t1: 51,
     scene: "school",
     title: "Leo realises",
-    desc: "Reverse close-up. Uncertainty becomes realisation; his eyes drop to Bunty's wrist.",
+    desc: "Reverse close-up. Uncertainty becomes realisation; his eyes drop to Ben's wrist.",
     cam: (t) => {
       const u = seg(t, 48, 51);
       return C(mix(V(1.85, 1.6, 7.6), V(1.6, 1.6, 7.35), u), V(0.2, 1.52, 5.7), 25, 0.12);
@@ -277,7 +277,7 @@ export const SHOTS: Shot[] = [
     t1: 54,
     scene: "lunch",
     title: "Replay — the other side",
-    desc: "Same marker animation as shot 05 from Bunty's other side: his eyes follow the marker; hidden fingers move.",
+    desc: "Same marker animation as shot 05 from Ben's other side: his eyes follow the marker; hidden fingers move.",
     cam: (t) => {
       const u = seg(t, 51, 54);
       return C(mix(V(-1.15, 1.2, 0.6), V(-1.0, 1.15, 0.5), u), V(0.0, 0.95, 0.2), 44, 0.1);
@@ -289,7 +289,7 @@ export const SHOTS: Shot[] = [
     t1: 57,
     scene: "crossing",
     title: "Replay — the push",
-    desc: "Original crossing animation from behind Leo: Bunty's green sleeve, the deliberate push, Leo catches his balance.",
+    desc: "Original crossing animation from behind Leo: Ben's green sleeve, the deliberate push, Leo catches his balance.",
     cam: (t) => {
       const u = seg(t, 54, 57);
       return C(mix(V(3.9, 1.75, 4.7), V(2.7, 1.62, 4.75), smooth(u)), mix(V(2.0, 1.3, 3.6), V(2.1, 1.2, 3.2), u), 50, 0.2);
@@ -301,7 +301,7 @@ export const SHOTS: Shot[] = [
     t1: 60,
     scene: "school",
     title: "Distance",
-    desc: "Assembly two-shot. Leo steps backward. Bunty starts to follow, then stops.",
+    desc: "Assembly two-shot. Leo steps backward. Ben starts to follow, then stops.",
     cam: (t) => {
       const u = seg(t, 57, 60);
       return C(mix(V(-3.0, 1.5, 4.6), V(-2.7, 1.5, 4.9), u), V(0.9, 1.35, 6.2), 46, 0.2);
@@ -313,7 +313,7 @@ export const SHOTS: Shot[] = [
     t1: 63,
     scene: "school",
     title: "The sleeve",
-    desc: "Bunty pulls back his sleeve and reveals the dark watch; his eyes flick to Leo's silver one.",
+    desc: "Ben pulls back his sleeve and reveals the dark watch; his eyes flick to Leo's silver one.",
     cam: (t) => {
       const u = seg(t, 60, 63);
       return C(mix(V(2.9, 1.6, 4.5), V(2.6, 1.55, 4.7), u), V(1.45, 1.25, 6.95), 44, 0.15);
@@ -333,11 +333,11 @@ export const SHOTS: Shot[] = [
     t0: 66,
     t1: 69,
     scene: "school",
-    title: "Bunty's watch",
-    desc: "Close-up of Bunty's watch. His finger presses it; same activation effect; students freeze.",
+    title: "Ben's watch",
+    desc: "Close-up of Ben's watch. His finger presses it; same activation effect; students freeze.",
     cam: (t, S) => {
       if (t < 67.75) {
-        const W = S.school.bunty.char.watchPos(new THREE.Vector3());
+        const W = S.school.ben.char.watchPos(new THREE.Vector3());
         const u = seg(t, 66, 67.75);
         return C(V(W.x + 0.22, W.y + 0.38 - u * 0.04, W.z - 0.85 + u * 0.05), V(W.x, W.y - 0.03, W.z), 34, 0.08);
       }
@@ -351,7 +351,7 @@ export const SHOTS: Shot[] = [
     t1: 72,
     scene: "school",
     title: "Leo takes a step",
-    desc: "Side two-shot with a frozen student's raised heel in frame. Leo takes one clear step; Bunty recoils.",
+    desc: "Side two-shot with a frozen student's raised heel in frame. Leo takes one clear step; Ben recoils.",
     cam: (t, S) => {
       const u = seg(t, 69, 72);
       const f = S.school.leo.char.footWorld(0, new THREE.Vector3());
@@ -365,7 +365,7 @@ export const SHOTS: Shot[] = [
     t1: 75,
     scene: "school",
     title: "Both afraid",
-    desc: "Eye-level two-shot. Bunty's expression softens into fear; Leo lowers his watch. Hold, cut to black.",
+    desc: "Eye-level two-shot. Ben's expression softens into fear; Leo lowers his watch. Hold, cut to black.",
     cam: (t) => {
       const u = seg(t, 72, 75);
       return C(mix(V(7.6, 2.5, 6.4), V(7.3, 2.4, 6.5), u), V(0.9, 1.3, 6.9), 54, 0.05);
@@ -379,7 +379,8 @@ export function shotAt(t: number): Shot {
 }
 
 // ------------------------------------------------------------------ dialogue
-export type Speaker = "LEO" | "BUNTY";
+export type Speaker = "LEO" | "BEN" | "NARRATOR";
+export type VoiceLanguage = "hinglish" | "english";
 export interface Cue {
   id: string;
   shot: number;
@@ -389,27 +390,47 @@ export interface Cue {
   kind: "VO" | "LINE" | "MOUTHED";
   hinglish: string;
   english: string;
+  voiceDuration?: Record<VoiceLanguage, number>;
   note?: string;
 }
 export const DIALOGUE: Cue[] = [
-  { id: "D01", shot: 3, t0: 4.4, t1: 6.2, speaker: "LEO", kind: "VO", hinglish: "Meri ghadi time rok deti thi.", english: "My watch could stop time." },
-  { id: "D02", shot: 4, t0: 7.2, t1: 9.9, speaker: "LEO", kind: "VO", hinglish: "Mere alawa sirf ek insaan hil sakta tha. Jo mujhe ek din maarega.", english: "Only one other person could move. The person who'd kill me someday." },
-  { id: "D03", shot: 6, t0: 13.1, t1: 14.6, speaker: "BUNTY", kind: "LINE", hinglish: "Phir se moochh bana di?", english: "You gave me a mustache again?" },
-  { id: "D04", shot: 9, t0: 22.3, t1: 23.9, speaker: "BUNTY", kind: "LINE", hinglish: "Kya hua? Kal se chup hai.", english: "What's up? You've been quiet since yesterday." },
-  { id: "D05", shot: 10, t0: 24.4, t1: 26.7, speaker: "LEO", kind: "LINE", hinglish: "Kal time roka tha. Mere peeche koi hila.", english: "I stopped time yesterday. Somebody moved behind me." },
-  { id: "D06", shot: 11, t0: 27.4, t1: 29.7, speaker: "BUNTY", kind: "LINE", hinglish: "Assembly mein try kar. Poora school wahin hai.", english: "Try it at assembly. The whole school's in there." },
-  { id: "D07", shot: 14, t0: 36.5, t1: 38.6, speaker: "LEO", kind: "LINE", hinglish: "Kal sheeshe mein dekha tha tujhe.", english: "I saw you in the window yesterday." },
-  { id: "D08", shot: 15, t0: 40.3, t1: 41.6, speaker: "LEO", kind: "MOUTHED", hinglish: "(silent) Kal sheeshe mein dekha tha tujhe.", english: "(silent) I saw you in the window yesterday.", note: "Mouthed only — no audio, no response." },
-  { id: "D09", shot: 16, t0: 42.5, t1: 45.5, speaker: "LEO", kind: "LINE", hinglish: "Bunty, bas kar. Maine tujhe kal sheeshe mein dekh liya tha.", english: "Come on, Bunty. I saw you in the window yesterday." },
-  { id: "D10", shot: 17, t0: 46.4, t1: 47.5, speaker: "BUNTY", kind: "LINE", hinglish: "Kaunse sheeshe mein?", english: "Which window?", note: "Mouth stops halfway through the head turn." },
-  { id: "D11", shot: 18, t0: 48.4, t1: 50.9, speaker: "LEO", kind: "LINE", hinglish: "Pata nahi. Tu pehla hai jisne jawaab diya.", english: "I made it up. You're the first one who answered." },
-  { id: "D12", shot: 21, t0: 57.5, t1: 59.8, speaker: "LEO", kind: "LINE", hinglish: "Tu mujhe maarna kyun chahta hai?", english: "Why are you trying to kill me?" },
-  { id: "D13", shot: 22, t0: 60.6, t1: 63.0, speaker: "BUNTY", kind: "LINE", hinglish: "Tujhe lagta hai maine kabhi apni ghadi nahi chalayi?", english: "You think I've never used mine?" },
+  { id: "001", shot: 1, t0: 0.00, t1: 4.00, speaker: "LEO", kind: "VO", hinglish: "Kisi ne mujhe seedha road pe dhakka diya. Maine time rok diya.", english: "Someone shoved me straight into the road. So I hit pause.", voiceDuration: { hinglish: 3.58, english: 3.96 } },
+  { id: "002", shot: 3, t0: 4.20, t1: 6.26, speaker: "LEO", kind: "VO", hinglish: "Meri ghadi se time ruk jaata tha.", english: "My watch could freeze time.", voiceDuration: { hinglish: 2.06, english: 1.84 } },
+  { id: "003", shot: 4, t0: 6.47, t1: 9.91, speaker: "LEO", kind: "VO", hinglish: "Par us din mere peeche koi hila tha.", english: "But this time, I saw someone move behind me.", voiceDuration: { hinglish: 2.98, english: 3.44 }, note: "Moved earlier to fit the natural takes before the 10–12s marker silence." },
+  { id: "004", shot: 6, t0: 12.25, t1: 14.35, speaker: "BEN", kind: "LINE", hinglish: "Bhai, phir moochh bana di meri?", english: "Dude. You drew on my face again?", voiceDuration: { hinglish: 2.10, english: 2.06 } },
+  { id: "005", shot: 7, t0: 14.40, t1: 17.98, speaker: "LEO", kind: "VO", hinglish: "Mujhe laga sheeshe ka reflection hoga. Aur kya hota?", english: "I thought it was just a reflection. What else could it be?", voiceDuration: { hinglish: 3.58, english: 3.00 } },
+  { id: "006", shot: 9, t0: 22.10, t1: 23.68, speaker: "BEN", kind: "LINE", hinglish: "Oye, kya hua tujhe?", english: "Yo, what's up with you?", voiceDuration: { hinglish: 1.54, english: 1.58 } },
+  { id: "007", shot: 10, t0: 23.90, t1: 27.56, speaker: "LEO", kind: "LINE", hinglish: "Kal time roka toh koi hila tha, yaar.", english: "Yesterday, when I froze time, someone moved.", voiceDuration: { hinglish: 2.36, english: 3.66 } },
+  { id: "008", shot: 11, t0: 27.70, t1: 30.02, speaker: "BEN", kind: "LINE", hinglish: "Assembly mein try kar. Sab wahin honge.", english: "Try it at assembly. Everyone'll be there.", voiceDuration: { hinglish: 2.32, english: 2.30 } },
+  { id: "009", shot: 12, t0: 30.15, t1: 32.77, speaker: "LEO", kind: "VO", hinglish: "Is baar koi hila toh pakda jaayega.", english: "If someone moved again, I'd know.", voiceDuration: { hinglish: 2.52, english: 2.62 } },
+  { id: "010", shot: 14, t0: 36.08, t1: 38.60, speaker: "LEO", kind: "LINE", hinglish: "Kal sheeshe mein dekha tha tujhe.", english: "I saw you in the window yesterday.", voiceDuration: { hinglish: 1.94, english: 2.52 } },
+  { id: "M1", shot: 15, t0: 40.30, t1: 41.60, speaker: "LEO", kind: "MOUTHED", hinglish: "(silent) Kal sheeshe mein dekha tha tujhe.", english: "(silent) I saw you in the window yesterday.", note: "Mouthed only — no voice file." },
+  { id: "011", shot: 16, t0: 42.50, t1: 45.70, speaker: "LEO", kind: "LINE", hinglish: "Ben, rehne de. Kal tujhe dekh liya tha.", english: "Come on, Ben. I saw you yesterday.", voiceDuration: { hinglish: 3.20, english: 3.00 } },
+  { id: "012", shot: 17, t0: 46.40, t1: 47.34, speaker: "BEN", kind: "LINE", hinglish: "Kaunse sheeshe mein?", english: "Which window?", voiceDuration: { hinglish: 0.94, english: 0.78 }, note: "Mouth stops halfway through the head turn." },
+  { id: "013", shot: 18, t0: 47.45, t1: 50.71, speaker: "LEO", kind: "LINE", hinglish: "Maine toh tukka maara tha. Tu hi bola.", english: "I made it up. You're the only one who answered.", voiceDuration: { hinglish: 2.70, english: 3.26 }, note: "Starts on the tail of Ben's reaction to preserve the natural take." },
+  { id: "014", shot: 19, t0: 50.76, t1: 53.68, speaker: "LEO", kind: "VO", hinglish: "Us din marker lagate waqt bhi iska haath hila tha.", english: "The marker. He'd moved his hand that day too.", voiceDuration: { hinglish: 2.88, english: 2.92 } },
+  { id: "015", shot: 20, t0: 53.78, t1: 57.04, speaker: "LEO", kind: "VO", hinglish: "Aur kal wala dhakka bhi jaan ke diya tha.", english: "And yesterday... that shove wasn't an accident.", voiceDuration: { hinglish: 2.52, english: 3.26 } },
+  { id: "016", shot: 21, t0: 57.14, t1: 59.88, speaker: "LEO", kind: "VO", hinglish: "Jo ek din mujhe jaan se maar dega.", english: "The person who'll kill me someday.", voiceDuration: { hinglish: 2.74, english: 2.00 } },
+  { id: "017", shot: 22, t0: 59.98, t1: 63.20, speaker: "LEO", kind: "LINE", hinglish: "Ben, tu mujhe maarna kyun chahta hai?", english: "Ben, why are you trying to kill me?", voiceDuration: { hinglish: 2.40, english: 3.16 } },
+  { id: "018", shot: 23, t0: 63.25, t1: 66.00, speaker: "NARRATOR", kind: "VO", hinglish: "Leo ka apna yaar hi qaatil tha.", english: "That's how Leo met his killer—his best friend.", voiceDuration: { hinglish: 2.24, english: 2.40 }, note: "Natural Hinglish reveal wording; placed over the approved 63–66s gap." },
+  { id: "019", shot: 24, t0: 66.00, t1: 68.76, speaker: "BEN", kind: "LINE", hinglish: "Tujhe laga maine apni ghadi kabhi chalayi hi nahi?", english: "You think I've never used your watch?", voiceDuration: { hinglish: 2.76, english: 1.48 } },
+  { id: "020", shot: 25, t0: 68.86, t1: 69.48, speaker: "BEN", kind: "LINE", hinglish: "Ab bol?", english: "Now what?", voiceDuration: { hinglish: 0.48, english: 0.62 } },
+  { id: "021", shot: 25, t0: 69.58, t1: 72.00, speaker: "LEO", kind: "LINE", hinglish: "Main abhi bhi hil sakta hoon.", english: "I can still move.", voiceDuration: { hinglish: 1.86, english: 1.42 } },
+  { id: "022", shot: 26, t0: 72.00, t1: 75.00, speaker: "NARRATOR", kind: "VO", hinglish: "Agle part ke liye subscribe karna, miss mat karna.", english: "Subscribe for the next part. Don't miss it.", voiceDuration: { hinglish: 2.96, english: 2.22 }, note: "Final-call-to-action over the ending hold." },
 ];
 
-/** lip-sync amplitude for a speaker at story time t (VO cues do not move the mouth) */
-export function talkAmp(speaker: Speaker, t: number): number {
-  for (const c of DIALOGUE) if (c.speaker === speaker && c.kind !== "VO" && t >= c.t0 && t < c.t1) return 0.85;
+export function dialogueEnd(cue: Cue, lang: VoiceLanguage): number {
+  if (cue.kind === "MOUTHED") return cue.t1;
+  return Math.min(cue.t1, cue.t0 + (cue.voiceDuration?.[lang] ?? cue.t1 - cue.t0));
+}
+
+/** Lip-sync amplitude for the active scene; VO cues do not move mouths. */
+export function talkAmp(speaker: Speaker, t: number, lang: VoiceLanguage, scene: SceneId): number {
+  for (const c of DIALOGUE) {
+    if (c.speaker !== speaker || c.kind === "VO" || t < c.t0 || t >= dialogueEnd(c, lang)) continue;
+    if (SHOTS.find((shot) => shot.n === c.shot)?.scene !== scene) continue;
+    return 0.85;
+  }
   return 0;
 }
 
@@ -428,14 +449,14 @@ const fx = (t: number, type: SfxType, note: string, dur = 0.5, gain = 1): SfxCue
 export const SFX_BASE: SfxCue[] = [
   fx(0, "bus", "School bus passes (engine + tyre roll)", 2.2, 0.9),
   fx(0.9, "paper", "Flying paper flutters in the bus wake", 1.0, 0.5),
-  fx(1.05, "thump", "Bunty's shove", 0.25, 0.5),
+  fx(1.05, "thump", "Ben's shove", 0.25, 0.5),
   fx(1.42, "click", "Leo presses the watch", 0.1, 0.9),
   fx(1.5, "freeze", "TIME FREEZE transition", 1.2, 1),
   fx(3.0, "sleeve", "Green sleeve brushes past in reflection", 0.5, 0.35),
   fx(4.8, "click", "Young Leo presses the watch (match cut)", 0.1, 0.9),
   fx(5.0, "freeze", "TIME FREEZE transition", 1.2, 1),
   fx(7.4, "scrape", "Marker lifted from the table", 0.2, 0.4),
-  fx(10.1, "marker", "Marker tip on Bunty's face (stroke)", 1.5, 0.8),
+  fx(10.1, "marker", "Marker tip on Ben's face (stroke)", 1.5, 0.8),
   fx(12.02, "click", "Leo restores time", 0.1, 0.9),
   fx(12.1, "resume", "TIME RESUME transition", 1.2, 1),
   fx(12.3, "splat", "Juice drop lands", 0.3, 0.7),
@@ -447,21 +468,21 @@ export const SFX_BASE: SfxCue[] = [
   fx(19.2, "paper", "Paper drifts away", 1.2, 0.5),
   fx(21.1, "locker", "Hand rattles locker door", 0.5, 0.6),
   fx(23.2, "crinkle", "Juice carton handed over", 0.4, 0.5),
-  fx(28.55, "door", "Bunty pushes the assembly door", 1.2, 0.8),
+  fx(28.55, "door", "Ben pushes the assembly door", 1.2, 0.8),
   fx(33.42, "click", "Leo presses the watch", 0.1, 0.9),
   fx(34.0, "freeze", "TIME FREEZE transition", 1.2, 1),
   fx(54.55, "thump", "Shove (replay)", 0.25, 0.6),
   fx(51.6, "marker", "Marker stroke (replay, slowed)", 1.9, 0.6),
   fx(54.4, "bus", "Bus (replay)", 1.2, 0.8),
   fx(55.1, "freeze", "TIME FREEZE (replay)", 1.2, 0.9),
-  fx(60.4, "sleeve", "Bunty pulls back his sleeve", 0.6, 0.6),
+  fx(60.4, "sleeve", "Ben pulls back his sleeve", 0.6, 0.6),
   fx(63.12, "click", "Leo presses the watch", 0.1, 0.9),
   fx(63.2, "resume", "TIME RESUME transition", 1.2, 1),
   fx(63.3, "paper", "Program falls into a lap", 0.6, 0.6),
-  fx(67.2, "click", "Bunty presses his watch", 0.1, 0.9),
-  fx(67.22, "freeze", "TIME FREEZE (Bunty) — same effect", 1.2, 1),
+  fx(67.2, "click", "Ben presses his watch", 0.1, 0.9),
+  fx(67.22, "freeze", "TIME FREEZE (Ben) — same effect", 1.2, 1),
   fx(70.5, "thump", "Leo's planted foot", 0.2, 0.6),
-  fx(71.0, "sleeve", "Bunty recoils", 0.4, 0.4),
+  fx(71.0, "sleeve", "Ben recoils", 0.4, 0.4),
   fx(72.0, "heart", "Heartbeat under the final two-shot", 3.0, 0.5),
 ];
 /** ambience beds (gain is ducked inside freeze windows) */

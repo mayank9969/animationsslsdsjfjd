@@ -80,14 +80,14 @@ export function makeLeo(kid = false) {
   };
   return new Character(look);
 }
-export function makeBunty(kid = false) {
+export function makeBen(kid = false) {
   const look: CharLook = {
-    name: kid ? "Bunty (kid)" : "Bunty",
+    name: kid ? "Ben (kid)" : "Ben",
     skin: "#d6a074",
     hoodie: "#5f7d58",
     trousers: "#23262d",
     shoes: "#dcdad2",
-    hair: kid ? "kidbunty" : "bunty",
+    hair: kid ? "kidben" : "ben",
     hairColor: "#1a1412",
     watch: "dark",
     sleeveLen: 0.97,

@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { watchDial } from "../world/textures";
 import { clamp, lerp, smooth } from "./math";
 
-export type HairStyle = "leo" | "bunty" | "bob" | "pony" | "curly" | "buzz" | "bun" | "long" | "afro" | "cap" | "kidleo" | "kidbunty";
+export type HairStyle = "leo" | "ben" | "bob" | "pony" | "curly" | "buzz" | "bun" | "long" | "afro" | "cap" | "kidleo" | "kidben";
 
 export interface CharLook {
   name: string;
@@ -508,7 +508,7 @@ export class Character {
       add(0.12, 0.07, 0.1, 0.205, 0.2, 0.19, -0.2, -0.2, -0.6, 0.03);
       add(0.2, 0.11, 0.22, 0.02, 0.31, 0.05, -0.25, 0, 0.1, 0.05); // quiff
       add(0.1, 0.1, 0.1, -0.225, 0.15, 0.17, 0, 0, 0.2, 0.03);
-    } else if (st === "bunty" || st === "kidbunty") {
+    } else if (st === "ben" || st === "kidben") {
       base();
       add(0.44, 0.06, 0.06, 0, 0.145, 0.215, 0, 0, 0, 0.02); // crisp fringe line
       add(0.2, 0.06, 0.1, -0.1, 0.235, 0.175, -0.3, 0, 0.08, 0.03);

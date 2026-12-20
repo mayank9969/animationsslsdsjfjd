@@ -10,7 +10,7 @@ import { CrossingScene } from "../world/crossing";
 import { LunchScene } from "../world/lunch";
 import { SchoolScene } from "../world/school";
 import type { StageScene } from "../world/types";
-import { SHOTS, shotAt, talkAmp, type Scenes, type SfxCue, type Shot } from "../story/story";
+import { SHOTS, shotAt, talkAmp, type Scenes, type SfxCue, type Shot, type VoiceLanguage } from "../story/story";
 import { seg, smooth } from "./math";
 
 const GradeShader = {
@@ -66,6 +66,7 @@ export class Stage {
   width = 720;
   height = 1280;
   quality: "cinematic" | "fast" = "cinematic";
+  dialogueLang: VoiceLanguage = "english";
   orbit: OrbitControls;
   director = false;
   currentShot: Shot = SHOTS[0];
@@ -124,6 +125,10 @@ export class Stage {
     this.gtao.enabled = q === "cinematic";
   }
 
+  setDialogueLang(lang: VoiceLanguage) {
+    this.dialogueLang = lang;
+  }
+
   resize(w: number, h: number) {
     this.width = w;
     this.height = h;
@@ -161,12 +166,12 @@ export class Stage {
     this.renderer.toneMappingExposure = active.exposure;
     // lip-sync
     for (const a of active.actors) {
-      if (a.id === "leo" || a.id === "bunty") {
-        const speaker = a.id === "leo" ? "LEO" : "BUNTY";
-        const amp = talkAmp(speaker, t);
+      if (a.id === "leo" || a.id === "leoKid" || a.id === "ben" || a.id === "benKid") {
+        const speaker = a.id === "leo" || a.id === "leoKid" ? "LEO" : "BEN";
+        const amp = talkAmp(speaker, t, this.dialogueLang, shot.scene);
         if (amp > 0) {
           a.pose.face.talk = amp;
-          // re-apply face only (cheap)
+          // Re-apply face only (cheap); this also covers childhood doubles.
           a.char.setPose(a.pose, this.camera);
         }
       }
@@ -217,7 +222,7 @@ export class Stage {
       const last = seen.get(id) ?? -1;
       if (t - last < 0.12) return;
       seen.set(id, t);
-      const key = id === "leo" || id === "bunty" ? 1 : id.startsWith("ped") || id.startsWith("c") ? 0.25 : 0.6;
+      const key = id === "leo" || id === "ben" ? 1 : id.startsWith("ped") || id.startsWith("c") ? 0.25 : 0.6;
       const shot = shotAt(t);
       const cam = shot.cam(t, this.S);
       const d = cam.p.distanceTo(pos);
