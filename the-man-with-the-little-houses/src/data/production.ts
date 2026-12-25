@@ -1,5 +1,5 @@
 // Production data: shot list, dialogue cue sheets (EN + Hinglish) and separate SFX markers.
-// Character voices are MUTED — cues only drive mouth-flap placeholders, subtitles and future lip-sync.
+// Cue sheets provide character dialogue text/timing for playback scheduling, subtitles and animation sync.
 
 export type Mode = "day" | "clinic" | "home" | "night" | "vale";
 
